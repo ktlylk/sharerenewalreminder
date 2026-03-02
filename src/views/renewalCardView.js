@@ -120,6 +120,17 @@ export function createRenewalCard(renewal, props) {
         meta.appendChild(ageEl);
     }
 
+    // Updated date (always show)
+    if (renewal.updated_at) {
+        const updatedEl = document.createElement('span');
+        updatedEl.className = 'card-meta-item';
+        updatedEl.appendChild(icon(icons.edit, 14));
+        const updatedText = document.createElement('span');
+        updatedText.textContent = `Sửa: ${formatDate(renewal.updated_at)}`;
+        updatedEl.appendChild(updatedText);
+        meta.appendChild(updatedEl);
+    }
+
     body.appendChild(meta);
 
     // Actions

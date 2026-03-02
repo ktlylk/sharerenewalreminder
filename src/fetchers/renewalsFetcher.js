@@ -2,6 +2,9 @@
  * Renewals fetcher — Supabase queries for renewals table
  */
 import { supabase } from '../api.js';
+import { createAuditEntry, computeDiff } from './auditFetcher.js';
+
+const AUDIT_FIELDS = ['name', 'type', 'customer', 'provider', 'expiry_date', 'cost', 'renewal_period', 'purchase_date', 'notes'];
 
 /**
  * Fetch all active renewals, sorted by expiry_date ASC
@@ -52,6 +55,10 @@ export async function createRenewal(renewal) {
         .single();
 
     if (error) throw error;
+
+    // Audit: log create
+    createAuditEntry(data.id, 'create', null);
+
     return data;
 }
 
@@ -62,6 +69,12 @@ export async function createRenewal(renewal) {
  * @returns {Promise<Object>}
  */
 export async function updateRenewal(id, updates) {
+    // Fetch old data for diff
+    let oldData = null;
+    try {
+        oldData = await fetchRenewalById(id);
+    } catch { /* ignore */ }
+
     const { data, error } = await supabase
         .from('renewals')
         .update(updates)
@@ -70,6 +83,13 @@ export async function updateRenewal(id, updates) {
         .single();
 
     if (error) throw error;
+
+    // Audit: log update with diff
+    if (oldData) {
+        const changes = computeDiff(oldData, data, AUDIT_FIELDS);
+        if (changes) createAuditEntry(id, 'update', changes);
+    }
+
     return data;
 }
 
@@ -85,6 +105,9 @@ export async function deleteRenewal(id) {
         .eq('id', id);
 
     if (error) throw error;
+
+    // Audit: log delete
+    createAuditEntry(id, 'delete', null);
 }
 
 /**

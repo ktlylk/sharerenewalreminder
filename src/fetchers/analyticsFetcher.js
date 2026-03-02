@@ -104,6 +104,44 @@ export async function fetchMonthlyTrend() {
 }
 
 /**
+ * Fetch quarterly YTD comparison: cost per year using months up to end of current quarter.
+ * Q1 = T1-T3, Q2 = T1-T6, Q3 = T1-T9, Q4 = T1-T12 (full year)
+ * @returns {Promise<{ quarter: number, quarterEndMonth: number, data: Array<{ year, totalItems, totalCost }> }>}
+ */
+export async function fetchYTDComparison() {
+    const { data, error } = await supabase
+        .from('renewal_history')
+        .select('renewed_date, cost');
+
+    if (error) throw error;
+
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1; // 1-12
+    const quarter = Math.ceil(currentMonth / 3); // 1-4
+    const quarterEndMonth = quarter * 3; // 3, 6, 9, 12
+
+    const grouped = {};
+    for (const item of data) {
+        const d = new Date(item.renewed_date);
+        const year = d.getFullYear();
+        const month = d.getMonth() + 1;
+
+        // Only include months <= quarterEndMonth for fair quarterly comparison
+        if (month > quarterEndMonth) continue;
+
+        if (!grouped[year]) grouped[year] = { year, totalItems: 0, totalCost: 0 };
+        grouped[year].totalItems++;
+        grouped[year].totalCost += item.cost || 0;
+    }
+
+    return {
+        quarter,
+        quarterEndMonth,
+        data: Object.values(grouped).sort((a, b) => b.year - a.year),
+    };
+}
+
+/**
  * Helper: aggregate items by field
  * @param {Array} items
  * @param {string} field

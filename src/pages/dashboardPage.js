@@ -11,6 +11,9 @@ import { getReminderLevel } from '../reminder.js';
 import { toggleTheme } from '../lib/theme.js';
 import { navigate } from '../lib/router.js';
 import { daysRemaining } from '../lib/formatDate.js';
+import { showToast } from '../lib/toast.js';
+import { showDeleteConfirm } from '../lib/confirmDialog.js';
+import { loadPersistedState, persistState } from '../lib/filterPersistence.js';
 
 export function createDashboardPage() {
     // === STATE ===
@@ -209,21 +212,31 @@ export function createDashboardPage() {
     function applyFilters() {
         let items = [...state.renewals];
 
-        // Time filter
+        // Time filter — range-based: [cutoff, upperBound]
         if (state.timeFilter && state.timeFilter !== 'all') {
             const now = new Date();
-            let cutoff;
+            let cutoff, upperBound;
             switch (state.timeFilter) {
                 case '1_month':
-                    cutoff = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()); break;
+                    cutoff = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+                    upperBound = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+                    break;
                 case '3_months':
-                    cutoff = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()); break;
+                    cutoff = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+                    upperBound = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
+                    break;
                 case '6_months':
-                    cutoff = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate()); break;
-                case 'this_year':
-                    cutoff = new Date(now.getFullYear(), 0, 1); break;
+                    cutoff = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+                    upperBound = new Date(now.getFullYear(), now.getMonth() + 6, now.getDate());
+                    break;
                 case '12_months':
-                    cutoff = new Date(now.getFullYear(), now.getMonth() - 12, now.getDate()); break;
+                    cutoff = new Date(now.getFullYear(), now.getMonth() - 12, now.getDate());
+                    upperBound = new Date(now.getFullYear(), now.getMonth() + 12, now.getDate());
+                    break;
+                case 'this_year':
+                    cutoff = new Date(now.getFullYear(), 0, 1);
+                    upperBound = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
+                    break;
                 case 'custom':
                     if (state.customFrom) {
                         const from = new Date(state.customFrom);
@@ -237,7 +250,10 @@ export function createDashboardPage() {
                     break;
             }
             if (cutoff && state.timeFilter !== 'custom') {
-                items = items.filter(r => new Date(r.expiry_date) >= cutoff);
+                items = items.filter(r => {
+                    const exp = new Date(r.expiry_date);
+                    return exp >= cutoff && exp <= upperBound;
+                });
             }
         }
 
@@ -282,6 +298,9 @@ export function createDashboardPage() {
                 break;
             case 'created_desc':
                 items.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                break;
+            case 'updated_desc':
+                items.sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at));
                 break;
             case 'name_asc':
                 items.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
@@ -348,88 +367,5 @@ export function createDashboardPage() {
     });
 
     return { root: dashboardView.root };
-}
-
-/**
- * Show a toast notification
- */
-function showToast(message, variant = 'primary') {
-    const alert = Object.assign(document.createElement('sl-alert'), {
-        variant,
-        closable: true,
-        duration: 3000,
-    });
-    alert.innerHTML = `<span>${message}</span>`;
-
-    let container = document.querySelector('.toast-container');
-    if (!container) {
-        container = document.createElement('div');
-        container.className = 'toast-container';
-        document.body.appendChild(container);
-    }
-    container.appendChild(alert);
-    // Wait for Shoelace to define the element
-    requestAnimationFrame(() => alert.toast?.());
-}
-
-/**
- * Show Shoelace delete confirmation dialog
- * @returns {Promise<boolean>}
- */
-function showDeleteConfirm() {
-    return new Promise((resolve) => {
-        const dialog = document.createElement('sl-dialog');
-        dialog.label = 'Xác nhận xóa';
-        dialog.innerHTML = `
-            <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0">
-                <div style="width:56px;height:56px;border-radius:50%;background:rgba(239,68,68,0.1);display:flex;align-items:center;justify-content:center">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                </div>
-                <p style="font-size:15px;color:var(--color-text);text-align:center;margin:0">Bạn có chắc muốn xóa mục này?<br><span style="font-size:13px;color:var(--color-text-muted)">Hành động này không thể hoàn tác.</span></p>
-            </div>
-            <div slot="footer" class="flex justify-end gap-2">
-                <sl-button variant="default" class="btn-no">Hủy</sl-button>
-                <sl-button variant="danger" class="btn-yes">Xóa</sl-button>
-            </div>
-        `;
-        document.body.appendChild(dialog);
-
-        const cleanup = (result) => {
-            dialog.hide();
-            setTimeout(() => dialog.remove(), 300);
-            resolve(result);
-        };
-
-        dialog.querySelector('.btn-yes').addEventListener('click', () => cleanup(true));
-        dialog.querySelector('.btn-no').addEventListener('click', () => cleanup(false));
-        dialog.addEventListener('sl-request-close', () => cleanup(false));
-
-        requestAnimationFrame(() => dialog.show());
-    });
-}
-
-/**
- * Load persisted filter/sort state from sessionStorage
- */
-function loadPersistedState() {
-    try {
-        const saved = sessionStorage.getItem('rr_dashboard_state');
-        if (saved) return JSON.parse(saved);
-    } catch { /* ignore */ }
-    return {};
-}
-
-/**
- * Persist filter/sort state to sessionStorage
- */
-function persistState(state) {
-    try {
-        sessionStorage.setItem('rr_dashboard_state', JSON.stringify({
-            typeFilter: state.typeFilter,
-            statusFilter: state.statusFilter,
-            sortBy: state.sortBy,
-            timeFilter: state.timeFilter,
-        }));
-    } catch { /* ignore */ }
 }
 

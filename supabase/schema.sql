@@ -97,3 +97,17 @@ INSERT INTO settings (key, value) VALUES
     ('reminder_time', '{"hour": 8, "minute": 0}'),
     ('service_types', '["domain", "hosting", "ssl", "email", "other"]')
 ON CONFLICT (key) DO NOTHING;
+
+-- ============================================
+-- 6. audit_log — tracks all changes
+-- ============================================
+CREATE TABLE IF NOT EXISTS audit_log (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    renewal_id UUID NOT NULL REFERENCES renewals(id) ON DELETE CASCADE,
+    action TEXT NOT NULL,              -- 'create' | 'update' | 'renew' | 'delete'
+    changes JSONB,                     -- { field: { old: ..., new: ... } }
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_renewal ON audit_log(renewal_id);
+CREATE INDEX IF NOT EXISTS idx_audit_date ON audit_log(created_at DESC);

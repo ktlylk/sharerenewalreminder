@@ -1,5 +1,37 @@
 # TRACK_CHANGELOG — Lịch sử thay đổi
 
+## [0.6.0] — 2026-03-03 — Phase 5.3: Analytics YTD, Filter Fixes & Seed v2
+
+### Added
+
+- 📊 **So sánh cùng kỳ (Quarterly YTD)** — bảng mới trong Analytics so sánh chi phí gia hạn cùng kỳ quý qua các năm
+  - Title dynamic: "So sánh cùng kỳ (Quý I)" tự đổi theo quý hiện tại
+  - Fetcher: `fetchYTDComparison()` lọc records theo `quarterEndMonth`
+  - Cột "So với [năm nay]": tính `(năm đó - năm nay) / năm nay × 100%`
+  - Label **"Năm nay (tạm tính)"** cho dòng năm hiện tại
+- 🏷️ **Tạm tính label** — bảng "Lịch sử chi phí theo năm": năm hiện tại hiện YoY% kèm "(tạm tính)", highlight nền tím + icon ⬤
+- ✂️ **Truncate ghi chú** — cột Notes trong history table `max-width: 200px`, text dài hiện `...`, hover mở rộng
+- 🌱 **Seed Script v2** — heavy hitters (5 items, period 3-6 tháng), dữ liệu 2026 Q1, ghi chú dài, audit log entries (3-6 edits)
+
+### Fixed
+
+- 🐛 **Dashboard stat cards** — fix: dùng `filteredRenewals` thay vì `renewals` gốc → stat cards cập nhật khi chọn bộ lọc thời gian/loại/trạng thái
+- 🐛 **Time filter range** — fix: thêm `upperBound` → filter `[cutoff, upperBound]` thay vì chỉ lower bound
+- 🐛 **YTD comparison direction** — fix: tính `(row - thisYear) / thisYear` thay vì ngược lại → ↑ = chi nhiều hơn năm nay
+
+### Changed
+
+- 📦 **Seed heavy hitters** — thêm 2 items period=3 tháng (Redis Cache, SSL Comodo) để đảm bảo renewal_history có records trong 2026
+
+### Verified
+
+- ✅ Stat cards cập nhật đúng khi chọn "Năm nay", "1 tháng qua"
+- ✅ Bảng "So sánh cùng kỳ (Quý I)" hiện đúng dữ liệu 2026 Q1
+- ✅ Cột ghi chú truncate/hover hoạt động
+- ✅ Seed tạo 15 năm lịch sử chi phí (2012-2026)
+
+---
+
 ## [0.5.2] — 2026-03-03 — Routing Migration & Breadcrumb
 
 ### Changed

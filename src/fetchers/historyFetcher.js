@@ -2,6 +2,7 @@
  * History fetcher — Supabase queries for renewal_history table
  */
 import { supabase } from '../api.js';
+import { createAuditEntry } from './auditFetcher.js';
 
 /**
  * Fetch renewal history for a specific renewal
@@ -53,6 +54,14 @@ export async function createRenewRecord(record) {
         .from('notification_log')
         .delete()
         .eq('renewal_id', renewal_id);
+
+    // 4. Audit: log renew action
+    const changes = {
+        expiry_date: { old: old_expiry, new: new_expiry },
+    };
+    if (cost !== undefined) changes.cost = { old: null, new: cost };
+    if (period_months !== undefined) changes.renewal_period = { old: null, new: period_months };
+    createAuditEntry(renewal_id, 'renew', changes);
 
     return data;
 }

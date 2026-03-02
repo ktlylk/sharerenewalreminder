@@ -6,12 +6,14 @@
 
 ### Stat Cards (top)
 
-| Card | Giá trị | Màu |
-|---|---|---|
-| Tổng quản lý | `COUNT(renewals)` | Neutral |
-| Quá hạn | `COUNT(overdue)` | 🔴 Red |
-| Sắp hết hạn (≤30 ngày) | `COUNT(expiring)` | 🟡 Yellow |
-| Chi phí tháng | `SUM(cost / renewal_period)` các gói còn hạn | 🔵 Blue |
+| Card | Giá trị | Màu | Click action |
+|---|---|---|---|
+| Tổng quản lý | `COUNT(renewals)` | Neutral | Reset filters (filter:all) |
+| Quá hạn | `COUNT(overdue)` | 🔴 Red | Lọc quá hạn |
+| Sắp hết hạn (≤30 ngày) | `COUNT(expiring)` | 🟡 Yellow | Lọc sắp hết hạn |
+| Chi phí tháng | `SUM(cost / renewal_period)` các gói còn hạn | 🔵 Blue | Navigate Analytics |
+
+> **Lưu ý**: Stat cards sử dụng `filteredRenewals` (đã lọc) thay vì danh sách gốc — cập nhật real-time theo bộ lọc thời gian/loại/trạng thái/tìm kiếm.
 
 ### Danh sách Renewals
 
@@ -67,9 +69,16 @@
 
 | Filter | Type | Options |
 |---|---|---|
-| Loại dịch vụ | Multi-select chips | domain, hosting, ssl, email, other |
+| Loại dịch vụ | Multi-select chips | domain, hosting, ssl, email, storage, other |
 | Tình trạng | Status chips | Tất cả, Quá hạn, Sắp hết hạn, An toàn |
-| Khách hàng | Dropdown | Dynamic từ data (Dự kiến) |
+| Thời gian | Dropdown | Tất cả / 1 tháng / 3 tháng / 6 tháng / 12 tháng / Năm nay / Tùy chỉnh |
+
+### Time Filter Logic
+
+- Bộ lọc thời gian sử dụng **range-based** `[cutoff, upperBound]` theo `expiry_date`
+- Tất cả filters áp dụng cho cả Dashboard stat cards và danh sách
+- "Năm nay": `cutoff = Jan 1, <năm hiện tại>`, `upperBound = Dec 31, <năm hiện tại>`
+- Tùy chỉnh: 2 input date picker (từ — đến)
 
 ### Pagination (Phân trang)
 
@@ -84,6 +93,7 @@
 |---|---|
 | Gấp nhất (mặc định) | `expiry_date ASC` |
 | Mới nhất | `created_at DESC` |
+| Cập nhật mới nhất | `updated_at DESC` |
 | Tên A-Z | `name ASC` |
 | Chi phí cao nhất | `cost DESC` |
 
@@ -128,9 +138,11 @@
 
 ### UI
 
-- Tab hoặc expandable section trong detail view
+- Section trong Detail View
 - Bảng timeline: ngày gia hạn, hạn cũ → mới, chi phí, ghi chú
 - Sort: `created_at DESC` (mới nhất trước)
+- **Phân trang**: 10 items/trang với nút Trước/Tiếp
+- **Truncate ghi chú**: Cột ghi chú `max-width: 200px`, text dài hiện `...`, hover mở rộng (`white-space: normal`)
 
 ### Data
 
@@ -149,7 +161,7 @@ ORDER BY created_at DESC;
 
 ## F06 — Cost Analytics ✅
 
-**Mô tả**: Trang thống kê chi phí gia hạn (route `#/analytics`). Sử dụng **Chart.js** (tree-shaken).
+**Mô tả**: Trang thống kê chi phí gia hạn (route `/analytics`). Sử dụng **Chart.js** (tree-shaken).
 
 ### Stat Cards (4 thẻ, animated counter)
 
@@ -157,8 +169,8 @@ ORDER BY created_at DESC;
 |---|---|---|
 | Chi phí / tháng | `SUM(cost / renewal_period)` cho items chưa quá hạn | 🟢 Green |
 | Chi phí / năm | Card trên × 12 | 🟠 Orange |
-| Tổng đang quản lý | `SUM(cost)` tất cả active renewals | 🟣 Purple |
-| Sắp tới (30 ngày) | `SUM(cost)` items hết hạn trong 30 ngày tới | 🟡 Yellow |
+| Tổng đang quản lý | `SUM(cost)` tất cả active renewals (filtered) | 🟣 Purple |
+| Sắp tới (30 ngày · N) | `SUM(cost)` items hết hạn trong 30 ngày tới + count | 🟡 Yellow |
 
 ### Charts (Chart.js) — 2 hàng
 
@@ -174,22 +186,34 @@ ORDER BY created_at DESC;
 ### Time Filter
 
 - Dropdown chọn khoảng thời gian: Tất cả / Năm nay / 12 tháng / 6 tháng / 3 tháng / 1 tháng / Tùy chỉnh
-- Áp dụng cho cả Analytics và Dashboard
+- Áp dụng range-based `[cutoff, upperBound]` cho stat cards và bảng KH/NCC
+- Bar chart + bảng theo năm + xu hướng 12 tháng **không bị ảnh hưởng** (dữ liệu lịch sử toàn bộ)
 
 ### Data Tables (2 cột, phân trang)
 
-- **Theo khách hàng**: customer → count items, total cost, inline progress bar (tỷ lệ % trên tổng chi phí). Click → drilldown `#/analytics/customer/:name`.
-- **Theo nhà cung cấp**: provider → count items, total cost, progress bar (tỷ lệ % trên tổng chi phí). Click → drilldown `#/analytics/provider/:name`. Icon SVG server.
+- **Theo khách hàng**: customer → count items, total cost, inline progress bar. Click → drilldown `/analytics/customer/:name`.
+- **Theo nhà cung cấp**: provider → count items, total cost, progress bar. Click → drilldown `/analytics/provider/:name`. Icon SVG server.
 - **Phân trang**: 10 items/trang, nút Trước/Tiếp + "Trang X / Y".
 
-### Bảng "Theo năm" (YoY)
+### Bảng "Lịch sử chi phí theo năm" (YoY)
 
 - year → lần gia hạn, total cost, YoY badge (↑ tăng đỏ / ↓ giảm xanh)
+- Năm hiện tại: highlight nền tím, icon ⬤, YoY kèm label **(tạm tính)**
+- Phân trang 10 items/trang
+
+### Bảng "So sánh cùng kỳ" (Quarterly YTD Comparison) ✅ NEW
+
+- So sánh chi phí gia hạn **cùng kỳ quý** (Q1=T1-T3, Q2=T1-T6, Q3=T1-T9, Q4=cả năm) qua các năm
+- Title dynamic: **"So sánh cùng kỳ (Quý I)"** tự thay đổi theo quý hiện tại
+- Fetcher: `fetchYTDComparison()` → chỉ lấy records có `renewed_date` trong tháng ≤ `quarterEndMonth`
+- Cột "So với [năm nay]": `(năm đó - năm nay) / năm nay × 100%`
+- Năm hiện tại hiện badge **"Năm nay (tạm tính)"**
+- Các năm khác: ↑ = chi nhiều hơn năm nay, ↓ = chi ít hơn
 
 ### Drilldown Detail Pages
 
-- `#/analytics/customer/:name` — danh sách dịch vụ của khách hàng
-- `#/analytics/provider/:name` — danh sách dịch vụ của nhà cung cấp
+- `/analytics/customer/:name` — danh sách dịch vụ của khách hàng
+- `/analytics/provider/:name` — danh sách dịch vụ của nhà cung cấp
 
 ### Planned Enhancements
 
@@ -265,3 +289,54 @@ ORDER BY created_at DESC;
 - Validate schema trước khi import
 - Options: **Merge** (thêm mới) hoặc **Replace** (ghi đè)
 - Confirm dialog trước khi thực hiện
+
+---
+
+## F11 — Audit Log (Nhật ký thay đổi) ✅
+
+**Mô tả**: Ghi lại mọi thay đổi trên dịch vụ.
+
+### Actions tracked
+
+| Action | Trigger | Changes stored |
+|---|---|---|
+| `create` | Thêm dịch vụ mới | `null` |
+| `renew` | Gia hạn | `{ expiry_date: { old, new }, cost: { old, new } }` |
+| `update` | Sửa bất kỳ field nào | `{ [field]: { old, new } }` |
+
+### UI (in Detail View)
+
+- Section "Nhật ký thay đổi" dạng timeline
+- Phân trang 10 entries/trang
+- Mỗi entry hiển thị: icon + label action, timestamp, diff changes
+
+### Database
+
+```sql
+SELECT * FROM audit_log
+WHERE renewal_id = $1
+ORDER BY created_at DESC;
+```
+
+---
+
+## F12 — Seed Script
+
+**Mô tả**: Script tạo dữ liệu mẫu cho testing.
+
+### Chạy
+
+```bash
+npm run seed           # Thêm 20 items
+npm run seed 30        # Thêm 30 items
+npm run seed:clear     # Xóa tất cả + thêm 20 items
+```
+
+### Tính năng
+
+- **Heavy hitters**: 5 items cố định với period ngắn (3-6 tháng) từ 2012-2021 → >10 lịch sử gia hạn mỗi item
+- **Dữ liệu 2026**: Đảm bảo `renewal_history` có records trong Q1 2026 (cho bảng So sánh cùng kỳ)
+- **Phân bổ trạng thái**: Overdue, sắp hết hạn (1 ngày, 3 ngày, 1 tuần, 2 tuần, 1 tháng), an toàn
+- **Cost variation**: ±15% mỗi lần gia hạn (mô phỏng biến động giá)
+- **Audit log**: Tự sinh entries cho create, renew, update (3-6 edits cho heavy hitters)
+- **Ghi chú dài**: Một số items có ghi chú >100 ký tự để test tính năng truncate

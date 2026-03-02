@@ -30,9 +30,8 @@ export function createAnalyticsView() {
 
     const update = (state) => {
         root.innerHTML = '';
-        const {
-            loading, costByCustomer, costByType, costByYear, costByProvider,
-            monthlyTrend, monthlyCost, yearlyCost, totalCost, upcomingCost, upcomingCount
+        const { loading, costByCustomer, costByType, costByYear, costByProvider,
+            monthlyTrend, ytdComparison, monthlyCost, yearlyCost, totalCost, upcomingCost, upcomingCount
         } = state;
 
         // Page header with time filter
@@ -366,21 +365,130 @@ export function createAnalyticsView() {
         if (costByYear?.length > 0) {
             const section = createSection('Lịch sử chi phí theo năm', 'history');
             const sorted = [...costByYear].sort((a, b) => b.year - a.year);
-            let html = `<table class="analytics-table"><thead><tr><th>Năm</th><th class="text-center">Lần gia hạn</th><th class="text-right">Tổng chi phí</th><th class="text-center">YoY</th></tr></thead><tbody>`;
-            sorted.forEach((row, idx) => {
-                const prev = sorted[idx + 1];
-                let yoyHTML = '<span class="yoy-badge neutral">—</span>';
-                if (prev && prev.totalCost > 0) {
-                    const change = ((row.totalCost - prev.totalCost) / prev.totalCost * 100).toFixed(0);
-                    if (change > 0) yoyHTML = `<span class="yoy-badge up">↑ ${change}%</span>`;
-                    else if (change < 0) yoyHTML = `<span class="yoy-badge down">↓ ${Math.abs(change)}%</span>`;
-                    else yoyHTML = `<span class="yoy-badge neutral">= 0%</span>`;
+            const PAGE_SIZE = 10;
+            let currentPage = 0;
+            const totalPages = Math.ceil(sorted.length / PAGE_SIZE);
+
+            const renderYearPage = () => {
+                const start = currentPage * PAGE_SIZE;
+                const pageItems = sorted.slice(start, start + PAGE_SIZE);
+
+                let html = `<table class="analytics-table"><thead><tr><th>Năm</th><th class="text-center">Lần gia hạn</th><th class="text-right">Tổng chi phí</th><th class="text-center">YoY</th></tr></thead><tbody>`;
+                pageItems.forEach((row) => {
+                    // Find previous year in the full sorted array for YoY calculation
+                    const rowIdx = sorted.findIndex(r => r.year === row.year);
+                    const prev = sorted[rowIdx + 1];
+                    const isThisYear = row.year === new Date().getFullYear();
+                    const tamTinh = isThisYear ? ' <span style="font-size:11px;opacity:0.6;font-weight:normal">(tạm tính)</span>' : '';
+                    let yoyHTML = '<span class="yoy-badge neutral">—</span>';
+                    if (prev && prev.totalCost > 0) {
+                        const change = ((row.totalCost - prev.totalCost) / prev.totalCost * 100).toFixed(0);
+                        if (change > 0) yoyHTML = `<span class="yoy-badge up">↑ ${change}%${tamTinh}</span>`;
+                        else if (change < 0) yoyHTML = `<span class="yoy-badge down">↓ ${Math.abs(change)}%${tamTinh}</span>`;
+                        else yoyHTML = `<span class="yoy-badge neutral">= 0%${tamTinh}</span>`;
+                    }
+                    html += `<tr${isThisYear ? ' style="background:rgba(99,102,241,0.06)"' : ''}><td class="font-medium">${row.year}${isThisYear ? ' ⬤' : ''}</td><td class="text-center">${row.totalItems}</td><td class="text-right font-medium">${formatVND(row.totalCost)}</td><td class="text-center">${yoyHTML}</td></tr>`;
+                });
+                html += `</tbody></table>`;
+
+                if (totalPages > 1) {
+                    html += `<div class="table-pagination">
+                        <button class="btn-page btn-prev" ${currentPage === 0 ? 'disabled' : ''}>← Trước</button>
+                        <span class="page-info">${currentPage + 1} / ${totalPages}</span>
+                        <button class="btn-page btn-next" ${currentPage >= totalPages - 1 ? 'disabled' : ''}>Tiếp →</button>
+                    </div>`;
                 }
-                html += `<tr><td class="font-medium">${row.year}</td><td class="text-center">${row.totalItems}</td><td class="text-right font-medium">${formatVND(row.totalCost)}</td><td class="text-center">${yoyHTML}</td></tr>`;
-            });
-            html += `</tbody></table>`;
-            section.querySelector('.analytics-section-body').innerHTML = html;
+
+                section.querySelector('.analytics-section-body').innerHTML = html;
+
+                // Bind pagination
+                const prevBtn = section.querySelector('.btn-prev');
+                const nextBtn = section.querySelector('.btn-next');
+                if (prevBtn) prevBtn.addEventListener('click', () => { currentPage--; renderYearPage(); });
+                if (nextBtn) nextBtn.addEventListener('click', () => { currentPage++; renderYearPage(); });
+            };
+
+            renderYearPage();
             root.appendChild(section);
+        }
+
+        // === YTD COMPARISON: Same-period (quarterly) comparison across years ===
+        if (ytdComparison?.data?.length > 1) {
+            const QUARTER_NAMES = ['', 'Quý I', 'Quý II', 'Quý III', 'Quý IV'];
+            const q = ytdComparison.quarter;
+            const qLabel = QUARTER_NAMES[q] || `Q${q}`;
+            const monthRange = `T1-T${ytdComparison.quarterEndMonth}`;
+            const ytdSection = createSection(`So sánh cùng kỳ (${qLabel})`, 'chart');
+            const ytdData = ytdComparison.data;
+            const thisYear = ytdData[0];
+            const PAGE_SIZE = 10;
+            let currentPage = 0;
+            const totalPages = Math.ceil(ytdData.length / PAGE_SIZE);
+
+            const renderYtdPage = () => {
+                const start = currentPage * PAGE_SIZE;
+                const pageItems = ytdData.slice(start, start + PAGE_SIZE);
+
+                let html = `<div style="padding: 0 16px 8px; font-size: 13px; color: var(--color-text-muted)">
+                    So sánh chi phí gia hạn cùng kỳ ${qLabel} (${monthRange}) qua các năm
+                </div>`;
+                html += `<table class="analytics-table"><thead><tr>
+                    <th>Năm</th>
+                    <th class="text-center">Lần gia hạn</th>
+                    <th class="text-right">Chi phí (${qLabel})</th>
+                    <th class="text-center">So với ${thisYear.year}</th>
+                </tr></thead><tbody>`;
+
+                pageItems.forEach((row) => {
+                    const originalIdx = ytdData.indexOf(row);
+                    let compareHTML = '';
+                    if (originalIdx === 0) {
+                        compareHTML = '<span class="yoy-badge neutral" style="font-weight:600">Năm nay <span style="font-size:11px;opacity:0.6;font-weight:normal">(tạm tính)</span></span>';
+                    } else {
+                        if (thisYear.totalCost > 0 || row.totalCost > 0) {
+                            if (thisYear.totalCost > 0) {
+                                const pct = (((row.totalCost - thisYear.totalCost) / thisYear.totalCost) * 100).toFixed(0);
+                                if (pct > 0) compareHTML = `<span class="yoy-badge up">↑ ${pct}%</span>`;
+                                else if (pct < 0) compareHTML = `<span class="yoy-badge down">↓ ${Math.abs(pct)}%</span>`;
+                                else compareHTML = `<span class="yoy-badge neutral">= 0%</span>`;
+                            } else {
+                                compareHTML = '<span class="yoy-badge neutral">—</span>';
+                            }
+                        } else {
+                            compareHTML = '<span class="yoy-badge neutral">—</span>';
+                        }
+                    }
+
+                    const isCurrentYear = originalIdx === 0;
+                    const rowStyle = isCurrentYear ? 'background: rgba(99,102,241,0.06); font-weight: 600' : '';
+                    html += `<tr style="${rowStyle}">
+                        <td class="font-medium">${row.year}${isCurrentYear ? ' ⬤' : ''}</td>
+                        <td class="text-center">${row.totalItems}</td>
+                        <td class="text-right font-medium">${formatVND(row.totalCost)}</td>
+                        <td class="text-center">${compareHTML}</td>
+                    </tr>`;
+                });
+                html += `</tbody></table>`;
+
+                if (totalPages > 1) {
+                    html += `<div class="table-pagination">
+                        <button class="btn-page btn-prev" ${currentPage === 0 ? 'disabled' : ''}>← Trước</button>
+                        <span class="page-info">${currentPage + 1} / ${totalPages}</span>
+                        <button class="btn-page btn-next" ${currentPage >= totalPages - 1 ? 'disabled' : ''}>Tiếp →</button>
+                    </div>`;
+                }
+
+                ytdSection.querySelector('.analytics-section-body').innerHTML = html;
+
+                // Bind pagination
+                const prevBtn = ytdSection.querySelector('.btn-prev');
+                const nextBtn = ytdSection.querySelector('.btn-next');
+                if (prevBtn) prevBtn.addEventListener('click', () => { currentPage--; renderYtdPage(); });
+                if (nextBtn) nextBtn.addEventListener('click', () => { currentPage++; renderYtdPage(); });
+            };
+
+            renderYtdPage();
+            root.appendChild(ytdSection);
         }
 
         // Empty state

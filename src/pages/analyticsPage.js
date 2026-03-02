@@ -4,7 +4,7 @@
  * Supports time filter: all / this_year / 12_months
  */
 import { createAnalyticsView } from '../views/analyticsView.js';
-import { fetchCostByCustomer, fetchCostByType, fetchCostByYear, fetchCostByProvider, fetchMonthlyTrend } from '../fetchers/analyticsFetcher.js';
+import { fetchCostByCustomer, fetchCostByType, fetchCostByYear, fetchCostByProvider, fetchMonthlyTrend, fetchYTDComparison } from '../fetchers/analyticsFetcher.js';
 import { fetchRenewals } from '../fetchers/renewalsFetcher.js';
 import { getReminderLevel } from '../reminder.js';
 
@@ -16,6 +16,7 @@ export function createAnalyticsPage() {
         costByYear: [],
         costByProvider: [],
         monthlyTrend: [],
+        ytdComparison: { currentMonth: 0, data: [] },
         renewals: [],
     };
 
@@ -41,18 +42,28 @@ export function createAnalyticsPage() {
     function filterByTime(renewals) {
         if (timeFilter === 'all') return renewals;
         const now = new Date();
-        let cutoff;
+        let cutoff, upperBound;
         switch (timeFilter) {
             case '1_month':
-                cutoff = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()); break;
+                cutoff = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+                upperBound = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+                break;
             case '3_months':
-                cutoff = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()); break;
+                cutoff = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+                upperBound = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
+                break;
             case '6_months':
-                cutoff = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate()); break;
-            case 'this_year':
-                cutoff = new Date(now.getFullYear(), 0, 1); break;
+                cutoff = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+                upperBound = new Date(now.getFullYear(), now.getMonth() + 6, now.getDate());
+                break;
             case '12_months':
-                cutoff = new Date(now.getFullYear(), now.getMonth() - 12, now.getDate()); break;
+                cutoff = new Date(now.getFullYear(), now.getMonth() - 12, now.getDate());
+                upperBound = new Date(now.getFullYear(), now.getMonth() + 12, now.getDate());
+                break;
+            case 'this_year':
+                cutoff = new Date(now.getFullYear(), 0, 1);
+                upperBound = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
+                break;
             case 'custom': {
                 let items = renewals;
                 if (customFrom) items = items.filter(r => new Date(r.expiry_date) >= new Date(customFrom));
@@ -64,7 +75,10 @@ export function createAnalyticsPage() {
                 return items;
             }
         }
-        if (cutoff) return renewals.filter(r => new Date(r.expiry_date) >= cutoff);
+        if (cutoff) return renewals.filter(r => {
+            const exp = new Date(r.expiry_date);
+            return exp >= cutoff && exp <= upperBound;
+        });
         return renewals;
     }
 
@@ -117,6 +131,7 @@ export function createAnalyticsPage() {
             costByYear: rawData.costByYear, // Year data comes from history, not filtered by expiry
             costByProvider,
             monthlyTrend: rawData.monthlyTrend, // History data not filtered
+            ytdComparison: rawData.ytdComparison,
             renewals: filteredRenewals,
             monthlyCost,
             yearlyCost: monthlyCost * 12,
@@ -136,9 +151,10 @@ export function createAnalyticsPage() {
         fetchCostByYear(),
         fetchCostByProvider(),
         fetchMonthlyTrend(),
+        fetchYTDComparison(),
         fetchRenewals(),
-    ]).then(([costByCustomer, costByType, costByYear, costByProvider, monthlyTrend, renewals]) => {
-        rawData = { costByCustomer, costByType, costByYear, costByProvider, monthlyTrend, renewals };
+    ]).then(([costByCustomer, costByType, costByYear, costByProvider, monthlyTrend, ytdComparison, renewals]) => {
+        rawData = { costByCustomer, costByType, costByYear, costByProvider, monthlyTrend, ytdComparison, renewals };
         recompute();
     }).catch(err => {
         console.error('Analytics fetch error:', err);

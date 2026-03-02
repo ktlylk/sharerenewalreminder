@@ -88,8 +88,10 @@ async function handlePost(req, res) {
 
 /**
  * PUT /api/renewals?id=xxx — update renewal
- * Body: partial renewal fields
+ * Body: partial renewal fields (whitelisted)
  */
+const ALLOWED_UPDATE_FIELDS = ['name', 'type', 'customer', 'provider', 'expiry_date', 'cost', 'renewal_period', 'purchase_date', 'notes', 'is_active'];
+
 async function handlePut(req, res) {
     const { id } = req.query;
 
@@ -97,9 +99,21 @@ async function handlePut(req, res) {
         return res.status(400).json({ data: null, error: 'Missing id query parameter' });
     }
 
+    // Whitelist allowed fields to prevent mass assignment
+    const updates = {};
+    for (const key of ALLOWED_UPDATE_FIELDS) {
+        if (req.body[key] !== undefined) {
+            updates[key] = req.body[key];
+        }
+    }
+
+    if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ data: null, error: 'No valid fields to update' });
+    }
+
     const { data, error } = await supabase
         .from('renewals')
-        .update(req.body)
+        .update(updates)
         .eq('id', id)
         .select()
         .single();

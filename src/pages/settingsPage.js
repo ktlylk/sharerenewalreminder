@@ -6,6 +6,8 @@ import { createSettingsView } from '../views/settingsView.js';
 import { getTheme, setTheme } from '../lib/theme.js';
 import { fetchAllRenewals, importRenewals } from '../fetchers/renewalsFetcher.js';
 import { fetchAllHistory, importHistory } from '../fetchers/historyFetcher.js';
+import { showToast } from '../lib/toast.js';
+import { showImportConfirm } from '../lib/confirmDialog.js';
 
 export function createSettingsPage() {
     // === STATE ===
@@ -145,76 +147,4 @@ export function createSettingsPage() {
     });
 
     return { root: settingsView.root };
-}
-
-/**
- * Show toast notification
- */
-function showToast(message, variant = 'primary') {
-    const alert = Object.assign(document.createElement('sl-alert'), {
-        variant,
-        closable: true,
-        duration: 3000,
-    });
-    alert.innerHTML = `<span>${message}</span>`;
-
-    let container = document.querySelector('.toast-container');
-    if (!container) {
-        container = document.createElement('div');
-        container.className = 'toast-container';
-        document.body.appendChild(container);
-    }
-    container.appendChild(alert);
-    requestAnimationFrame(() => alert.toast?.());
-}
-
-/**
- * Show import confirmation dialog
- * @param {number} renewalsCount
- * @param {number} historyCount
- * @returns {Promise<boolean>}
- */
-function showImportConfirm(renewalsCount, historyCount) {
-    return new Promise((resolve) => {
-        const dialog = document.createElement('sl-dialog');
-        dialog.label = 'Xác nhận nhập dữ liệu';
-        dialog.innerHTML = `
-            <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0">
-                <div style="width:56px;height:56px;border-radius:50%;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                </div>
-                <div style="text-align:center">
-                    <p style="font-size:15px;color:var(--color-text);margin:0 0 8px">Bạn sắp nhập dữ liệu sao lưu:</p>
-                    <div style="display:flex;gap:16px;justify-content:center">
-                        <div style="background:var(--color-primary-soft);padding:8px 16px;border-radius:8px;text-align:center">
-                            <div style="font-size:20px;font-weight:700;color:var(--color-primary)">${renewalsCount}</div>
-                            <div style="font-size:12px;color:var(--color-text-muted)">Dịch vụ</div>
-                        </div>
-                        <div style="background:var(--color-primary-soft);padding:8px 16px;border-radius:8px;text-align:center">
-                            <div style="font-size:20px;font-weight:700;color:var(--color-primary)">${historyCount}</div>
-                            <div style="font-size:12px;color:var(--color-text-muted)">Lịch sử</div>
-                        </div>
-                    </div>
-                    <p style="font-size:13px;color:var(--color-text-muted);margin:12px 0 0">Dữ liệu trùng ID sẽ được ghi đè. Dữ liệu mới sẽ được thêm vào.</p>
-                </div>
-            </div>
-            <div slot="footer" class="flex justify-end gap-2">
-                <sl-button variant="default" class="btn-no">Hủy</sl-button>
-                <sl-button variant="primary" class="btn-yes">Nhập dữ liệu</sl-button>
-            </div>
-        `;
-        document.body.appendChild(dialog);
-
-        const cleanup = (result) => {
-            dialog.hide();
-            setTimeout(() => dialog.remove(), 300);
-            resolve(result);
-        };
-
-        dialog.querySelector('.btn-yes').addEventListener('click', () => cleanup(true));
-        dialog.querySelector('.btn-no').addEventListener('click', () => cleanup(false));
-        dialog.addEventListener('sl-request-close', () => cleanup(false));
-
-        requestAnimationFrame(() => dialog.show());
-    });
 }

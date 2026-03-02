@@ -18,6 +18,23 @@ export function formatDate(dateStr) {
 }
 
 /**
+ * Format a date string to dd/MM/yyyy HH:mm
+ * @param {string|Date} dateStr
+ * @returns {string}
+ */
+export function formatDateTime(dateStr) {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
+/**
  * Calculate days remaining until expiry
  * @param {string|Date} expiryDate
  * @returns {number} positive = days left, negative = overdue

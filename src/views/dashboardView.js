@@ -28,6 +28,7 @@ const STATUS_FILTERS = [
 const SORT_OPTIONS = [
     { value: 'expiry_asc', label: 'Gấp nhất' },
     { value: 'created_desc', label: 'Mới nhất' },
+    { value: 'updated_desc', label: 'Cập nhật mới nhất' },
     { value: 'name_asc', label: 'Tên A-Z' },
     { value: 'cost_desc', label: 'Chi phí cao nhất' },
 ];
@@ -262,7 +263,9 @@ export function createDashboardView(props) {
 }
 
 function renderStatCards(container, state) {
-    const { renewals = [], loading } = state;
+    const { loading } = state;
+    // Use filtered list so stats reflect active filters (time, type, status, search)
+    const renewals = state.filteredRenewals || state.renewals || [];
 
     if (loading) {
         container.innerHTML = `
@@ -297,18 +300,26 @@ function renderStatCards(container, state) {
         }, 0);
 
     const stats = [
-        { label: 'Tổng quản lý', value: renewals.length, accentColor: 'var(--color-primary)', action: 'navigate:/analytics' },
-        { label: 'Quá hạn', value: overdueCount, accentColor: 'var(--color-overdue)', action: 'filter:overdue' },
-        { label: 'Sắp hết hạn', value: expiringCount, accentColor: 'var(--color-warning)', action: 'filter:expiring' },
-        { label: 'Chi phí tháng', value: formatVNDCompact(monthlyCost), accentColor: 'var(--color-notice)', action: 'navigate:/analytics' },
+        { label: 'Tổng quản lý', value: renewals.length, numericValue: renewals.length, accentColor: 'var(--color-primary)', action: 'filter:all', isCurrency: false },
+        { label: 'Quá hạn', value: overdueCount, numericValue: overdueCount, accentColor: 'var(--color-overdue)', action: 'filter:overdue', isCurrency: false },
+        { label: 'Sắp hết hạn', value: expiringCount, numericValue: expiringCount, accentColor: 'var(--color-warning)', action: 'filter:expiring', isCurrency: false },
+        { label: 'Chi phí tháng', value: formatVNDCompact(monthlyCost), numericValue: monthlyCost, accentColor: 'var(--color-notice)', action: 'navigate:/analytics', isCurrency: true },
     ];
 
-    container.innerHTML = stats.map(s => `
+    container.innerHTML = stats.map((s, i) => `
         <div class="stat-card ${s.action ? 'clickable' : ''}" style="--stat-accent: ${s.accentColor}" ${s.action ? `data-action="${s.action}"` : ''}>
             <div class="stat-label">${s.label}</div>
-            <div class="stat-value" style="color: ${s.accentColor}">${s.value}</div>
+            <div class="stat-value" id="stat-value-${i}" style="color: ${s.accentColor}">0</div>
         </div>
     `).join('');
+
+    // Animate counters
+    stats.forEach((s, i) => {
+        const el = container.querySelector(`#stat-value-${i}`);
+        if (el) {
+            animateStatCounter(el, s.numericValue, s.isCurrency);
+        }
+    });
 
     // Attach click handlers
     container.querySelectorAll('.stat-card[data-action]').forEach(card => {
@@ -326,6 +337,39 @@ function renderStatCards(container, state) {
             }
         });
     });
+}
+
+/**
+ * Animate a stat card counter from 0 to target with easeOutCubic
+ */
+function animateStatCounter(el, target, isCurrency = false) {
+    if (target === 0) {
+        el.textContent = isCurrency ? '0 ₫' : '0';
+        return;
+    }
+    const duration = 800;
+    const startTime = performance.now();
+
+    function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+    }
+
+    function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easedProgress = easeOutCubic(progress);
+        const current = Math.round(easedProgress * target);
+
+        el.textContent = isCurrency ? formatVNDCompact(current) : current;
+
+        if (progress < 1) {
+            requestAnimationFrame(tick);
+        } else {
+            el.textContent = isCurrency ? formatVNDCompact(target) : target;
+        }
+    }
+
+    requestAnimationFrame(tick);
 }
 
 function renderPagination(container, state, onPageChange) {

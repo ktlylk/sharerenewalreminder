@@ -4,7 +4,7 @@
  * Props: { onRenew(id), onEdit(id), onDelete(id), onBack(), onViewHistory(id) }
  */
 import { icon, icons, typeIcons } from '../icons.js';
-import { formatDate, formatCountdown } from '../lib/formatDate.js';
+import { formatDate, formatCountdown, formatDateTime } from '../lib/formatDate.js';
 import { formatVND } from '../lib/formatCurrency.js';
 import { getReminderLevel } from '../reminder.js';
 
@@ -48,8 +48,14 @@ export function createRenewalDetailView(props) {
     historySection.style.marginTop = '24px';
     root.appendChild(historySection);
 
+    // Audit log section
+    const auditSection = document.createElement('div');
+    auditSection.id = 'audit-section';
+    auditSection.style.marginTop = '24px';
+    root.appendChild(auditSection);
+
     const update = (state) => {
-        const { renewal, history = [], loading } = state;
+        const { renewal, history = [], auditLog = [], loading } = state;
 
         if (loading) {
             detailCard.innerHTML = `
@@ -58,6 +64,7 @@ export function createRenewalDetailView(props) {
                 </div>
             `;
             historySection.innerHTML = '';
+            auditSection.innerHTML = '';
             return;
         }
 
@@ -69,6 +76,7 @@ export function createRenewalDetailView(props) {
                 </div>
             `;
             historySection.innerHTML = '';
+            auditSection.innerHTML = '';
             return;
         }
 
@@ -132,6 +140,9 @@ export function createRenewalDetailView(props) {
         if (renewal.purchase_date) {
             fields.push({ label: 'Ngày mua', value: formatDate(renewal.purchase_date), iconDef: icons.calendar });
         }
+        if (renewal.updated_at) {
+            fields.push({ label: 'Cập nhật lần cuối', value: formatDateTime(renewal.updated_at), iconDef: icons.edit });
+        }
 
         // Tổng đã chi = cost hiện tại + tổng cost các lần gia hạn
         const historyCost = history.reduce((sum, h) => sum + (h.cost || 0), 0);
@@ -180,6 +191,9 @@ export function createRenewalDetailView(props) {
 
         // History section
         renderHistorySection(historySection, history, renewal);
+
+        // Audit log section
+        renderAuditSection(auditSection, auditLog);
     };
 
     return { root, update };
@@ -203,6 +217,9 @@ function createActionButton(label, variant, iconDef, onClick) {
     btn.addEventListener('click', onClick);
     return btn;
 }
+
+let historyPage = 1;
+const HISTORY_PAGE_SIZE = 10;
 
 function renderHistorySection(container, history, renewal) {
     container.innerHTML = '';
@@ -238,6 +255,12 @@ function renderHistorySection(container, history, renewal) {
         return;
     }
 
+    // Pagination
+    const totalPages = Math.ceil(history.length / HISTORY_PAGE_SIZE);
+    if (historyPage > totalPages) historyPage = totalPages;
+    const start = (historyPage - 1) * HISTORY_PAGE_SIZE;
+    const pageItems = history.slice(start, start + HISTORY_PAGE_SIZE);
+
     const tableWrapper = document.createElement('div');
     tableWrapper.style.cssText = 'overflow-x: auto; border-radius: 12px; border: 1px solid var(--color-border); background: var(--color-surface)';
 
@@ -250,17 +273,19 @@ function renderHistorySection(container, history, renewal) {
                     <th>Hạn mới</th>
                     <th>Chi phí</th>
                     <th>Thời hạn</th>
+                    <th>Ngày cập nhật</th>
                     <th>Ghi chú</th>
                 </tr>
             </thead>
             <tbody>
-                ${history.map(h => `
+                ${pageItems.map(h => `
                     <tr>
                         <td>${formatDate(h.renewed_date)}</td>
                         <td>${formatDate(h.old_expiry)}</td>
                         <td style="font-weight: 600">${formatDate(h.new_expiry)}</td>
                         <td>${formatVND(h.cost)}</td>
                         <td>${h.period_months} tháng</td>
+                        <td style="color: var(--color-text-muted); font-size: 12px">${formatDateTime(h.created_at)}</td>
                         <td style="color: var(--color-text-muted); max-width: 200px" class="truncate">${escapeHTML(h.notes || '—')}</td>
                     </tr>
                 `).join('')}
@@ -268,6 +293,27 @@ function renderHistorySection(container, history, renewal) {
         </table>
     `;
     container.appendChild(tableWrapper);
+
+    // Pagination controls
+    if (totalPages > 1) {
+        const pag = document.createElement('div');
+        pag.className = 'detail-pagination';
+        pag.innerHTML = `
+            <span class="pagination-info">Hiển thị ${start + 1}-${Math.min(start + HISTORY_PAGE_SIZE, history.length)} / ${history.length}</span>
+            <div class="pagination-controls">
+                <sl-button size="small" variant="default" class="btn-h-prev" ${historyPage <= 1 ? 'disabled' : ''}>‹ Trước</sl-button>
+                <span class="pagination-page">Trang ${historyPage} / ${totalPages}</span>
+                <sl-button size="small" variant="default" class="btn-h-next" ${historyPage >= totalPages ? 'disabled' : ''}>Sau ›</sl-button>
+            </div>
+        `;
+        pag.querySelector('.btn-h-prev')?.addEventListener('click', () => {
+            if (historyPage > 1) { historyPage--; renderHistorySection(container, history, renewal); }
+        });
+        pag.querySelector('.btn-h-next')?.addEventListener('click', () => {
+            if (historyPage < totalPages) { historyPage++; renderHistorySection(container, history, renewal); }
+        });
+        container.appendChild(pag);
+    }
 }
 
 function escapeHTML(str) {
@@ -276,3 +322,158 @@ function escapeHTML(str) {
     div.textContent = str;
     return div.innerHTML;
 }
+
+/** Field labels for audit display */
+const FIELD_LABELS = {
+    name: 'Tên dịch vụ',
+    type: 'Loại',
+    customer: 'Khách hàng',
+    provider: 'Nhà cung cấp',
+    expiry_date: 'Ngày hết hạn',
+    cost: 'Chi phí',
+    renewal_period: 'Thời hạn',
+    purchase_date: 'Ngày mua',
+    notes: 'Ghi chú',
+};
+
+const ACTION_LABELS = {
+    create: { text: 'Tạo mới', color: 'var(--color-safe)', icon: '＋' },
+    update: { text: 'Chỉnh sửa', color: 'var(--color-notice)', icon: '✎' },
+    renew: { text: 'Gia hạn', color: 'var(--color-primary)', icon: '↻' },
+    delete: { text: 'Xóa', color: 'var(--color-overdue)', icon: '✕' },
+};
+
+/**
+ * Format a field value for display in audit log
+ */
+function formatAuditValue(field, value) {
+    if (value === null || value === undefined || value === '') return '—';
+    if (field === 'cost') return formatVND(value);
+    if (field === 'renewal_period') return `${value} tháng`;
+    if (field === 'expiry_date' || field === 'purchase_date') return formatDate(value);
+    return String(value);
+}
+
+let auditPage = 1;
+const AUDIT_PAGE_SIZE = 10;
+
+function renderAuditSection(container, auditLog) {
+    container.innerHTML = '';
+
+    const header = document.createElement('div');
+    header.className = 'flex items-center justify-between';
+    header.style.marginBottom = '12px';
+    header.innerHTML = `
+        <h2 style="font-size: 16px; font-weight: 600">Nhật ký thay đổi</h2>
+        <span style="font-size: 13px; color: var(--color-text-muted)">${auditLog.length} mục</span>
+    `;
+    container.appendChild(header);
+
+    if (auditLog.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.style.cssText = 'padding: 32px 24px; background: var(--color-surface); border-radius: 16px; border: 1px solid var(--color-border)';
+        const emptyIcon = document.createElement('div');
+        emptyIcon.className = 'empty-icon';
+        emptyIcon.style.cssText = 'width: 48px; height: 48px';
+        emptyIcon.appendChild(icon(icons.history, 24));
+        empty.appendChild(emptyIcon);
+        const emptyTitle = document.createElement('div');
+        emptyTitle.className = 'empty-title';
+        emptyTitle.style.fontSize = '15px';
+        emptyTitle.textContent = 'Chưa có nhật ký';
+        empty.appendChild(emptyTitle);
+        const emptyDesc = document.createElement('div');
+        emptyDesc.className = 'empty-description';
+        emptyDesc.textContent = 'Nhật ký sẽ tự động ghi lại khi bạn tạo, sửa, hoặc gia hạn.';
+        empty.appendChild(emptyDesc);
+        container.appendChild(empty);
+        return;
+    }
+
+    // Pagination
+    const totalPages = Math.ceil(auditLog.length / AUDIT_PAGE_SIZE);
+    if (auditPage > totalPages) auditPage = totalPages;
+    const start = (auditPage - 1) * AUDIT_PAGE_SIZE;
+    const pageItems = auditLog.slice(start, start + AUDIT_PAGE_SIZE);
+
+    const timeline = document.createElement('div');
+    timeline.className = 'audit-timeline';
+
+    pageItems.forEach(entry => {
+        const actionDef = ACTION_LABELS[entry.action] || { text: entry.action, color: 'var(--color-text-muted)', icon: '?' };
+
+        const item = document.createElement('div');
+        item.className = 'audit-item';
+
+        // Dot
+        const dot = document.createElement('div');
+        dot.className = 'audit-dot';
+        dot.style.background = actionDef.color;
+        dot.textContent = actionDef.icon;
+
+        // Content
+        const content = document.createElement('div');
+        content.className = 'audit-content';
+
+        // Header row
+        const headerRow = document.createElement('div');
+        headerRow.className = 'audit-header';
+        headerRow.innerHTML = `
+            <span class="audit-action" style="color: ${actionDef.color}">${actionDef.text}</span>
+            <span class="audit-time">${formatDateTime(entry.created_at)}</span>
+        `;
+        content.appendChild(headerRow);
+
+        // Changes detail
+        if (entry.changes && typeof entry.changes === 'object') {
+            const changesList = document.createElement('div');
+            changesList.className = 'audit-changes';
+
+            Object.entries(entry.changes).forEach(([field, diff]) => {
+                const changeItem = document.createElement('div');
+                changeItem.className = 'audit-change-item';
+                const label = FIELD_LABELS[field] || field;
+                const oldVal = formatAuditValue(field, diff?.old);
+                const newVal = formatAuditValue(field, diff?.new);
+                changeItem.innerHTML = `
+                    <span class="audit-field">${escapeHTML(label)}</span>
+                    <span class="audit-old">${escapeHTML(oldVal)}</span>
+                    <span class="audit-arrow">→</span>
+                    <span class="audit-new">${escapeHTML(newVal)}</span>
+                `;
+                changesList.appendChild(changeItem);
+            });
+
+            content.appendChild(changesList);
+        }
+
+        item.appendChild(dot);
+        item.appendChild(content);
+        timeline.appendChild(item);
+    });
+
+    container.appendChild(timeline);
+
+    // Pagination controls
+    if (totalPages > 1) {
+        const pag = document.createElement('div');
+        pag.className = 'detail-pagination';
+        pag.innerHTML = `
+            <span class="pagination-info">Hiển thị ${start + 1}-${Math.min(start + AUDIT_PAGE_SIZE, auditLog.length)} / ${auditLog.length}</span>
+            <div class="pagination-controls">
+                <sl-button size="small" variant="default" class="btn-a-prev" ${auditPage <= 1 ? 'disabled' : ''}>‹ Trước</sl-button>
+                <span class="pagination-page">Trang ${auditPage} / ${totalPages}</span>
+                <sl-button size="small" variant="default" class="btn-a-next" ${auditPage >= totalPages ? 'disabled' : ''}>Sau ›</sl-button>
+            </div>
+        `;
+        pag.querySelector('.btn-a-prev')?.addEventListener('click', () => {
+            if (auditPage > 1) { auditPage--; renderAuditSection(container, auditLog); }
+        });
+        pag.querySelector('.btn-a-next')?.addEventListener('click', () => {
+            if (auditPage < totalPages) { auditPage++; renderAuditSection(container, auditLog); }
+        });
+        container.appendChild(pag);
+    }
+}
+

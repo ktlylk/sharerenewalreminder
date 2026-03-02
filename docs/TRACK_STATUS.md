@@ -1,6 +1,6 @@
 # TRACK_STATUS — Trạng thái dự án
 
-> Cập nhật lần cuối: **03/03/2026 02:30** | Review lần gần nhất: **03/03/2026** (39/50 — Good)
+> Cập nhật lần cuối: **03/03/2026 03:55** | Review lần gần nhất: **03/03/2026** (39/50 — Good)
 
 ## Phase hiện tại: 🚧 EXECUTION — Phase 6: Notifications
 
@@ -134,6 +134,14 @@
 - [x] Back button chuẩn hoá — Detail Page dùng `detail-back-btn` giống Analytics
 - [x] Settings Page (config, theme) — Toggle Light/Dark mode, UI preview cards
 - [x] Export/Import (JSON backup) — Download blob JSON, parse + upsert logic
+- [x] Audit Log — JSONB diff tracking, timeline UI, phân trang 10 entries/trang
+- [x] Phân trang chi tiết — History (10/trang), Audit log (10/trang), Cost by year (10/trang)
+- [x] Truncate ghi chú — `max-width: 200px`, ellipsis, hover expand
+- [x] Quarterly YTD Comparison — "So sánh cùng kỳ (Quý I)" so sánh chi phí cùng kỳ quý xua các năm
+- [x] Tạm tính label — YêY% kèm "(tạm tính)" cho năm hiện tại trong bảng chi phí theo năm
+- [x] Fix stat cards — Dùng `filteredRenewals` để stat cards react với bộ lọc
+- [x] Fix time filter — Range-based `[cutoff, upperBound]` thay vì chỉ lower bound
+- [x] Seed Script v2 — Heavy hitters, dữ liệu 2026 Q1, audit log, ghi chú dài
 
 ### 🔄 Execution — Phase 6: Notifications (Đang thực hiện)
 
