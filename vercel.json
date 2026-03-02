@@ -1,0 +1,18 @@
+{
+    "crons": [
+        {
+            "path": "/api/cron/check-renewals",
+            "schedule": "0 1 * * *"
+        }
+    ],
+    "rewrites": [
+        {
+            "source": "/api/(.*)",
+            "destination": "/api/$1"
+        },
+        {
+            "source": "/((?!api/).*)",
+            "destination": "/index.html"
+        }
+    ]
+}

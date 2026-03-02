@@ -1,0 +1,71 @@
+/**
+ * Analytics fetcher — Supabase queries for cost analytics
+ */
+import { supabase } from '../api.js';
+
+/**
+ * Fetch cost grouped by customer
+ * @returns {Promise<Array<{ customer, totalItems, totalCost }>>}
+ */
+export async function fetchCostByCustomer() {
+    const { data, error } = await supabase
+        .from('renewals')
+        .select('customer, cost')
+        .eq('is_active', true);
+
+    if (error) throw error;
+    return aggregateBy(data, 'customer');
+}
+
+/**
+ * Fetch cost grouped by service type
+ * @returns {Promise<Array<{ type, totalItems, totalCost }>>}
+ */
+export async function fetchCostByType() {
+    const { data, error } = await supabase
+        .from('renewals')
+        .select('type, cost')
+        .eq('is_active', true);
+
+    if (error) throw error;
+    return aggregateBy(data, 'type');
+}
+
+/**
+ * Fetch cost grouped by year from renewal_history
+ * @returns {Promise<Array<{ year, totalItems, totalCost }>>}
+ */
+export async function fetchCostByYear() {
+    const { data, error } = await supabase
+        .from('renewal_history')
+        .select('renewed_date, cost');
+
+    if (error) throw error;
+
+    const grouped = {};
+    for (const item of data) {
+        const year = new Date(item.renewed_date).getFullYear();
+        if (!grouped[year]) grouped[year] = { year, totalItems: 0, totalCost: 0 };
+        grouped[year].totalItems++;
+        grouped[year].totalCost += item.cost || 0;
+    }
+
+    return Object.values(grouped).sort((a, b) => b.year - a.year);
+}
+
+/**
+ * Helper: aggregate items by field
+ * @param {Array} items
+ * @param {string} field
+ * @returns {Array<{ [field], totalItems, totalCost }>}
+ */
+function aggregateBy(items, field) {
+    const grouped = {};
+    for (const item of items) {
+        const key = item[field] || 'Không xác định';
+        if (!grouped[key]) grouped[key] = { [field]: key, totalItems: 0, totalCost: 0 };
+        grouped[key].totalItems++;
+        grouped[key].totalCost += item.cost || 0;
+    }
+    return Object.values(grouped).sort((a, b) => b.totalCost - a.totalCost);
+}

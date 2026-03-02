@@ -1,0 +1,99 @@
+-- ============================================
+-- Renewal Reminder App — Database Schema
+-- Supabase PostgreSQL (Singapore)
+-- ============================================
+
+-- 1. renewals — main table
+CREATE TABLE IF NOT EXISTS renewals (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL,
+    type TEXT NOT NULL DEFAULT 'domain',        -- domain | hosting | ssl | email | other
+    customer TEXT,
+    provider TEXT,
+    expiry_date DATE NOT NULL,
+    cost INTEGER DEFAULT 0,                     -- VND
+    renewal_period INTEGER DEFAULT 12,          -- months
+    purchase_date DATE,                         -- ngày mua ban đầu (để tính tuổi)
+    notes TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_renewals_expiry ON renewals(expiry_date) WHERE is_active = TRUE;
+CREATE INDEX IF NOT EXISTS idx_renewals_type ON renewals(type) WHERE is_active = TRUE;
+CREATE INDEX IF NOT EXISTS idx_renewals_customer ON renewals(customer) WHERE is_active = TRUE;
+
+-- 2. renewal_history — one record per renewal action
+CREATE TABLE IF NOT EXISTS renewal_history (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    renewal_id UUID NOT NULL REFERENCES renewals(id) ON DELETE CASCADE,
+    renewed_date DATE NOT NULL,
+    old_expiry DATE NOT NULL,
+    new_expiry DATE NOT NULL,
+    cost INTEGER DEFAULT 0,
+    period_months INTEGER DEFAULT 12,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_history_renewal ON renewal_history(renewal_id);
+CREATE INDEX IF NOT EXISTS idx_history_date ON renewal_history(renewed_date);
+
+-- 3. push_subscriptions — Web Push endpoints
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    endpoint TEXT NOT NULL UNIQUE,
+    keys_p256dh TEXT NOT NULL,
+    keys_auth TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 4. notification_log — dedup sent notifications
+CREATE TABLE IF NOT EXISTS notification_log (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    renewal_id UUID NOT NULL REFERENCES renewals(id) ON DELETE CASCADE,
+    channel TEXT NOT NULL DEFAULT 'webpush',     -- webpush | telegram
+    level TEXT NOT NULL,                         -- 1month | 2weeks | 1week | 3days | 1day | overdue
+    sent_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_notif_renewal_level ON notification_log(renewal_id, level);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_notif_unique ON notification_log(renewal_id, channel, level)
+    WHERE level != 'overdue';
+
+-- 5. settings — app configuration (key/value)
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value JSONB NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================
+-- Auto-update updated_at trigger
+-- ============================================
+CREATE OR REPLACE FUNCTION update_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_renewals_updated_at
+    BEFORE UPDATE ON renewals
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+CREATE TRIGGER trigger_settings_updated_at
+    BEFORE UPDATE ON settings
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ============================================
+-- Seed data
+-- ============================================
+INSERT INTO settings (key, value) VALUES
+    ('telegram', '{"enabled": false, "bot_token": "", "chat_id": ""}'),
+    ('webpush', '{"enabled": true}'),
+    ('reminder_time', '{"hour": 8, "minute": 0}'),
+    ('service_types', '["domain", "hosting", "ssl", "email", "other"]')
+ON CONFLICT (key) DO NOTHING;
