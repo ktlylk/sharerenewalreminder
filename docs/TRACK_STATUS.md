@@ -1,8 +1,8 @@
 # TRACK_STATUS — Trạng thái dự án
 
-> Cập nhật lần cuối: **03/03/2026 02:20**
+> Cập nhật lần cuối: **03/03/2026 02:30** | Review lần gần nhất: **03/03/2026** (39/50 — Good)
 
-## Phase hiện tại: 🚧 EXECUTION — Phase 5: Advanced Features
+## Phase hiện tại: 🚧 EXECUTION — Phase 6: Notifications
 
 ---
 
@@ -112,7 +112,7 @@
 - [x] Sử dụng Icon trong Label thay chữ thuần (Lucide icons `package`, `clock`)
 - [x] Style filter chips dạng `square-rounded` (8px borderRadius)
 
-### 🔄 Execution — Phase 5: Advanced Features (Đang thực hiện)
+### ✅ Execution — Phase 5: Advanced Features (Hoàn tất)
 
 - [x] Analytics Page — Chart.js (doughnut + bar), stat cards, tables (customer, year/YoY)
 - [x] Clear Filters button — hiện khi filter/sort khác mặc định
@@ -132,10 +132,10 @@
 - [x] Breadcrumb component — `breadcrumbView.js` dynamic breadcrumb, thay thế title tĩnh
 - [x] Global topbar — tích hợp breadcrumb + theme toggle + add button
 - [x] Back button chuẩn hoá — Detail Page dùng `detail-back-btn` giống Analytics
-- [ ] Settings Page (config, theme)
-- [ ] Export/Import (JSON backup)
+- [x] Settings Page (config, theme) — Toggle Light/Dark mode, UI preview cards
+- [x] Export/Import (JSON backup) — Download blob JSON, parse + upsert logic
 
-### ⏳ Execution — Phase 6: Notifications (Chưa bắt đầu)
+### 🔄 Execution — Phase 6: Notifications (Đang thực hiện)
 
 - [ ] Web Push subscribe
 - [ ] Cron job check renewals
