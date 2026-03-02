@@ -240,7 +240,8 @@ renewreminder/
 │   ├── GOV_*.md              # Coding Standards, UX Guidelines
 │   ├── OPS_*.md              # Deployment, Testing
 │   ├── REF_*.md              # Database Comparison, AI Handover
-│   └── TRACK_*.md            # Status, Changelog, Decisions, Blueprint
+│   ├── TRACK_*.md            # Status, Changelog, Decisions, Blueprint
+│   └── Trash Bin/            # Feature: Soft delete & 45-day auto-purge
 ├── src/                      # Source code
 │   ├── pages/                # dashboardPage, renewalFormPage, renewalDetailPage, ...
 │   ├── views/                # dashboardView, renewalCardView, navView, ...
@@ -279,11 +280,12 @@ renewreminder/
 
 | # | Tính năng | Mô tả |
 | --- | --- | --- |
-| 6 | 🔔 Web Push | Thông báo tự động theo mốc 30/14/7/3/1/0 ngày |
-| 7 | 🤖 Telegram Bot | Gửi cảnh báo song song qua Telegram |
-| 8 | 📊 Cost Analytics | Thống kê chi phí theo tháng/năm/khách |
-| 9 | 💾 Export/Import | Backup và khôi phục dữ liệu JSON |
-| 10 | ⚙️ Settings | Cấu hình kênh thông báo Push/Telegram |
+| 6 | 🗑️ Thùng rác | Xóa mềm & khôi phục, tự động xóa quá 45 ngày |
+| 7 | 🔔 Web Push | Thông báo tự động theo mốc 30/14/7/3/1/0 ngày |
+| 8 | 🤖 Telegram Bot | Gửi cảnh báo song song qua Telegram |
+| 9 | 📊 Cost Analytics | Thống kê chi phí theo tháng/năm/khách |
+| 10 | 💾 Export/Import | Backup và khôi phục dữ liệu JSON |
+| 11 | ⚙️ Settings | Cấu hình kênh thông báo Push/Telegram |
 
 ---
 
