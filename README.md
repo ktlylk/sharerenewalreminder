@@ -50,6 +50,110 @@ Quản lý nhiều hosting và tên miền cho nhiều khách hàng. Dễ quên 
 
 ---
 
+## 🚀 Setup hệ thống từ đầu
+
+### Yêu cầu
+
+- **Node.js** >= 18
+- **npm** >= 9
+- **Git**
+- Tài khoản **Supabase** (free tier)
+- Tài khoản **Vercel** (free tier, optional for deploy)
+
+### Bước 1: Clone repository
+
+```bash
+git clone https://github.com/websiteallship/renewreminder.git
+cd renewreminder
+```
+
+### Bước 2: Cài đặt AI Skills (cho AI Agent development)
+
+Skills là bộ intelligence layers giúp AI Agent hiểu và phát triển dự án hiệu quả hơn.
+
+```bash
+# Clone skills vào thư mục .agent/skills
+git clone https://github.com/sickn33/antigravity-awesome-skills.git .agent/skills
+```
+
+> **Lưu ý**: Thư mục `.agent/skills` đã có sẵn trong repo. Chỉ cần chạy lệnh trên nếu bạn muốn cập nhật skills mới nhất hoặc setup từ đầu trên máy mới.
+
+### Bước 3: Cài dependencies
+
+```bash
+npm install
+```
+
+### Bước 4: Cấu hình Supabase Database
+
+1. Tạo project mới tại [supabase.com](https://supabase.com) — chọn **Region: Singapore** (low latency cho VN)
+2. Vào **SQL Editor**, chạy toàn bộ nội dung file [`supabase/schema.sql`](supabase/schema.sql) để tạo tables:
+   - `renewals` — Danh sách hosting/domain/SSL
+   - `renewal_history` — Lịch sử gia hạn
+   - `push_subscriptions` — Push notification subscriptions
+   - `notification_log` — Log thông báo đã gửi
+   - `settings` — Cấu hình ứng dụng
+3. Copy **Project URL** và **Anon Key** từ **Settings > API**
+
+### Bước 5: Cấu hình Environment Variables
+
+Tạo file `.env` tại root (copy từ `.env.example`):
+
+```bash
+cp .env.example .env
+```
+
+Cập nhật các giá trị:
+
+```env
+# Supabase (BẮT BUỘC)
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+
+# Web Push — VAPID Keys (Phase 5)
+VAPID_PUBLIC_KEY=your-public-key
+VAPID_PRIVATE_KEY=your-private-key
+VAPID_EMAIL=mailto:you@example.com
+
+# Telegram Bot (Phase 5)
+TELEGRAM_BOT_TOKEN=your-bot-token
+TELEGRAM_CHAT_ID=your-chat-id
+```
+
+> **Tạo VAPID Keys**: `npx web-push generate-vapid-keys`
+
+### Bước 6: Chạy Dev Server
+
+```bash
+npm run dev
+```
+
+App sẽ chạy tại `http://localhost:5173`
+
+### Bước 7: Deploy lên Vercel (Optional)
+
+```bash
+# Cài Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel --prod
+```
+
+Nhớ cấu hình Environment Variables trên Vercel Dashboard.
+
+---
+
+## 📜 Scripts
+
+```bash
+npm run dev      # Development server (localhost:5173)
+npm run build    # Production build
+npm run preview  # Preview production build
+```
+
+---
+
 ## 🏗️ Kiến trúc
 
 ```
@@ -75,90 +179,16 @@ Quản lý nhiều hosting và tên miền cho nhiều khách hàng. Dễ quên 
 
 ```
 src/
-├── pages/          # Logic + routing (xxxPage.js)
-├── views/          # UI rendering (xxxView.js)
-├── fetchers/       # Data layer (xxxFetcher.js)
-├── lib/            # Utilities, helpers
-├── main.js         # Entry point + router
+├── pages/          # Logic + state management (xxxPage.js)
+├── views/          # UI rendering, DOM manipulation (xxxView.js)
+├── fetchers/       # Data layer — Supabase API calls (xxxFetcher.js)
+├── lib/            # Utilities: router, formatDate, formatCurrency, theme
+├── main.js         # Entry point
+├── app.js          # App shell + route registration
+├── reminder.js     # Reminder level calculator (7 levels)
 ├── shoelace.js     # Shoelace component imports
-├── icons.js        # Lucide icon helpers
-└── styles.css      # Tailwind CSS + custom theme
-```
-
----
-
-## ✨ Tính năng
-
-### Core
-
-| # | Tính năng | Mô tả |
-| --- | --- | --- |
-| 1 | 📊 Dashboard | Tổng quan renewals theo urgency (quá hạn, sắp hạn, an toàn) |
-| 2 | ✏️ CRUD Renewal | Thêm/sửa/xóa hosting, domain, SSL |
-| 3 | 🔔 Web Push | Thông báo tự động theo mốc 30/14/7/3/1/0 ngày |
-| 4 | 🤖 Telegram Bot | Gửi cảnh báo song song qua Telegram |
-| 5 | 🔍 Search & Filter | Tìm theo khách hàng, loại dịch vụ, trạng thái |
-
-### Advanced
-
-| # | Tính năng | Mô tả |
-| --- | --- | --- |
-| 6 | 🔄 Renewal History | Lịch sử gia hạn từng item |
-| 7 | 📊 Cost Analytics | Thống kê chi phí theo tháng/năm/khách |
-| 8 | 💾 Export/Import | Backup và khôi phục dữ liệu JSON |
-| 9 | ⚙️ Settings | Cấu hình kênh thông báo Push/Telegram |
-| 10 | 📱 PWA Install | Cài lên iOS/Android Home Screen |
-
----
-
-## 🚀 Bắt đầu
-
-### Yêu cầu
-
-- Node.js >= 18
-- npm >= 9
-
-### Cài đặt
-
-```bash
-# Clone repository
-git clone https://github.com/your-username/toolthongbao.git
-cd toolthongbao
-
-# Cài dependencies
-npm install
-
-# Chạy dev server
-npm run dev
-```
-
-App sẽ chạy tại `http://localhost:5173`
-
-### Environment Variables
-
-Tạo file `.env` tại root:
-
-```env
-# Supabase
-VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
-
-# Web Push (VAPID)
-VAPID_PUBLIC_KEY=your-public-key
-VAPID_PRIVATE_KEY=your-private-key
-VAPID_EMAIL=mailto:you@example.com
-
-# Telegram Bot
-TELEGRAM_BOT_TOKEN=your-bot-token
-TELEGRAM_CHAT_ID=your-chat-id
-```
-
-### Scripts
-
-```bash
-npm run dev      # Development server (localhost:5173)
-npm run build    # Production build
-npm run preview  # Preview production build
+├── icons.js        # Lucide icon helpers + typeIcons map
+└── styles.css      # Tailwind CSS v4 + design system
 ```
 
 ---
@@ -166,14 +196,13 @@ npm run preview  # Preview production build
 ## 📂 Cấu trúc dự án
 
 ```
-toolthongbao/
+renewreminder/
 ├── .agent/                   # AI Agent configuration
 │   ├── README.md             # Agent entry point
 │   ├── rules/                # 8 coding rules
 │   ├── workflows/            # 5 workflows (project-init, code-review, fixbug, update-docs, project-review)
-│   └── skills/               # 23 AI skills
+│   └── skills/               # 23 AI skills (00_ui-ux-pro-max → 22_workflow-patterns)
 ├── docs/                     # Documentation (20+ files)
-│   ├── README.md             # Docs navigation hub
 │   ├── CORE_*.md             # Project, Architecture, Database, Features, State Machine
 │   ├── ARCH_*.md             # Integrations, Technical Specs
 │   ├── MODULE_*.md           # Notification, Renewal
@@ -182,36 +211,46 @@ toolthongbao/
 │   ├── REF_*.md              # Database Comparison, AI Handover
 │   └── TRACK_*.md            # Status, Changelog, Decisions, Blueprint
 ├── src/                      # Source code
-│   ├── pages/                # Page logic
-│   ├── views/                # UI components
-│   ├── fetchers/             # Data layer
-│   ├── lib/                  # Utilities
+│   ├── pages/                # dashboardPage, renewalFormPage, renewalDetailPage, ...
+│   ├── views/                # dashboardView, renewalCardView, navView, ...
+│   ├── fetchers/             # renewalsFetcher, historyFetcher, ...
+│   ├── lib/                  # router, formatDate, formatCurrency, theme
 │   ├── main.js               # App entry point
-│   ├── styles.css            # Tailwind CSS styles
-│   ├── icons.js              # Lucide icon helpers
-│   └── shoelace.js           # Shoelace component setup
+│   ├── app.js                # App shell + router setup
+│   └── styles.css            # Design system (dark/light theme)
 ├── api/                      # Vercel serverless functions
+├── supabase/
+│   └── schema.sql            # Database schema + seed data
 ├── index.html                # SPA entry HTML
 ├── vite.config.js            # Vite configuration
+├── vercel.json               # Vercel deployment config
 ├── package.json              # Dependencies
 └── README.md                 # ← Bạn đang đọc file này
 ```
 
 ---
 
-## 📖 Tài liệu
+## ✨ Tính năng
 
-Toàn bộ tài liệu dự án nằm trong thư mục [`docs/`](docs/README.md).
+### Core (Phase 3 — ✅ Done)
 
-| Nhóm | Files | Nội dung |
+| # | Tính năng | Mô tả |
 | --- | --- | --- |
-| **CORE_** | 6 files | Nền tảng: Project, Architecture, Database, Features, State Machine, AI Context |
-| **ARCH_** | 2 files | Integrations, Technical Specs |
-| **MODULE_** | 2 files | Notification, Renewal |
-| **GOV_** | 2 files | Coding Standards, UX Guidelines |
-| **OPS_** | 2 files | Deployment, Testing |
-| **REF_** | 2 files | Database Comparison, AI Handover |
-| **TRACK_** | 4 files | Status, Changelog, Decisions, Blueprint |
+| 1 | 📊 Dashboard | Tổng quan renewals theo urgency, stat cards, search & filter |
+| 2 | ✏️ CRUD Renewal | Thêm/sửa/xóa hosting, domain, SSL với đầy đủ validation |
+| 3 | 🔍 Search & Filter | Tìm theo tên/khách hàng, lọc theo loại dịch vụ, sort đa tiêu chí |
+| 4 | 🔄 Gia hạn | Modal gia hạn với auto-calculate ngày mới, lưu lịch sử |
+| 5 | 📜 History | Bảng lịch sử gia hạn chi tiết cho từng item |
+
+### Advanced (Phase 4–6 — Planned)
+
+| # | Tính năng | Mô tả |
+| --- | --- | --- |
+| 6 | 🔔 Web Push | Thông báo tự động theo mốc 30/14/7/3/1/0 ngày |
+| 7 | 🤖 Telegram Bot | Gửi cảnh báo song song qua Telegram |
+| 8 | 📊 Cost Analytics | Thống kê chi phí theo tháng/năm/khách |
+| 9 | 💾 Export/Import | Backup và khôi phục dữ liệu JSON |
+| 10 | ⚙️ Settings | Cấu hình kênh thông báo Push/Telegram |
 
 ---
 
@@ -223,11 +262,6 @@ Dự án được thiết kế để AI Agent (Antigravity/Gemini) có thể hi�
 - **Rules**: 8 files coding rules bắt buộc tuân thủ
 - **Skills**: 23 skills từ UI/UX đến Security, Debugging
 - **Workflows**: 5 quy trình chuẩn
-
-```bash
-# Cài đặt đầy đủ AI Skills cho member mới
-python docs/skills/setup_skills.py
-```
 
 ### Workflows có sẵn
 
@@ -249,8 +283,8 @@ Xem chi tiết tại [`docs/TRACK_BLUEPRINT.md`](docs/TRACK_BLUEPRINT.md)
 | --- | --- | --- |
 | Phase 0 | Planning & Documentation | ✅ Hoàn tất |
 | Phase 1 | Foundation (Vite + Tailwind + Router) | ✅ Hoàn tất |
-| Phase 2 | Database + API | ⏳ Chưa bắt đầu |
-| Phase 3 | Core UI (Dashboard, CRUD, Search) | ⏳ Chưa bắt đầu |
+| Phase 2 | Database + API | ✅ Hoàn tất |
+| Phase 3 | Core UI (Dashboard, CRUD, Search) | ✅ Hoàn tất |
 | Phase 4 | Advanced (Analytics, Export, Settings) | ⏳ Chưa bắt đầu |
 | Phase 5 | Notifications (Push + Telegram + Cron) | ⏳ Chưa bắt đầu |
 | Phase 6 | Polish & Deploy | ⏳ Chưa bắt đầu |
