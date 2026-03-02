@@ -147,10 +147,41 @@ Nhớ cấu hình Environment Variables trên Vercel Dashboard.
 ## 📜 Scripts
 
 ```bash
-npm run dev      # Development server (localhost:5173)
-npm run build    # Production build
-npm run preview  # Preview production build
+npm run dev        # Development server (localhost:5173)
+npm run build      # Production build
+npm run preview    # Preview production build
+npm run seed       # Tạo 10 items mẫu ngẫu nhiên
+npm run seed:clear # Xóa hết data cũ + tạo 10 items mới
 ```
+
+### Seed Script (tạo data mẫu)
+
+Seed script tạo data ngẫu nhiên cho **6 loại dịch vụ**: Domain, Hosting, SSL, Email, Storage (Lưu trữ), Khác.
+
+```bash
+# Cách dùng cơ bản
+node scripts/seed.js           # Tạo 10 items mẫu
+node scripts/seed.js 20        # Tạo 20 items
+node scripts/seed.js --clear   # Xóa hết data cũ + tạo 10 items mới
+node scripts/seed.js 15 --clear # Xóa hết + tạo 15 items
+
+# Hoặc dùng npm scripts
+npm run seed                   # = node scripts/seed.js
+npm run seed:clear             # = node scripts/seed.js --clear
+```
+
+**Dữ liệu được tạo:**
+
+| Thành phần | Mô tả |
+| --- | --- |
+| Tên dịch vụ | Pool 60+ tên thực tế theo từng loại (domain, hosting, storage...) |
+| Khách hàng | 15 công ty/tổ chức VN ngẫu nhiên |
+| Nhà cung cấp | Pool riêng theo loại (GoDaddy, AWS, Dropbox, DigiCert...) |
+| Chi phí | Theo khoảng thực tế từng loại (Domain: 150K-800K, Storage: 500K-4M...) |
+| Ngày hết hạn | Phân bổ đều từ quá hạn (-30 ngày) đến an toàn (+365 ngày) |
+| Lịch sử | ~60% items có 1-3 lần gia hạn, chi phí biến động ±10% |
+
+> **Lưu ý**: 7 items đầu tiên luôn được phân bổ vào 7 mức urgency (overdue → safe) để đảm bảo hiển thị đầy đủ trạng thái trên Dashboard.
 
 ---
 
@@ -218,6 +249,8 @@ renewreminder/
 │   ├── main.js               # App entry point
 │   ├── app.js                # App shell + router setup
 │   └── styles.css            # Design system (dark/light theme)
+├── scripts/
+│   └── seed.js               # 🌱 Seed script (tạo data mẫu ngẫu nhiên)
 ├── api/                      # Vercel serverless functions
 ├── supabase/
 │   └── schema.sql            # Database schema + seed data

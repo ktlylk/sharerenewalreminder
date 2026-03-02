@@ -1,5 +1,173 @@
 # TRACK_CHANGELOG — Lịch sử thay đổi
 
+## [0.5.2] — 2026-03-03 — Routing Migration & Breadcrumb
+
+### Changed
+
+- 🔀 **Router**: chuyển từ hash-based (`#/`) sang History API (`pushState`/`popstate`) — clean URLs
+- 🧭 **Breadcrumb**: thêm component dynamic breadcrumb trong topbar (thay thế `<h1>` title tĩnh)
+- 🏠 **Topbar**: tích hợp `breadcrumbView.js`, xoá `ROUTE_TITLES` map
+- ← **Back button**: chuẩn hoá nút quay lại trên Detail Page (dùng `detail-back-btn` giống Analytics)
+- 📂 **Navigate calls**: cập nhật tất cả 9 files dùng `navigate()` với clean paths
+
+### Added
+
+- 🆕 `src/views/breadcrumbView.js` — parse URL pathname → breadcrumb trail, hỗ trợ dynamic label qua `breadcrumb:title` event
+- 🎨 CSS breadcrumb: `.breadcrumb`, `.breadcrumb-item`, `.breadcrumb-separator`, `.breadcrumb-current`
+
+### Verified
+
+- ✅ Clean URLs: `/`, `/analytics`, `/settings`, `/renewal/:id` — không có `#`
+- ✅ Browser Back/Forward hoạt động bình thường
+- ✅ Direct URL access (gõ URL trực tiếp) hoạt động
+- ✅ 404 fallback → redirect `/`
+- ✅ Breadcrumb hiển thị đúng trên mọi trang, click parent navigate đúng
+- ✅ Detail page: breadcrumb hiển thị tên dịch vụ thay vì UUID
+
+---
+
+## [0.5.1] — 2026-03-03 — Phase 5.2: Analytics Enhancements & UI Polish
+
+### Added
+
+- 📊 **Bảng "Theo nhà cung cấp"** — 12 providers, server icons (SVG), phân trang 10 items/page
+- 💫 **Animated counter** — stat cards countUp effect (duration 800ms)
+- 💰 **Card "Sắp tới"** — chi phí 30 ngày tới (count items + tổng VND)
+- 🔗 **Drilldown pages** — click khách hàng/nhà cung cấp → `#/analytics/customer/:name`, `#/analytics/provider/:name`
+- 📅 **Time Filter** — dropdown "Tất cả / Năm nay / 12 tháng / 6 tháng / 3 tháng / 1 tháng / Tùy chỉnh" trên Analytics & Dashboard
+- 📄 **Phân trang Analytics** — bảng khách hàng/nhà cung cấp 10 items/page (thay "Xem thêm / Thu gọn")
+- 👆 **Dashboard stat card click-through** — click card → chuyển đến filter tương ứng
+
+### Changed
+
+- 📐 **Charts layout** — tách "Xu hướng 12 tháng" thành row riêng full-width (340px height), Doughnut + Bar trên 1 hàng 2 cột
+- 🔧 **Cost-bar fix** — progress bar tính theo `cost / totalCost` (% tổng) thay vì `cost / maxCost` (top 1 = 100%)
+- 🎨 **Doughnut legend** — fix icon chú thích méo → hình tròn hoàn hảo (`pointStyle: 'circle'`)
+- 📊 **Bar chart** — thu nhỏ `maxBarThickness: 45`, `barPercentage: 0.5` cho cân đối
+- 🧹 **SVG icons** — thay toàn bộ emoji ký tự (🥇👤🏢) bằng SVG Lucide icons
+- 🔧 **Combobox z-index** — fix dropdown overlap (`focus-within: z-index: 1001`)
+- 🎨 **Suggest dropdown background** — đổi sang `var(--color-surface)` cho dark/light mode
+
+### Verified
+
+- ✅ Phân trang bảng KH (9 items → không phân trang) và NCC (12 items → 2 trang)
+- ✅ Cost-bar tỷ lệ % chính xác
+- ✅ Biểu đồ xu hướng 12 tháng hiển thị cân đối full-width
+- ✅ Legend chú thích Doughnut hình tròn đẹp
+
+---
+
+## [0.5.0] — 2026-03-03 — Phase 5.1: Analytics Page
+
+### Added
+
+- 📊 Analytics Page (`#/analytics`) — trang thống kê chi phí gia hạn hoàn chỉnh
+- 📈 **Chart.js** integration (tree-shaken) — Doughnut chart (loại dịch vụ) + Bar chart (chi phí theo năm)
+- 💰 3 Stat Cards — Chi phí / tháng, Chi phí / năm, Tổng đang quản lý (icon + format VND)
+- 👤 Bảng "Theo khách hàng" — 9 rows, sort giảm dần, inline progress bars
+- 📅 Bảng "Theo năm" — lịch sử YoY với badges tăng/giảm (↑ đỏ / ↓ xanh)
+- 🧹 Nút "Xóa bộ lọc" — hiện khi filter/sort lệch mặc định, reset 1 click
+- 🔧 Sort dropdown fix — khi sort ≠ "Gấp nhất" thì hiển thị danh sách phẳng (không gom nhóm)
+
+### Changed
+
+- 🏗️ `analyticsPage.js` — parallel fetch 4 nguồn dữ liệu + tính toán cost thông minh
+- 🎨 `styles.css` — +200 dòng CSS analytics (stat cards, tables, charts row, cost bars, YoY badges)
+- 📦 Dependencies — thêm `chart.js` vào package.json
+
+---
+
+## [0.4.0] — 2026-03-02 — Phase 4: Status Filter, Pagination & UI
+
+### Added
+
+- 🔍 Status Filter — bộ lọc Tình trạng (Quá hạn, Sắp hết hạn, An toàn) với color dots trực quan
+- 📄 Pagination — phân trang 10 items/page với logic gom nhóm (group by urgency) thống nhất, đảm bảo header không bị lặp lại qua các trang
+- 🎨 Filter UI Refresh — gom nhóm thanh tìm kiếm và bộ lọc vào container `.filters-section` hiện đại
+- 📦 Icons for Labels — dùng Lucide icons (`package`, `clock`) thay thế văn bản thuần tủy cho nhãn "Dịch vụ" và "Tình trạng"
+- 💫 Square-rounded Chips — thiết kế nút bấm filter với viền bo góc 8px (chuẩn SaaS hiện đại) và trạng thái active `primary-soft` nổi bật
+
+### Changed
+
+- 🔄 Dashboard State — thêm `statusFilter`, `currentPage`, `pageSize` vào file `dashboardPage.js`
+- 🎯 Grouping Rendering — chỉnh sửa `renewalListView.js` để render header inline tuỳ ngữ cảnh thay vì lặp lại mỗi trang
+- 💾 Filter Persistence — `statusFilter` hiện được lưu chung trong `sessionStorage`
+- 🎨 CSS Refactoring — loại bỏ styles cũ, chuẩn hóa `.filter-chips`, `.filter-row`, `.filter-label` (sử dụng Flexbox)
+
+### Verified
+
+- ✅ Hoạt động phân trang với dữ liệu lớn (>15 items mẫu)
+- ✅ Header các nhóm không bị lặp trên trang 2, 3
+- ✅ Layout bộ lọc responsive tốt, đẹp và hiện đại
+
+---
+
+## [0.3.1] — 2026-03-02 — Phase 3: UX Upgrades
+
+### Changed
+
+- 🗑️ Delete confirmation — thay `confirm()` bằng Shoelace Dialog (icon thùng rác đỏ, nút Hủy/Xóa)
+- ✅ Form validation — hiển thị Vietnamese error messages dưới mỗi field trống, auto-clear khi nhập
+- 📱 Responsive mobile (≤480px) — cards wrap, actions xuống dòng, search stacks, meta font nhỏ hơn
+- 💾 Filter/Sort persistence — lưu `typeFilter` + `sortBy` vào `sessionStorage`
+- 💰 Tổng đã chi — field mới trong Detail View = cost hiện tại + SUM(history costs)
+- 🎯 Card spacing — tăng padding/gap, fix icon alignment (dark mode toggle, search icon)
+
+### Added
+
+- 🌱 `scripts/seed.js` — Seed script tạo data mẫu ngẫu nhiên
+  - `npm run seed` / `npm run seed:clear`
+  - Hỗ trợ tuỳ chỉnh số lượng, flag `--clear` xoá data cũ
+  - Tự tạo renewal history cho ~40% items
+  - Dev dependency: `dotenv`
+
+### Verified
+
+- ✅ Delete dialog Shoelace hiển thị đúng (cả Dashboard + Detail Page)
+- ✅ Form validation error messages tiếng Việt
+- ✅ Sort/Filter persist qua sessionStorage
+- ✅ No console errors
+
+---
+
+## [0.3.0] — 2026-03-02 — Phase 3: Core UI
+
+### Added
+
+- 📊 Dashboard — stat cards (tổng, quá hạn, sắp hết hạn, chi phí tháng), urgency grouping
+- 🃏 Renewal Card — type icon, status badge, countdown, cost, purchase age, action buttons
+- 📝 Renewal Form — add/edit modal (Shoelace Dialog, validation, auto-calc period)
+- 🔁 Renew Modal — gia hạn action, auto-calculate new expiry from current
+- 📋 Renewal Detail Page — full info grid (7 fields), status badge, action buttons, history table
+- 🔍 Search & Filter — text search (debounced), type chip filter, sort dropdown (4 options)
+- 📜 History View — table showing renewal history with dates, costs, notes
+- 🧭 Navigation — bottom nav (mobile) + sidebar nav (desktop) with active state
+- 🎨 CSS Design System — 740+ lines: dual theme (dark/light), responsive breakpoints, transitions
+- ♿ Accessibility — `prefers-reduced-motion`, `focus-visible` keyboard navigation
+- 💀 Loading States — skeleton cards, spinners, empty states with contextual messages
+- 🖱️ Card click → navigate to detail page
+
+### New Files
+
+- `src/views/renewalDetailView.js` — full detail view with info grid + history
+- `src/views/renewalCardView.js` — individual card component
+- `src/views/renewalListView.js` — grouped list with urgency sections
+- `src/views/renewalFormView.js` — add/edit form modal
+- `src/views/renewFormView.js` — renew action modal
+- `src/views/historyView.js` — standalone history table view
+
+### Verified
+
+- ✅ Dashboard loads with stat cards and renewal list
+- ✅ Add/Edit/Delete renewal flows working
+- ✅ Gia hạn (renew) flow with auto-calculated new expiry
+- ✅ Search, filter, and sort functional
+- ✅ Detail page shows full renewal info + history
+- ✅ Light/Dark theme toggle working
+- ✅ No console errors
+
+---
+
 ## [0.2.0] — 2026-03-02 — Phase 2: Database + API
 
 ### Added

@@ -11,7 +11,7 @@
 | Tổng quản lý | `COUNT(renewals)` | Neutral |
 | Quá hạn | `COUNT(overdue)` | 🔴 Red |
 | Sắp hết hạn (≤30 ngày) | `COUNT(expiring)` | 🟡 Yellow |
-| Chi phí tháng này | `SUM(cost) WHERE expiry IN month` | 🔵 Blue |
+| Chi phí tháng | `SUM(cost / renewal_period)` các gói còn hạn | 🔵 Blue |
 
 ### Danh sách Renewals
 
@@ -43,7 +43,13 @@
 
 - **Thêm mới**: Modal overlay → validate → `INSERT renewals`
 - **Sửa**: Pre-fill form → validate → `UPDATE renewals`
-- **Xóa**: Confirm dialog → `UPDATE renewals SET is_active = FALSE` (soft delete)
+- **Xóa**: Shoelace Dialog xác nhận (icon thùng rác, nút Hủy/Xóa) → `UPDATE renewals SET is_active = FALSE` (soft delete)
+
+### Validation Messages
+
+- Hiển thị `helpText` tiếng Việt dưới mỗi field trống khi submit
+- Tự động xóa lỗi khi user bắt đầu nhập (`sl-input`, `sl-change` event)
+- Focus vào field lỗi đầu tiên
 
 ---
 
@@ -62,8 +68,15 @@
 | Filter | Type | Options |
 |---|---|---|
 | Loại dịch vụ | Multi-select chips | domain, hosting, ssl, email, other |
-| Trạng thái | Toggle group | Quá hạn, Sắp hết, An toàn, Tất cả |
-| Khách hàng | Dropdown | Dynamic từ data |
+| Tình trạng | Status chips | Tất cả, Quá hạn, Sắp hết hạn, An toàn |
+| Khách hàng | Dropdown | Dynamic từ data (Dự kiến) |
+
+### Pagination (Phân trang)
+
+- Hiển thị 10 items mỗi trang (`pageSize = 10`).
+- Nút "Trước" / "Sau" và hiển thị "Trang X / Y" kèm tổng số mục "Hiển thị A-B / Z mục".
+- **Logic gom nhóm (Grouping)**: Toàn bộ danh sách được gom nhóm theo mức độ khẩn cấp (Quá hạn -> An toàn) *trước* khi phân trang. Group headers (ví dụ: "QUÁ HẠN 2") chỉ inlines render khi có sự thay đổi nhóm, đảm bảo không bị lặp lại vô nghĩa giữa các trang.
+- Reset về trang 1 mỗi khi thay đổi Search, Filter type, hoặc Filter status.
 
 ### Sort
 
@@ -73,6 +86,12 @@
 | Mới nhất | `created_at DESC` |
 | Tên A-Z | `name ASC` |
 | Chi phí cao nhất | `cost DESC` |
+
+### Persistence
+
+- Sort và Filter type lưu vào `sessionStorage('rr_dashboard_state')`
+- Tự động khôi phục khi quay lại trang Dashboard
+- Search query không persist (reset khi reload)
 
 ---
 
@@ -121,30 +140,60 @@ WHERE renewal_id = $1
 ORDER BY created_at DESC;
 ```
 
+### Tổng đã chi (Detail View)
+
+- Hiển thị `Tổng đã chi = cost hiện tại + SUM(history costs)`
+- Highlight màu primary khi có lịch sử gia hạn
+
 ---
 
-## F06 — Cost Analytics
+## F06 — Cost Analytics ✅
 
-**Mô tả**: Thống kê chi phí tổng hợp.
+**Mô tả**: Trang thống kê chi phí gia hạn (route `#/analytics`). Sử dụng **Chart.js** (tree-shaken).
 
-### Cards
+### Stat Cards (4 thẻ, animated counter)
 
-| Metric | Công thức |
-|---|---|
-| Chi phí tháng này | `SUM(cost)` renewals expiring this month |
-| Chi phí năm nay | `SUM(cost)` renewals expiring this year |
-| Tổng tất cả | `SUM(cost)` all active renewals |
+| Metric | Công thức | Màu |
+|---|---|---|
+| Chi phí / tháng | `SUM(cost / renewal_period)` cho items chưa quá hạn | 🟢 Green |
+| Chi phí / năm | Card trên × 12 | 🟠 Orange |
+| Tổng đang quản lý | `SUM(cost)` tất cả active renewals | 🟣 Purple |
+| Sắp tới (30 ngày) | `SUM(cost)` items hết hạn trong 30 ngày tới | 🟡 Yellow |
 
-### Bảng phân tích
+### Charts (Chart.js) — 2 hàng
 
-- **Theo khách hàng**: customer → count items, total cost
-- **Theo loại dịch vụ**: type → count items, total cost
-- **Theo nhà cung cấp**: provider → count items, total cost
+**Hàng 1** (2 cột):
 
-### Trend (từ renewal_history)
+- **Doughnut chart**: Phân bổ chi phí theo loại dịch vụ. Legend hình tròn (`pointStyle: 'circle'`), tooltip hiển thị VND + % + số mục.
+- **Bar chart**: Chi phí gia hạn theo năm (từ `renewal_history`). `maxBarThickness: 45`, tooltip VND format.
 
-- Bar chart: chi phí theo năm
-- So sánh YoY
+**Hàng 2** (full-width):
+
+- **Line chart**: Xu hướng 12 tháng gần nhất, chiều cao `340px`, fill area dưới đường.
+
+### Time Filter
+
+- Dropdown chọn khoảng thời gian: Tất cả / Năm nay / 12 tháng / 6 tháng / 3 tháng / 1 tháng / Tùy chỉnh
+- Áp dụng cho cả Analytics và Dashboard
+
+### Data Tables (2 cột, phân trang)
+
+- **Theo khách hàng**: customer → count items, total cost, inline progress bar (tỷ lệ % trên tổng chi phí). Click → drilldown `#/analytics/customer/:name`.
+- **Theo nhà cung cấp**: provider → count items, total cost, progress bar (tỷ lệ % trên tổng chi phí). Click → drilldown `#/analytics/provider/:name`. Icon SVG server.
+- **Phân trang**: 10 items/trang, nút Trước/Tiếp + "Trang X / Y".
+
+### Bảng "Theo năm" (YoY)
+
+- year → lần gia hạn, total cost, YoY badge (↑ tăng đỏ / ↓ giảm xanh)
+
+### Drilldown Detail Pages
+
+- `#/analytics/customer/:name` — danh sách dịch vụ của khách hàng
+- `#/analytics/provider/:name` — danh sách dịch vụ của nhà cung cấp
+
+### Planned Enhancements
+
+- Export báo cáo PNG/PDF
 
 ---
 

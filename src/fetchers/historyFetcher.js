@@ -56,3 +56,34 @@ export async function createRenewRecord(record) {
 
     return data;
 }
+
+/**
+ * Fetch ALL renewal history for backup export
+ * @returns {Promise<Array>}
+ */
+export async function fetchAllHistory() {
+    const { data, error } = await supabase
+        .from('renewal_history')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+    if (error) throw error;
+    return data;
+}
+
+/**
+ * Import history records via upsert (merge by ID)
+ * @param {Array} records - Array of history objects
+ * @returns {Promise<number>} Number of imported records
+ */
+export async function importHistory(records) {
+    if (!records?.length) return 0;
+
+    const { data, error } = await supabase
+        .from('renewal_history')
+        .upsert(records, { onConflict: 'id' })
+        .select();
+
+    if (error) throw error;
+    return data.length;
+}

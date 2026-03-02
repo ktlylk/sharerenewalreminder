@@ -1,8 +1,8 @@
 # TRACK_STATUS — Trạng thái dự án
 
-> Cập nhật lần cuối: **02/03/2026 18:08**
+> Cập nhật lần cuối: **03/03/2026 02:20**
 
-## Phase hiện tại: 🚧 EXECUTION — Phase 3: Core UI
+## Phase hiện tại: 🚧 EXECUTION — Phase 5: Advanced Features
 
 ---
 
@@ -70,7 +70,7 @@
 - [x] Setup Shoelace components
 - [x] Setup Lucide Icons helper
 - [x] Setup Light/Dark Mode toggle (localStorage persist)
-- [x] Tạo `index.html` + `src/main.js` entry point
+- [x] SPA router setup (History API, clean URLs) + bottom nav
 
 ### ✅ Execution — Phase 2: Database + API (Hoàn tất)
 
@@ -81,21 +81,61 @@
 - [x] Setup `vercel.json` (cron + rewrites)
 - [x] ✅ Connection test passed
 
-### ⏳ Execution — Phase 3: Core UI (Chưa bắt đầu)
+### ✅ Execution — Phase 3: Core UI (Hoàn tất)
 
-- [ ] Dashboard (stat cards + renewal list)
-- [ ] Renewal Form (add/edit modal)
-- [ ] Renewal Card (icon, badge, countdown)
-- [ ] Search & Filter
-- [ ] Renew Modal + History
+- [x] Dashboard (stat cards + renewal list, urgency grouping)
+- [x] Renewal Form (add/edit modal, validation, auto-calc period)
+- [x] Renewal Card (type icon, status badge, countdown, cost, age, actions)
+- [x] Search & Filter (text search, type chips, sort dropdown)
+- [x] Renew Modal (gia hạn action, auto-calc new expiry)
+- [x] History View (table with renewal history)
+- [x] Renewal Detail Page (full info grid, action buttons, history section)
+- [x] Card click → navigate to detail page
+- [x] Navigation (bottom nav mobile + sidebar desktop)
+- [x] CSS Design System (dual theme, responsive, transitions)
+- [x] Accessibility (prefers-reduced-motion, focus-visible)
+- [x] Skeleton loading states + empty states
+- [x] UX Upgrades:
+  - [x] Shoelace delete confirmation dialog (thay confirm())
+  - [x] Form validation với Vietnamese error messages
+  - [x] Responsive mobile ≤480px (card stacking, search stacking)
+  - [x] Sort/Filter persistence (sessionStorage)
+  - [x] Tổng đã chi field trong Detail View
+  - [x] Card spacing/alignment fix
 
-### ⏳ Execution — Phase 4: Advanced (Chưa bắt đầu)
+### ✅ Execution — Phase 4: Pagination & Advanced UI (Hoàn tất)
 
-- [ ] Analytics Page (chi phí)
-- [ ] Settings Page (config)
+- [x] Status Filter (All, Quá hạn, Sắp hết hạn, An toàn)
+- [x] Phân trang (Pagination) 10 items/page
+- [x] Gom nhóm (Grouping) trước khi phân trang (giữ nguyên nhóm khi sang trang)
+- [x] Gom bộ lọc vào container `.filters-section` (`display: flex`)
+- [x] Sử dụng Icon trong Label thay chữ thuần (Lucide icons `package`, `clock`)
+- [x] Style filter chips dạng `square-rounded` (8px borderRadius)
+
+### 🔄 Execution — Phase 5: Advanced Features (Đang thực hiện)
+
+- [x] Analytics Page — Chart.js (doughnut + bar), stat cards, tables (customer, year/YoY)
+- [x] Clear Filters button — hiện khi filter/sort khác mặc định
+- [x] Sort-aware grouping — flat list khi sort ≠ "Gấp nhất"
+- [x] Bảng "Theo nhà cung cấp" (provider) — 12 providers, server icons, phân trang
+- [x] Animated counter cho stat cards (countUp effect 800ms)
+- [x] Card "Chi phí sắp tới" (30 ngày) — count items + tổng VND
+- [x] Dashboard stat card click-through → filter tương ứng
+- [x] Time Filter — dropdown khoảng thời gian (Analytics + Dashboard)
+- [x] Drilldown pages — click KH/NCC → danh sách dịch vụ chi tiết
+- [x] Charts layout — tách Xu hướng 12 tháng full-width, Doughnut + Bar 2 cột
+- [x] Phân trang Analytics — bảng KH/NCC 10 items/page (thay "Xem thêm")
+- [x] Cost-bar fix — tính tỷ lệ % trên tổng chi phí (không phải max)
+- [x] SVG icons — thay emoji ký tự bằng Lucide SVG
+- [x] Combobox z-index fix + suggest dropdown background
+- [x] Router migration — hash-based (`#/`) → History API (`pushState`/`popstate`) clean URLs
+- [x] Breadcrumb component — `breadcrumbView.js` dynamic breadcrumb, thay thế title tĩnh
+- [x] Global topbar — tích hợp breadcrumb + theme toggle + add button
+- [x] Back button chuẩn hoá — Detail Page dùng `detail-back-btn` giống Analytics
+- [ ] Settings Page (config, theme)
 - [ ] Export/Import (JSON backup)
 
-### ⏳ Execution — Phase 5: Notifications (Chưa bắt đầu)
+### ⏳ Execution — Phase 6: Notifications (Chưa bắt đầu)
 
 - [ ] Web Push subscribe
 - [ ] Cron job check renewals

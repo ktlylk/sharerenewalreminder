@@ -219,5 +219,52 @@ Mỗi renewal card hiển thị:
 
 - Touch target ≥ 44px (`min-h-11 min-w-11`)
 - Color contrast ≥ 4.5:1
-- Focus visible: Shoelace handles natively
+- Focus visible: `outline: 2px solid var(--color-primary)` + `outline-offset: 2px`
+- `@media (prefers-reduced-motion: reduce)` — disable all animations
 - ARIA labels: Shoelace components có sẵn
+
+## Delete Confirmation Pattern
+
+- Dùng Shoelace `sl-dialog` (KHÔNG dùng `confirm()` của browser)
+- Layout: icon thùng rác đỏ + text + nút Hủy/Xóa
+- Function `showDeleteConfirm()` trả về `Promise<boolean>`
+- Tự cleanup dialog sau khi close
+
+## Form Validation Pattern
+
+- Hiển lỗi qua `helpText` property của Shoelace input
+- Set `data-user-invalid` attribute cho visual feedback
+- Auto-clear lỗi khi user bắt đầu nhập (`sl-input`/`sl-change` event, `{ once: true }`)
+- Focus vào field lỗi đầu tiên
+
+## Responsive Mobile (≤480px)
+
+- **Cards**: `flex-wrap: wrap`, actions xuống dòng riêng với `border-top`
+- **Search bar**: `flex-direction: column`, input full-width
+- **Meta items**: `gap: 8px`, `font-size: 12px`
+- **Page title**: `font-size: 20px` (thay vì 24px)
+
+## Breadcrumb & Navigation
+
+- **Breadcrumb** (`breadcrumbView.js`) hiển thị trong topbar, tự sinh từ URL pathname
+- Format: `Dashboard › Dịch vụ › Tên dịch vụ` (separator `›`)
+- Item cuối **bold** + không clickable (`.breadcrumb-current`, `aria-current="page"`)
+- Items trước clickable, navigate qua `navigate()` từ router
+- UUID segments hiển thị "Đang tải..." → update qua `breadcrumb:title` custom event khi data load xong
+- **Back button**: dùng class `.detail-back-btn` (text button `← Quay lại [Page]`), KHÔNG dùng `sl-button circle`
+
+## Filter UI Pattern
+
+- **Container (`.filters-section`)**: Bao bọc toàn bộ khối tìm kiếm và lọc, dùng `flex-direction: column` với gap 16px. Background `surface`, viền bo góc 12px.
+- **Row (`.filter-row`)**: Từng hàng lọc (ví dụ Dịch vụ, Tình trạng) với `align-items: center` và gap 16px.
+- **Label (`.filter-label`)**: Chữ in hoa (uppercase), font nhỏ (`13px`), dùng flex để chứa thêm **Lucide Icon** ngang hàng với nội dung chữ (`gap: 6px`).
+- **Chips (`.filter-chip`)**:
+  - Dùng **Square-rounded** (`border-radius: 8px`).
+  - Active state: Nền xanh nhạt (`var(--color-primary-soft)`), viền và chữ xanh đậm (`var(--color-primary)`).
+  - Status chip: có thêm `status-dot` tương ứng cấp độ nguy cấp (đỏ, vàng, xanh).
+
+## State Persistence
+
+- Sort + Filter type + Filter status lưu vào `sessionStorage('rr_dashboard_state')`
+- Theme lưu vào `localStorage('theme')`
+- Search query KHÔNG persist (reset khi reload)

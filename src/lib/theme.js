@@ -60,3 +60,13 @@ export function toggleTheme() {
     applyTheme(next);
     return next;
 }
+
+/**
+ * Set a specific theme (used by Settings page)
+ * @param {'dark'|'light'} theme
+ */
+export function setTheme(theme) {
+    const valid = theme === LIGHT ? LIGHT : DARK;
+    localStorage.setItem(STORAGE_KEY, valid);
+    applyTheme(valid);
+}

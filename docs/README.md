@@ -31,6 +31,7 @@ Tài liệu được tổ chức theo tiêu chuẩn **Prefix Naming Convention**
 |---|---|
 | [MODULE_NOTIFICATION.md](./MODULE_NOTIFICATION.md) | Hệ thống thông báo Push + Telegram |
 | [MODULE_RENEWAL.md](./MODULE_RENEWAL.md) | Module gia hạn, lịch sử, reminder levels |
+| [User Authentication/](./User%20Authentication/) | Module xác thực — Supabase Auth, JWT, RLS (7 files) |
 
 ### GOV_ — Quy chuẩn
 

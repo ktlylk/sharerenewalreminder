@@ -1,6 +1,6 @@
 # TRACK_BLUEPRINT — Roadmap thực thi dự án
 
-> Cập nhật: **02/03/2026** | Trạng thái: **Sẵn sàng execution**
+> Cập nhật: **03/03/2026** | Trạng thái: **Phase 5 🔄 — Analytics ✅, Router/Breadcrumb ✅, Settings/Export ⏳**
 
 ---
 
@@ -14,7 +14,7 @@
 - [x] **1.4** Setup Shoelace (register, dark theme)
 - [x] **1.5** Tạo folder structure: `pages/`, `views/`, `fetchers/`, `lib/`
 - [x] **1.6** Setup PWA: `manifest.json`, icons, `sw.js` placeholder
-- [x] **1.7** Setup SPA router (hash-based) + bottom nav
+- [x] **1.7** Setup SPA router (History API clean URLs) + bottom nav
 - [x] **1.8** Vercel config: `vercel.json` (cron + routes)
 
 **Output**: App skeleton chạy được trên `localhost`, navigate giữa các page trống.
@@ -37,29 +37,58 @@
 
 ## Phase 3: Core UI
 
-- [ ] **3.1** Dashboard Page — stat cards + renewal list
-- [ ] **3.2** Renewal Card View — icon, badge, countdown, actions
-- [ ] **3.3** Renewal Form Page — add/edit modal (Shoelace inputs)
-- [ ] **3.4** Search & Filter — text search, type chips, sort
-- [ ] **3.5** Renew Modal — gia hạn action + update expiry
-- [ ] **3.6** History View — bảng lịch sử gia hạn
+- [x] **3.1** Dashboard Page — stat cards + renewal list
+- [x] **3.2** Renewal Card View — icon, badge, countdown, actions
+- [x] **3.3** Renewal Form Page — add/edit modal (Shoelace inputs)
+- [x] **3.4** Search & Filter — text search, type chips, sort
+- [x] **3.5** Renew Modal — gia hạn action + update expiry
+- [x] **3.6** History View — bảng lịch sử gia hạn
+- [x] **3.7** Renewal Detail Page — info grid, history table, action buttons
+- [x] **3.8** UX Upgrades — Shoelace delete dialog, form validation, responsive mobile, sort persistence
 
-**Output**: CRUD đầy đủ trên UI, có tìm kiếm, lọc, gia hạn, xem lịch sử.
-
----
-
-## Phase 4: Advanced Features
-
-- [ ] **4.1** Analytics Page — chi phí theo khách hàng/loại/năm
-- [ ] **4.2** Settings Page — notification config, service types
-- [ ] **4.3** Export/Import — JSON backup/restore
-- [ ] **4.4** Reminder level calculator (`src/reminder.js`)
-
-**Output**: Thống kê chi phí, cấu hình app, backup data.
+**Output**: CRUD đầy đủ trên UI, có tìm kiếm, lọc, gia hạn, xem lịch sử, detail page.
 
 ---
 
-## Phase 5: Notification System
+## Phase 4: Pagination & Advanced UI
+
+- [x] **4.1** Thêm Pagination (10 items/page) với Shoelace hoặc custom HTML
+- [x] **4.2** Thêm Status Filter (All, Overdue, Expiring, Safe)
+- [x] **4.3** Refactor danh sách: Grouping -> Flattening -> Pagination (Đảm bảo group logic đúng qua các page)
+- [x] **4.4** Component hóa và refactor Filter UI (flex container, label có icon, unified chip design)
+
+**Output**: Dashboard hỗ trợ dữ liệu lớn với phân trang mượt mà và bộ lọc trực quan.
+
+---
+
+## Phase 5: Advanced Features
+
+- [x] **5.1** Analytics Page — stat cards + Chart.js (doughnut, bar) + tables (customer, year/YoY)
+- [ ] **5.2** Settings Page — theme, app info, notification config placeholder
+- [ ] **5.3** Export/Import — JSON backup/restore
+- [x] **5.4** Reminder level calculator (`src/reminder.js`) — đã hoàn thành từ Phase 3
+- [x] **5.5** Clear Filters button — nút xóa bộ lọc hiện khi filter/sort khác mặc định
+- [x] **5.6** Sort-aware grouping — chỉ gom nhóm urgency khi sort = "Gấp nhất"
+- [x] **5.7** Analytics: bảng "Theo nhà cung cấp" (provider) — phân trang 10 items/page
+- [x] **5.8** Analytics: animated counter cho stat cards (countUp 800ms)
+- [x] **5.9** Analytics: card "Chi phí sắp tới" (30 ngày)
+- [x] **5.10** Dashboard stat card click-through → filter tương ứng
+- [ ] **5.11** Analytics: export báo cáo PNG/PDF
+- [x] **5.12** Time Filter — dropdown khoảng thời gian (Analytics + Dashboard)
+- [x] **5.13** Drilldown pages — click KH/NCC → chi tiết dịch vụ
+- [x] **5.14** Charts layout — Doughnut + Bar 2 cột, Line trend full-width riêng biệt
+- [x] **5.15** Phân trang bảng KH/NCC (thay "Xem thêm / Thu gọn")
+- [x] **5.16** Cost-bar tính tỷ lệ % trên tổng chi phí
+- [x] **5.17** SVG icons thay emoji ký tự + combobox z-index fix
+- [x] **5.18** Router migration — hash `#/` → History API `pushState` clean URLs
+- [x] **5.19** Breadcrumb component — dynamic breadcrumb trail trong topbar
+- [x] **5.20** Global topbar chuẩn hoá — breadcrumb + theme toggle + add button
+
+**Output**: Thống kê chi phí, cấu hình app, backup data, UX polish.
+
+---
+
+## Phase 6: Notification System
 
 - [ ] **5.1** Web Push subscribe (`src/push.js`)
 - [ ] **5.2** Push subscription API (`api/push/subscribe.js`)
@@ -72,7 +101,7 @@
 
 ---
 
-## Phase 6: Polish & Deploy
+## Phase 7: Polish & Deploy
 
 - [ ] **6.1** Responsive testing (375px, 768px, 1280px)
 - [ ] **6.2** Dark theme polish
@@ -94,16 +123,17 @@
 | Phase 1: Foundation | ~2-3h |
 | Phase 2: Database + API | ~2-3h |
 | Phase 3: Core UI | ~4-5h |
-| Phase 4: Advanced | ~2-3h |
-| Phase 5: Notifications | ~3-4h |
-| Phase 6: Polish + Deploy | ~2-3h |
-| **Tổng** | **~15-21h** |
+| Phase 4: Pagination + UI | ~2h |
+| Phase 5: Advanced | ~2-3h |
+| Phase 6: Notifications | ~3-4h |
+| Phase 7: Polish + Deploy | ~2-3h |
+| **Tổng** | **~17-23h** |
 
 ## Thứ tự ưu tiên
 
-```
-Phase 1 → Phase 2 → Phase 3 → Phase 5 → Phase 4 → Phase 6
-(Foundation)  (Data)    (UI)    (Notify)  (Advanced)  (Deploy)
+```text
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 6 → Phase 5 → Phase 7
+(Found)   (Data)    (UI)      (Page)    (Notify)  (Advance) (Deploy)
 ```
 
-> Phase 5 (Notifications) nên làm trước Phase 4 (Advanced) vì đây là tính năng cốt lõi của app.
+> Phase 6 (Notifications) nên làm trước Phase 5 (Advanced) vì đây là tính năng cốt lõi của app.

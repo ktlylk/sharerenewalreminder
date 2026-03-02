@@ -10,7 +10,7 @@ export function createHistoryView(props) {
     const root = document.createElement('div');
     root.className = 'page-enter';
     root.style.padding = '20px';
-    root.style.maxWidth = '960px';
+    root.style.maxWidth = '1200px';
     root.style.margin = '0 auto';
 
     // Header

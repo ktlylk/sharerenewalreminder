@@ -1,14 +1,17 @@
 /**
  * App Shell — Central app orchestrator
- * Creates app layout (nav + main content), initializes router
+ * Creates app layout (nav + topbar + main content), initializes router
  */
 import { addRoute, initRouter, navigate, getCurrentRoute } from './lib/router.js';
 import { createNavView } from './views/navView.js';
+import { createTopbarView } from './views/topbarView.js';
 import { createDashboardPage } from './pages/dashboardPage.js';
 import { createRenewalFormPage } from './pages/renewalFormPage.js';
 import { createRenewalDetailPage } from './pages/renewalDetailPage.js';
 import { createAnalyticsPage } from './pages/analyticsPage.js';
+import { createAnalyticsDetailPage } from './pages/analyticsDetailPage.js';
 import { createSettingsPage } from './pages/settingsPage.js';
+import { toggleTheme } from './lib/theme.js';
 
 /**
  * Initialize the app shell and routing
@@ -24,29 +27,54 @@ export function createApp(appEl) {
     main.className = 'app-main';
     main.id = 'main-content';
 
-    // Bottom navigation
+    // Bottom / sidebar navigation
     const nav = createNavView({
-        onNavigate: (hash) => navigate(hash)
+        onNavigate: (path) => navigate(path)
     });
 
-    appEl.appendChild(main);
+    // Top bar (global: theme toggle + add button)
+    const topbar = createTopbarView({
+        onThemeToggle: () => {
+            toggleTheme();
+        },
+        onAddClick: () => {
+            navigate('/renewal/new');
+        },
+    });
+
+    // Content wrapper (topbar + main)
+    const contentArea = document.createElement('div');
+    contentArea.className = 'app-content';
+    contentArea.appendChild(topbar.root);
+    contentArea.appendChild(main);
+
     appEl.appendChild(nav.root);
+    appEl.appendChild(contentArea);
 
     // Register routes
-    addRoute('#/', () => createDashboardPage());
-    addRoute('#/renewal/new', () => createRenewalFormPage({ mode: 'create' }));
-    addRoute('#/renewal/:id/edit', (params) => createRenewalFormPage({ mode: 'edit', id: params.id }));
-    addRoute('#/renewal/:id', (params) => createRenewalDetailPage({ id: params.id }));
-    addRoute('#/analytics', () => createAnalyticsPage());
-    addRoute('#/settings', () => createSettingsPage());
+    addRoute('/', () => createDashboardPage());
+    addRoute('/renewal/new', () => createRenewalFormPage({ mode: 'create' }));
+    addRoute('/renewal/:id/edit', (params) => createRenewalFormPage({ mode: 'edit', id: params.id }));
+    addRoute('/renewal/:id', (params) => createRenewalDetailPage({ id: params.id }));
+    addRoute('/analytics', () => createAnalyticsPage());
+    addRoute('/analytics/customer/:name', (params) => createAnalyticsDetailPage({ type: 'customer', name: params.name }));
+    addRoute('/analytics/provider/:name', (params) => createAnalyticsDetailPage({ type: 'provider', name: params.name }));
+    addRoute('/settings', () => createSettingsPage());
 
     // Initialize router
     initRouter(main);
 
-    // Update nav active state on hash change
+    // Update nav active state + topbar title on route change
     const updateNav = () => {
-        nav.update({ currentRoute: getCurrentRoute() });
+        const route = getCurrentRoute();
+        nav.update({ currentRoute: route });
+        topbar.updateTitle(route);
     };
-    window.addEventListener('hashchange', updateNav);
+    window.addEventListener('popstate', updateNav);
     updateNav();
+
+    // Sync topbar theme icon when theme changes from Settings page
+    window.addEventListener('theme-changed', () => {
+        topbar.updateThemeIcon();
+    });
 }

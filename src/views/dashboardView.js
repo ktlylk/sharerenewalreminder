@@ -1,12 +1,12 @@
 /**
- * Dashboard View — Stat cards + search/filter + renewal list
- * Props: { onAddClick, onSearch, onFilterType, onFilterStatus, onSort, onRenew, onEdit, onDelete, onThemeToggle }
+ * Dashboard View — Stat cards + search/filter + time filter + renewal list + pagination
+ * Props: { onSearch, onFilterType, onFilterStatus, onSort, onTimeFilter, onPageChange, onRenew, onEdit, onDelete }
  */
 import { icon, icons } from '../icons.js';
 import { formatVND, formatVNDCompact } from '../lib/formatCurrency.js';
 import { createRenewalListView } from './renewalListView.js';
-import { getTheme } from '../lib/theme.js';
 import { getReminderLevel } from '../reminder.js';
+import { navigate } from '../lib/router.js';
 
 const SERVICE_TYPES = [
     { value: 'all', label: 'Tất cả' },
@@ -14,7 +14,15 @@ const SERVICE_TYPES = [
     { value: 'hosting', label: 'Hosting' },
     { value: 'ssl', label: 'SSL' },
     { value: 'email', label: 'Email' },
+    { value: 'storage', label: 'Lưu trữ' },
     { value: 'other', label: 'Khác' },
+];
+
+const STATUS_FILTERS = [
+    { value: 'all', label: 'Tất cả', color: 'var(--color-primary)' },
+    { value: 'overdue', label: 'Quá hạn', color: 'var(--color-overdue)' },
+    { value: 'expiring', label: 'Sắp hết hạn', color: 'var(--color-warning)' },
+    { value: 'safe', label: 'An toàn', color: 'var(--color-safe)' },
 ];
 
 const SORT_OPTIONS = [
@@ -28,7 +36,7 @@ export function createDashboardView(props) {
     const root = document.createElement('div');
     root.className = 'page-enter';
     root.style.padding = '20px';
-    root.style.maxWidth = '960px';
+    root.style.maxWidth = '1200px';
     root.style.margin = '0 auto';
 
     // === HEADER ===
@@ -36,19 +44,7 @@ export function createDashboardView(props) {
     header.className = 'page-header';
     header.innerHTML = `
         <div>
-            <h1 class="page-title">Dashboard</h1>
             <p style="color: var(--color-text-muted); font-size: 14px; margin-top: 4px">Quản lý gia hạn</p>
-        </div>
-        <div class="flex items-center gap-2">
-            <sl-button id="btn-theme" variant="default" size="small" circle>
-                <span id="theme-icon-slot"></span>
-            </sl-button>
-            <sl-button id="btn-add" variant="primary" size="medium">
-                <span class="flex items-center gap-2">
-                    <span id="add-icon-slot"></span>
-                    Thêm mới
-                </span>
-            </sl-button>
         </div>
     `;
     root.appendChild(header);
@@ -59,20 +55,42 @@ export function createDashboardView(props) {
     statCardsEl.id = 'stat-cards';
     root.appendChild(statCardsEl);
 
+    // === FILTERS SECTION ===
+    const filtersSection = document.createElement('div');
+    filtersSection.className = 'filters-section';
+    root.appendChild(filtersSection);
+
     // === SEARCH BAR ===
     const searchBar = document.createElement('div');
     searchBar.className = 'search-bar';
     searchBar.innerHTML = `
-        <sl-input id="search-input" placeholder="Tìm kiếm theo tên, khách hàng..." size="medium" clearable>
+        <sl-input id="search-input" placeholder="Tìm kiếm theo tên, khách hàng..." size="medium" clearable style="flex:1">
             <span slot="prefix" id="search-icon-slot"></span>
         </sl-input>
+        <sl-select id="time-filter" value="all" size="medium" style="min-width:160px">
+            <sl-option value="all">Tất cả thời gian</sl-option>
+            <sl-option value="1_month">1 tháng qua</sl-option>
+            <sl-option value="3_months">3 tháng qua</sl-option>
+            <sl-option value="6_months">6 tháng qua</sl-option>
+            <sl-option value="12_months">12 tháng qua</sl-option>
+            <sl-option value="this_year">Năm nay</sl-option>
+            <sl-option value="custom">Tuỳ chỉnh</sl-option>
+        </sl-select>
         <sl-select id="sort-select" value="expiry_asc" size="medium" style="min-width:160px">
             ${SORT_OPTIONS.map(o => `<sl-option value="${o.value}">${o.label}</sl-option>`).join('')}
         </sl-select>
     `;
-    root.appendChild(searchBar);
+    filtersSection.appendChild(searchBar);
 
-    // === FILTER CHIPS ===
+    // === FILTER CHIPS (TYPE) ===
+    const typeRow = document.createElement('div');
+    typeRow.className = 'filter-row';
+    const typeLabel = document.createElement('span');
+    typeLabel.className = 'filter-label';
+    typeLabel.appendChild(icon(icons.package, 16));
+    typeLabel.appendChild(document.createTextNode(' Dịch vụ'));
+    typeRow.appendChild(typeLabel);
+
     const filterChips = document.createElement('div');
     filterChips.className = 'filter-chips';
     filterChips.id = 'filter-chips';
@@ -86,7 +104,55 @@ export function createDashboardView(props) {
         });
         filterChips.appendChild(chip);
     });
-    root.appendChild(filterChips);
+    typeRow.appendChild(filterChips);
+    filtersSection.appendChild(typeRow);
+
+    // === STATUS FILTER CHIPS ===
+    const statusRow = document.createElement('div');
+    statusRow.className = 'filter-row';
+    const statusLabel = document.createElement('span');
+    statusLabel.className = 'filter-label';
+    statusLabel.appendChild(icon(icons.clock, 16));
+    statusLabel.appendChild(document.createTextNode(' Tình trạng'));
+    statusRow.appendChild(statusLabel);
+
+    const statusChips = document.createElement('div');
+    statusChips.className = 'filter-chips status-chips';
+    statusChips.id = 'status-chips';
+    STATUS_FILTERS.forEach(sf => {
+        const chip = document.createElement('button');
+        chip.className = `filter-chip status-chip ${sf.value === 'all' ? 'active' : ''}`;
+        chip.setAttribute('data-status', sf.value);
+        chip.innerHTML = `<span class="status-dot" style="background:${sf.color}"></span>${sf.label}`;
+        chip.addEventListener('click', () => {
+            props.onFilterStatus(sf.value);
+        });
+        statusChips.appendChild(chip);
+    });
+    statusRow.appendChild(statusChips);
+    filtersSection.appendChild(statusRow);
+
+    // === CLEAR FILTERS BUTTON ===
+    const clearBtn = document.createElement('button');
+    clearBtn.className = 'btn-clear-filters';
+    clearBtn.id = 'btn-clear-filters';
+    clearBtn.style.display = 'none';
+    const clearIcon = icon(icons.x, 14);
+    clearBtn.appendChild(clearIcon);
+    clearBtn.appendChild(document.createTextNode(' Xóa bộ lọc'));
+    clearBtn.addEventListener('click', () => {
+        // Reset search input visually
+        const si = searchBar.querySelector('#search-input');
+        if (si) si.value = '';
+        // Reset sort select visually
+        const ss = searchBar.querySelector('#sort-select');
+        if (ss) ss.value = 'expiry_asc';
+        // Reset time filter visually
+        const tf = searchBar.querySelector('#time-filter');
+        if (tf) tf.value = 'all';
+        props.onClearFilters();
+    });
+    filtersSection.appendChild(clearBtn);
 
     // === RENEWAL LIST (sub-view) ===
     const listView = createRenewalListView({
@@ -96,14 +162,13 @@ export function createDashboardView(props) {
     });
     root.appendChild(listView.root);
 
+    // === PAGINATION ===
+    const paginationEl = document.createElement('div');
+    paginationEl.className = 'pagination';
+    paginationEl.id = 'pagination';
+    root.appendChild(paginationEl);
+
     // === Event Listeners ===
-    // Theme toggle
-    const themeBtn = header.querySelector('#btn-theme');
-    themeBtn.addEventListener('click', () => props.onThemeToggle());
-
-    // Add button
-    header.querySelector('#btn-add').addEventListener('click', () => props.onAddClick());
-
     // Search with debounce
     let searchTimeout;
     const searchInput = searchBar.querySelector('#search-input');
@@ -120,40 +185,77 @@ export function createDashboardView(props) {
         props.onSort(e.target.value);
     });
 
-    // === Append icons after DOM is in place ===
-    requestAnimationFrame(() => {
-        const addIconSlot = root.querySelector('#add-icon-slot');
-        if (addIconSlot) addIconSlot.appendChild(icon(icons.plus, 18));
+    // Time filter
+    const customDateRow = document.createElement('div');
+    customDateRow.className = 'custom-date-row';
+    customDateRow.style.display = 'none';
+    customDateRow.innerHTML = `
+        <label style="font-size:13px;color:var(--color-text-muted)">Từ</label>
+        <input type="date" id="custom-from" class="custom-date-input" />
+        <label style="font-size:13px;color:var(--color-text-muted)">Đến</label>
+        <input type="date" id="custom-to" class="custom-date-input" />
+    `;
+    searchBar.after(customDateRow);
 
-        const searchIconSlot = root.querySelector('#search-icon-slot');
-        if (searchIconSlot) searchIconSlot.appendChild(icon(icons.search, 18));
-
-        updateThemeIcon();
+    searchBar.querySelector('#time-filter').addEventListener('sl-change', (e) => {
+        const val = e.target.value;
+        customDateRow.style.display = val === 'custom' ? 'flex' : 'none';
+        if (val !== 'custom') {
+            props.onTimeFilter(val);
+        } else {
+            props.onTimeFilter('custom');
+        }
     });
 
-    function updateThemeIcon() {
-        const themeIconSlot = root.querySelector('#theme-icon-slot');
-        if (themeIconSlot) {
-            themeIconSlot.replaceChildren(icon(getTheme() === 'dark' ? icons.sun : icons.moon, 18));
-        }
-    }
+    customDateRow.querySelector('#custom-from').addEventListener('change', (e) => {
+        const to = customDateRow.querySelector('#custom-to').value;
+        props.onTimeFilter('custom');
+        props.onCustomDateChange?.(e.target.value, to);
+    });
+    customDateRow.querySelector('#custom-to').addEventListener('change', (e) => {
+        const from = customDateRow.querySelector('#custom-from').value;
+        props.onTimeFilter('custom');
+        props.onCustomDateChange?.(from, e.target.value);
+    });
+
+    // === Append icons after DOM is in place ===
+    requestAnimationFrame(() => {
+        const searchIconSlot = root.querySelector('#search-icon-slot');
+        if (searchIconSlot) searchIconSlot.appendChild(icon(icons.search, 18));
+    });
+
+
 
     // === UPDATE ===
     const update = (state) => {
         // Update stat cards
         renderStatCards(statCardsEl, state);
 
-        // Update filter chips active state
+        // Update type filter chips active state
         filterChips.querySelectorAll('.filter-chip').forEach(chip => {
             const type = chip.getAttribute('data-type');
             chip.classList.toggle('active', type === (state.typeFilter || 'all'));
         });
 
-        // Update theme icon
-        updateThemeIcon();
+        // Update status filter chips active state
+        statusChips.querySelectorAll('.status-chip').forEach(chip => {
+            const status = chip.getAttribute('data-status');
+            chip.classList.toggle('active', status === (state.statusFilter || 'all'));
+        });
 
-        // Update list
+        // Show/hide clear button
+        const hasActiveFilter = (state.searchQuery) ||
+            (state.typeFilter && state.typeFilter !== 'all') ||
+            (state.statusFilter && state.statusFilter !== 'all') ||
+            (state.sortBy && state.sortBy !== 'expiry_asc') ||
+            (state.timeFilter && state.timeFilter !== 'all');
+        clearBtn.style.display = hasActiveFilter ? '' : 'none';
+
+        // Update list (pass all items + pagination state — listView handles pagination after grouping)
         listView.update(state);
+
+        // Update pagination
+        renderPagination(paginationEl, state, props.onPageChange);
     };
 
     return { root, update };
@@ -195,16 +297,68 @@ function renderStatCards(container, state) {
         }, 0);
 
     const stats = [
-        { label: 'Tổng quản lý', value: renewals.length, accentColor: 'var(--color-primary)' },
-        { label: 'Quá hạn', value: overdueCount, accentColor: 'var(--color-overdue)' },
-        { label: 'Sắp hết hạn', value: expiringCount, accentColor: 'var(--color-warning)' },
-        { label: 'Chi phí tháng', value: formatVNDCompact(monthlyCost), accentColor: 'var(--color-notice)' },
+        { label: 'Tổng quản lý', value: renewals.length, accentColor: 'var(--color-primary)', action: 'navigate:/analytics' },
+        { label: 'Quá hạn', value: overdueCount, accentColor: 'var(--color-overdue)', action: 'filter:overdue' },
+        { label: 'Sắp hết hạn', value: expiringCount, accentColor: 'var(--color-warning)', action: 'filter:expiring' },
+        { label: 'Chi phí tháng', value: formatVNDCompact(monthlyCost), accentColor: 'var(--color-notice)', action: 'navigate:/analytics' },
     ];
 
     container.innerHTML = stats.map(s => `
-        <div class="stat-card" style="--stat-accent: ${s.accentColor}">
+        <div class="stat-card ${s.action ? 'clickable' : ''}" style="--stat-accent: ${s.accentColor}" ${s.action ? `data-action="${s.action}"` : ''}>
             <div class="stat-label">${s.label}</div>
             <div class="stat-value" style="color: ${s.accentColor}">${s.value}</div>
         </div>
     `).join('');
+
+    // Attach click handlers
+    container.querySelectorAll('.stat-card[data-action]').forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+            const action = card.dataset.action;
+            if (action.startsWith('filter:')) {
+                const status = action.split(':')[1];
+                // Trigger status filter via clicking the corresponding status chip
+                const chip = document.querySelector(`.status-chip[data-status="${status}"]`);
+                if (chip) chip.click();
+            } else if (action.startsWith('navigate:')) {
+                const path = action.split(':').slice(1).join(':');
+                navigate(path);
+            }
+        });
+    });
+}
+
+function renderPagination(container, state, onPageChange) {
+    const { currentPage, totalPages, totalFiltered, pageSize } = state;
+
+    // Hide pagination when only 1 page
+    if (totalPages <= 1) {
+        container.innerHTML = '';
+        container.style.display = 'none';
+        return;
+    }
+
+    container.style.display = '';
+    const startItem = (currentPage - 1) * pageSize + 1;
+    const endItem = Math.min(currentPage * pageSize, totalFiltered);
+
+    container.innerHTML = `
+        <span class="pagination-info">Hiển thị ${startItem}-${endItem} / ${totalFiltered} mục</span>
+        <div class="pagination-controls">
+            <sl-button id="btn-prev" variant="default" size="small" ${currentPage <= 1 ? 'disabled' : ''}>
+                ‹ Trước
+            </sl-button>
+            <span class="pagination-page">Trang ${currentPage} / ${totalPages}</span>
+            <sl-button id="btn-next" variant="default" size="small" ${currentPage >= totalPages ? 'disabled' : ''}>
+                Sau ›
+            </sl-button>
+        </div>
+    `;
+
+    container.querySelector('#btn-prev')?.addEventListener('click', () => {
+        if (currentPage > 1) onPageChange(currentPage - 1);
+    });
+    container.querySelector('#btn-next')?.addEventListener('click', () => {
+        if (currentPage < totalPages) onPageChange(currentPage + 1);
+    });
 }

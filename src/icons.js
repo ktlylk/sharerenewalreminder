@@ -1,4 +1,4 @@
-import { createElement, Globe, Server, Shield, Mail, Bell, Check, Zap, AlertTriangle, Sun, Moon, Plus, Search, Filter, Edit3, Trash2, Clock, RefreshCw, ChevronLeft, ChevronDown, X, Calendar, DollarSign, User, Package, MoreVertical, History, Home, BarChart2, Settings, FileText, ArrowUpDown, Eye } from 'lucide';
+import { createElement, Globe, Server, Shield, Mail, Bell, Check, Zap, AlertTriangle, Sun, Moon, Plus, Search, Filter, Edit3, Trash2, Clock, RefreshCw, ChevronLeft, ChevronDown, X, Calendar, Banknote, User, Package, MoreVertical, History, Home, BarChart2, Settings, FileText, ArrowUpDown, Eye, HardDrive, Download, Upload, Palette, Info, Monitor } from 'lucide';
 
 /**
  * Creates an SVG Element for a requested Lucide icon
@@ -37,7 +37,7 @@ export const icons = {
     chevronDown: ChevronDown,
     x: X,
     calendar: Calendar,
-    dollar: DollarSign,
+    dollar: Banknote,
     user: User,
     package: Package,
     moreVertical: MoreVertical,
@@ -48,6 +48,12 @@ export const icons = {
     file: FileText,
     sort: ArrowUpDown,
     eye: Eye,
+    hardDrive: HardDrive,
+    download: Download,
+    upload: Upload,
+    palette: Palette,
+    info: Info,
+    monitor: Monitor,
 };
 
 /**
@@ -58,5 +64,6 @@ export const typeIcons = {
     hosting: Server,
     ssl: Shield,
     email: Mail,
+    storage: HardDrive,
     other: Package,
 };

@@ -12,7 +12,7 @@ export function createRenewalListView(props) {
 
     const update = (state) => {
         root.innerHTML = '';
-        const { filteredRenewals, loading } = state;
+        const { filteredRenewals, loading, currentPage = 1, pageSize = 10 } = state;
 
         // Loading state
         if (loading) {
@@ -22,34 +22,58 @@ export function createRenewalListView(props) {
 
         // Empty state
         if (!filteredRenewals || filteredRenewals.length === 0) {
-            const hasActiveFilter = state.searchQuery || (state.typeFilter && state.typeFilter !== 'all');
+            const hasActiveFilter = state.searchQuery || (state.typeFilter && state.typeFilter !== 'all') || (state.statusFilter && state.statusFilter !== 'all');
             root.appendChild(createEmptyState(hasActiveFilter));
             return;
         }
 
-        // Group by urgency
-        const groups = groupByUrgency(filteredRenewals);
+        // Determine if we should group by urgency (only for default "expiry_asc" sort)
+        const shouldGroup = !state.sortBy || state.sortBy === 'expiry_asc';
 
-        groups.forEach(group => {
-            const groupEl = document.createElement('div');
-            groupEl.className = 'renewal-group';
+        let flatItems;
+        if (shouldGroup) {
+            // Step 1: Group ALL items by urgency (correct order: overdue → safe)
+            const groups = groupByUrgency(filteredRenewals);
 
-            // Group header
-            const header = document.createElement('div');
-            header.className = 'renewal-group-header';
-            header.innerHTML = `
-                <span class="group-label" style="color: ${group.color}">${group.label}</span>
-                <span class="group-count">${group.items.length}</span>
-            `;
-            groupEl.appendChild(header);
-
-            // Render cards
-            group.items.forEach(renewal => {
-                const card = createRenewalCard(renewal, props);
-                groupEl.appendChild(card);
+            // Step 2: Flatten groups into single ordered array, tagging each item with group info
+            flatItems = [];
+            groups.forEach(group => {
+                group.items.forEach((item, idx) => {
+                    flatItems.push({
+                        ...item,
+                        _groupLabel: group.label,
+                        _groupColor: group.color,
+                        _groupCount: group.items.length,
+                        _isFirstInGroup: idx === 0,
+                    });
+                });
             });
+        } else {
+            // No grouping — keep the sort order from dashboardPage
+            flatItems = filteredRenewals.map(r => ({ ...r }));
+        }
 
-            root.appendChild(groupEl);
+        // Step 3: Paginate the flattened ordered list
+        const startIdx = (currentPage - 1) * pageSize;
+        const pageItems = flatItems.slice(startIdx, startIdx + pageSize);
+
+        // Step 4: Render with inline group headers (only when group changes AND grouping is active)
+        let lastGroupLabel = null;
+        pageItems.forEach(item => {
+            if (shouldGroup && item._groupLabel !== lastGroupLabel) {
+                const header = document.createElement('div');
+                header.className = 'renewal-group-header';
+                header.innerHTML = `
+                    <span class="group-label" style="color: ${item._groupColor}">${item._groupLabel}</span>
+                    <span class="group-count">${item._groupCount}</span>
+                `;
+                root.appendChild(header);
+                lastGroupLabel = item._groupLabel;
+            }
+
+            // Render card
+            const card = createRenewalCard(item, props);
+            root.appendChild(card);
         });
     };
 

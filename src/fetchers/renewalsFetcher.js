@@ -86,3 +86,34 @@ export async function deleteRenewal(id) {
 
     if (error) throw error;
 }
+
+/**
+ * Fetch ALL renewals (including inactive) for backup export
+ * @returns {Promise<Array>}
+ */
+export async function fetchAllRenewals() {
+    const { data, error } = await supabase
+        .from('renewals')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+    if (error) throw error;
+    return data;
+}
+
+/**
+ * Import renewals via upsert (merge by ID)
+ * @param {Array} renewals - Array of renewal objects
+ * @returns {Promise<number>} Number of imported records
+ */
+export async function importRenewals(renewals) {
+    if (!renewals?.length) return 0;
+
+    const { data, error } = await supabase
+        .from('renewals')
+        .upsert(renewals, { onConflict: 'id' })
+        .select();
+
+    if (error) throw error;
+    return data.length;
+}

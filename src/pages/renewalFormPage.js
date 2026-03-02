@@ -26,7 +26,7 @@ export function createRenewalFormPage({ mode = 'create', id = null }) {
                 } else {
                     await createRenewal(formData);
                 }
-                navigate('#/');
+                navigate('/');
             } catch (err) {
                 console.error('Form submit error:', err);
                 state = { ...state, saving: false };
@@ -34,7 +34,7 @@ export function createRenewalFormPage({ mode = 'create', id = null }) {
             }
         },
         onCancel: () => {
-            navigate('#/');
+            navigate('/');
         },
     });
 
@@ -43,9 +43,16 @@ export function createRenewalFormPage({ mode = 'create', id = null }) {
         fetchRenewalById(id).then(renewal => {
             state = { ...state, formData: renewal };
             formView.update(state);
+
+            // Update breadcrumb with actual service name
+            if (renewal?.name) {
+                window.dispatchEvent(new CustomEvent('breadcrumb:title', {
+                    detail: { title: renewal.name }
+                }));
+            }
         }).catch(err => {
             console.error('Failed to load renewal:', err);
-            navigate('#/');
+            navigate('/');
         });
     }
 

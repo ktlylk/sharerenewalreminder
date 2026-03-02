@@ -10,6 +10,7 @@ const SERVICE_TYPES = [
     { value: 'hosting', label: 'Hosting' },
     { value: 'ssl', label: 'SSL' },
     { value: 'email', label: 'Email' },
+    { value: 'storage', label: 'Lưu trữ' },
     { value: 'other', label: 'Khác' },
 ];
 
@@ -29,8 +30,14 @@ export function createRenewalFormView(props) {
                 </div>
 
                 <div class="form-row">
-                    <sl-input id="field-customer" label="Khách hàng" placeholder="Tên khách hàng" required maxlength="100"></sl-input>
-                    <sl-input id="field-provider" label="Nhà cung cấp" placeholder="Nhà cung cấp" required maxlength="100"></sl-input>
+                    <div class="combobox-wrapper" style="flex:1">
+                        <sl-input id="field-customer" label="Khách hàng" placeholder="Gõ hoặc chọn..." required maxlength="100" autocomplete="off"></sl-input>
+                        <div class="suggest-dropdown" id="suggest-customer"></div>
+                    </div>
+                    <div class="combobox-wrapper" style="flex:1">
+                        <sl-input id="field-provider" label="Nhà cung cấp" placeholder="Gõ hoặc chọn..." required maxlength="100" autocomplete="off"></sl-input>
+                        <div class="suggest-dropdown" id="suggest-provider"></div>
+                    </div>
                 </div>
 
                 <div class="form-row">
@@ -58,6 +65,57 @@ export function createRenewalFormView(props) {
     const dialog = root.querySelector('#renewal-form-dialog');
     const submitBtn = root.querySelector('#btn-submit');
     const cancelBtn = root.querySelector('#btn-cancel');
+
+    // === AUTO-SUGGEST LOGIC ===
+    let suggestCustomers = [];
+    let suggestProviders = [];
+
+    function setupAutoSuggest(inputId, dropdownId, getList) {
+        const input = root.querySelector(inputId);
+        const dropdown = root.querySelector(dropdownId);
+        if (!input || !dropdown) return;
+
+        input.addEventListener('sl-input', () => {
+            const val = (input.value || '').toLowerCase().trim();
+            const list = getList();
+            if (!val || list.length === 0) { dropdown.style.display = 'none'; return; }
+            const matches = list.filter(s => s.toLowerCase().includes(val) && s.toLowerCase() !== val);
+            if (matches.length === 0) { dropdown.style.display = 'none'; return; }
+            dropdown.innerHTML = matches.map(m => `<div class="suggest-item">${m}</div>`).join('');
+            dropdown.style.display = 'block';
+            dropdown.querySelectorAll('.suggest-item').forEach(item => {
+                item.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    input.value = item.textContent;
+                    dropdown.style.display = 'none';
+                });
+            });
+        });
+
+        input.addEventListener('sl-focus', () => {
+            const val = (input.value || '').toLowerCase().trim();
+            const list = getList();
+            const show = val ? list.filter(s => s.toLowerCase().includes(val)) : list;
+            if (show.length > 0) {
+                dropdown.innerHTML = show.map(m => `<div class="suggest-item">${m}</div>`).join('');
+                dropdown.style.display = 'block';
+                dropdown.querySelectorAll('.suggest-item').forEach(item => {
+                    item.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        input.value = item.textContent;
+                        dropdown.style.display = 'none';
+                    });
+                });
+            }
+        });
+
+        input.addEventListener('sl-blur', () => {
+            setTimeout(() => { dropdown.style.display = 'none'; }, 150);
+        });
+    }
+
+    setupAutoSuggest('#field-customer', '#suggest-customer', () => suggestCustomers);
+    setupAutoSuggest('#field-provider', '#suggest-provider', () => suggestProviders);
 
     // Event handlers
     cancelBtn.addEventListener('click', () => {
@@ -90,24 +148,51 @@ export function createRenewalFormView(props) {
     submitBtn.addEventListener('click', () => {
         // Validate all required fields
         const fields = [
-            { id: '#field-name', label: 'Tên' },
-            { id: '#field-type', label: 'Loại dịch vụ' },
-            { id: '#field-expiry', label: 'Ngày hết hạn' },
-            { id: '#field-customer', label: 'Khách hàng' },
-            { id: '#field-provider', label: 'Nhà cung cấp' },
-            { id: '#field-cost', label: 'Chi phí' },
-            { id: '#field-period', label: 'Thời hạn' },
-            { id: '#field-purchase', label: 'Ngày mua' },
+            { id: '#field-name', label: 'Tên không được để trống' },
+            { id: '#field-type', label: 'Vui lòng chọn loại dịch vụ' },
+            { id: '#field-expiry', label: 'Vui lòng chọn ngày hết hạn' },
+            { id: '#field-customer', label: 'Vui lòng nhập tên khách hàng' },
+            { id: '#field-provider', label: 'Vui lòng nhập nhà cung cấp' },
+            { id: '#field-cost', label: 'Vui lòng nhập chi phí' },
+            { id: '#field-period', label: 'Vui lòng nhập thời hạn' },
+            { id: '#field-purchase', label: 'Vui lòng chọn ngày mua' },
         ];
 
+        // Clear previous errors
+        fields.forEach(f => {
+            const el = root.querySelector(f.id);
+            if (el) {
+                el.removeAttribute('data-user-invalid');
+                if (!el.disabled) el.helpText = el.getAttribute('data-original-help') || '';
+            }
+        });
+
+        let hasError = false;
         for (const f of fields) {
             const el = root.querySelector(f.id);
+            if (el.disabled) continue;
             const val = el.value?.toString().trim();
             if (!val) {
-                el.focus();
-                return;
+                el.helpText = f.label;
+                el.setAttribute('data-user-invalid', '');
+                if (!hasError) {
+                    el.focus();
+                    hasError = true;
+                }
             }
         }
+        if (hasError) return;
+
+        // Clear validation on input
+        fields.forEach(f => {
+            const el = root.querySelector(f.id);
+            const clearValidation = () => {
+                el.removeAttribute('data-user-invalid');
+                if (!el.disabled) el.helpText = el.getAttribute('data-original-help') || '';
+            };
+            el.addEventListener('sl-input', clearValidation, { once: true });
+            el.addEventListener('sl-change', clearValidation, { once: true });
+        });
 
         const formData = {
             name: root.querySelector('#field-name').value.trim(),
@@ -126,6 +211,10 @@ export function createRenewalFormView(props) {
 
     const update = (state) => {
         const { isEdit, formData, saving } = state;
+
+        // Update suggestion lists
+        if (state.suggestCustomers) suggestCustomers = state.suggestCustomers;
+        if (state.suggestProviders) suggestProviders = state.suggestProviders;
 
         // Update dialog label
         dialog.label = isEdit ? 'Sửa thông tin' : 'Thêm mới';

@@ -1,6 +1,6 @@
 /**
- * Hash-based SPA Router
- * Routes: #/ → dashboard, #/renewal/new → form, #/renewal/:id → detail, etc.
+ * History API SPA Router
+ * Routes: / → dashboard, /renewal/new → form, /renewal/:id → detail, etc.
  */
 
 const routes = [];
@@ -8,7 +8,7 @@ let currentCleanup = null;
 
 /**
  * Register a route
- * @param {string} pattern - Route pattern (e.g. '#/', '#/renewal/:id')
+ * @param {string} pattern - Route pattern (e.g. '/', '/renewal/:id')
  * @param {Function} handler - Function(params) → { root, cleanup? }
  */
 export function addRoute(pattern, handler) {
@@ -16,27 +16,27 @@ export function addRoute(pattern, handler) {
 }
 
 /**
- * Parse hash into path and extract params
- * @param {string} hash
+ * Match pathname against a route pattern and extract params
+ * @param {string} pathname
  * @param {string} pattern
  * @returns {Object|null} params or null if no match
  */
-function matchRoute(hash, pattern) {
-    const hashParts = hash.replace('#', '').split('/').filter(Boolean);
-    const patternParts = pattern.replace('#', '').split('/').filter(Boolean);
+function matchRoute(pathname, pattern) {
+    const pathParts = pathname.split('/').filter(Boolean);
+    const patternParts = pattern.split('/').filter(Boolean);
 
     // Special case: both are root
-    if (hashParts.length === 0 && patternParts.length === 0) {
+    if (pathParts.length === 0 && patternParts.length === 0) {
         return {};
     }
 
-    if (hashParts.length !== patternParts.length) return null;
+    if (pathParts.length !== patternParts.length) return null;
 
     const params = {};
     for (let i = 0; i < patternParts.length; i++) {
         if (patternParts[i].startsWith(':')) {
-            params[patternParts[i].slice(1)] = hashParts[i];
-        } else if (patternParts[i] !== hashParts[i]) {
+            params[patternParts[i].slice(1)] = decodeURIComponent(pathParts[i]);
+        } else if (patternParts[i] !== pathParts[i]) {
             return null;
         }
     }
@@ -44,14 +44,14 @@ function matchRoute(hash, pattern) {
 }
 
 /**
- * Resolve current hash to a route and mount the page
+ * Resolve current pathname to a route and mount the page
  * @param {HTMLElement} container - The main content container
  */
 function resolveRoute(container) {
-    const hash = location.hash || '#/';
+    const pathname = location.pathname || '/';
 
     for (const route of routes) {
-        const params = matchRoute(hash, route.pattern);
+        const params = matchRoute(pathname, route.pattern);
         if (params !== null) {
             // Cleanup previous page
             if (currentCleanup) {
@@ -75,31 +75,33 @@ function resolveRoute(container) {
     }
 
     // 404 fallback → redirect to dashboard
-    navigate('#/');
+    navigate('/');
 }
 
 /**
- * Initialize router — listen to hashchange events
+ * Initialize router — listen to popstate events
  * @param {HTMLElement} container - The main content container
  */
 export function initRouter(container) {
-    window.addEventListener('hashchange', () => resolveRoute(container));
+    window.addEventListener('popstate', () => resolveRoute(container));
     // Initial resolve
     resolveRoute(container);
 }
 
 /**
- * Navigate to a hash route
- * @param {string} hash - e.g. '#/', '#/renewal/new'
+ * Navigate to a path route
+ * @param {string} path - e.g. '/', '/renewal/new'
  */
-export function navigate(hash) {
-    location.hash = hash;
+export function navigate(path) {
+    history.pushState(null, '', path);
+    // Manually dispatch popstate so router picks up the change
+    window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
 /**
- * Get current route hash
+ * Get current route path
  * @returns {string}
  */
 export function getCurrentRoute() {
-    return location.hash || '#/';
+    return location.pathname || '/';
 }

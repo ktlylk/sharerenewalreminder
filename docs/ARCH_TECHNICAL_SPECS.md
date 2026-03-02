@@ -48,12 +48,16 @@ toolthongbao/
 │   │   ├── dashboardView.js
 │   │   ├── renewalListView.js
 │   │   ├── renewalCardView.js
+│   │   ├── renewalDetailView.js
 │   │   ├── renewalFormView.js
 │   │   ├── renewFormView.js
 │   │   ├── historyView.js
 │   │   ├── analyticsView.js
+│   │   ├── analyticsDetailView.js
 │   │   ├── settingsView.js
 │   │   ├── navView.js
+│   │   ├── topbarView.js              # Global topbar + breadcrumb
+│   │   ├── breadcrumbView.js           # Dynamic breadcrumb from URL path
 │   │   └── modalView.js
 │   │
 │   ├── fetchers/                   # Supabase data fetching
@@ -65,7 +69,7 @@ toolthongbao/
 │   │
 │   └── lib/                        # Shared utilities
 │       ├── theme.js                # Light/Dark mode toggle
-│       ├── router.js
+│       ├── router.js               # History API SPA router
 │       ├── formatDate.js
 │       └── formatCurrency.js
 │
@@ -79,6 +83,9 @@ toolthongbao/
 │
 ├── supabase/
 │   └── schema.sql
+│
+├── scripts/
+│   └── seed.js                     # 🌱 Seed script (random data generator)
 │
 └── docs/                           # Documentation
 ```
@@ -96,7 +103,7 @@ toolthongbao/
 | Module | ES Modules (`import/export`) |
 | State | Immutable (spread operator) |
 | API | JSON `{ data, error }` |
-| Router | Hash-based (`#/path`) |
+| Router | History API (`pushState` / `popstate`) |
 | Date | Native Date, ISO 8601 |
 | Currency | VND (Integer) |
 | Locale | vi-VN |
@@ -114,7 +121,8 @@ toolthongbao/
         "vite": "^5.x",
         "tailwindcss": "^4.x",
         "@tailwindcss/vite": "^4.x",
-        "web-push": "^3.x"
+        "web-push": "^3.x",
+        "dotenv": "^17.x"
     }
 }
 ```

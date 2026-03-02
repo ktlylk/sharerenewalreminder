@@ -6,6 +6,7 @@ import { icon, typeIcons } from '../icons.js';
 import { icons } from '../icons.js';
 import { formatDate, formatCountdown } from '../lib/formatDate.js';
 import { formatVND } from '../lib/formatCurrency.js';
+import { navigate } from '../lib/router.js';
 
 /**
  * Create a single renewal card element
@@ -168,6 +169,11 @@ export function createRenewalCard(renewal, props) {
     card.appendChild(cardIcon);
     card.appendChild(body);
     card.appendChild(actions);
+
+    // Click card body → navigate to detail
+    card.addEventListener('click', () => {
+        navigate(`/renewal/${renewal.id}`);
+    });
 
     return card;
 }

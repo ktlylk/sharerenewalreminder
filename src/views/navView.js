@@ -1,13 +1,13 @@
 /**
  * Nav View — Bottom navigation bar (mobile) / Sidebar (desktop)
- * Props: { onNavigate(hash) }
+ * Props: { onNavigate(path) }
  */
 import { icon, icons } from '../icons.js';
 
 const NAV_ITEMS = [
-    { hash: '#/', label: 'Dashboard', iconDef: icons.home },
-    { hash: '#/analytics', label: 'Analytics', iconDef: icons.chart },
-    { hash: '#/settings', label: 'Cài đặt', iconDef: icons.settings },
+    { path: '/', label: 'Dashboard', iconDef: icons.home },
+    { path: '/analytics', label: 'Analytics', iconDef: icons.chart },
+    { path: '/settings', label: 'Cài đặt', iconDef: icons.settings },
 ];
 
 export function createNavView(props) {
@@ -30,8 +30,8 @@ export function createNavView(props) {
     NAV_ITEMS.forEach(item => {
         const btn = document.createElement('a');
         btn.className = 'nav-item';
-        btn.href = item.hash;
-        btn.setAttribute('data-route', item.hash);
+        btn.href = item.path;
+        btn.setAttribute('data-route', item.path);
         btn.setAttribute('aria-label', item.label);
 
         const iconEl = icon(item.iconDef, 22);
@@ -43,19 +43,19 @@ export function createNavView(props) {
 
         btn.addEventListener('click', (e) => {
             e.preventDefault();
-            props.onNavigate(item.hash);
+            props.onNavigate(item.path);
         });
 
         root.appendChild(btn);
     });
 
     const update = (state) => {
-        const currentRoute = state?.currentRoute || '#/';
+        const currentRoute = state?.currentRoute || '/';
         root.querySelectorAll('.nav-item').forEach(el => {
             const route = el.getAttribute('data-route');
             // Match exact or prefix for sub-routes
             const isActive = currentRoute === route ||
-                (route === '#/' && (currentRoute === '#/' || currentRoute === ''));
+                (route === '/' && (currentRoute === '/' || currentRoute === ''));
             el.classList.toggle('active', isActive);
         });
     };

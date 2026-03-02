@@ -22,6 +22,7 @@ PWA quản lý gia hạn hosting/domain/SSL, gửi thông báo qua Web Push + Te
 - **Frontend**: Vite + Vanilla JS (không dùng React/Vue)
 - **CSS**: Tailwind CSS v4 (utility-first)
 - **Icons**: Lucide Icons (SVG inline, KHÔNG dùng emoji/ký tự)
+- **Charts**: Chart.js (tree-shaken: Bar, Doughnut, Line)
 - **Components**: Shoelace (Web Components: `sl-button`, `sl-dialog`, `sl-input`...)
 - **Backend**: Vercel Serverless Functions (`/api` directory)
 - **Database**: Supabase PostgreSQL (JS client: `@supabase/supabase-js`)
@@ -50,6 +51,15 @@ PWA quản lý gia hạn hosting/domain/SSL, gửi thông báo qua Web Push + Te
 5. **Service Worker** — xử lý push events, cache static assets
 6. **Responsive** — mobile-first, test trên 375px viewport
 7. **Env vars** — `.env` chứa `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`, cần restart Vite sau khi thay đổi
+8. **Delete** — dùng `showDeleteConfirm()` (Shoelace Dialog), KHÔNG dùng `confirm()` browser
+9. **Persistence** — Sort/Filter type/status lưu `sessionStorage('rr_dashboard_state')`, Theme lưu `localStorage('theme')`
+10. **Validation** — Form dùng Shoelace `helpText` + `data-user-invalid` attribute, auto-clear on input
+11. **Pagination** — Gom nhóm theo urgency (Quá hạn -> An toàn) TRƯỚC khi slice theo `currentPage` x `pageSize = 10`
+12. **Analytics cost-bar** — Tính `cost / totalCost` (% tổng), KHÔNG dùng `cost / maxCost`
+13. **Analytics drilldown** — Click KH/NCC trong bảng → `/analytics/customer/:name` hoặc `/analytics/provider/:name`
+14. **Analytics pagination** — Bảng KH/NCC hiển thị 10 items/page, pagination controls bên dưới
+15. **Router** — History API (`pushState`/`popstate`), KHÔNG dùng hash routing. Navigation qua `navigate('/path')` từ `src/lib/router.js`
+16. **Breadcrumb** — `breadcrumbView.js` tự sinh từ URL path. Pages dispatch `breadcrumb:title` custom event để update label động (VD: UUID → tên dịch vụ)
 
 ## Docs navigation
 
