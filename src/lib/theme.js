@@ -8,11 +8,11 @@ const DARK = 'dark';
 const LIGHT = 'light';
 
 /**
- * Get the current theme from localStorage or default to dark
+ * Get the current theme from localStorage or default to light
  * @returns {'dark'|'light'}
  */
 export function getTheme() {
-    return localStorage.getItem(STORAGE_KEY) || DARK;
+    return localStorage.getItem(STORAGE_KEY) || LIGHT;
 }
 
 /**

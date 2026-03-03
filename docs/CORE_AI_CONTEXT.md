@@ -34,8 +34,8 @@ PWA quản lý gia hạn hosting/domain/SSL, gửi thông báo qua Web Push + Te
 
 - **Language**: Vietnamese cho UI text, English cho code (variable names, comments)
 - **Module pattern**: ES Modules (`import/export`)
-- **Styling**: Tailwind CSS v4 utility classes, dual theme (dark default + light toggle)
-- **Theme**: `src/lib/theme.js` — `initTheme()`, `toggleTheme()`, `getTheme()`, localStorage persist
+- **Styling**: Tailwind CSS v4 utility classes, dual theme (light default + dark toggle)
+- **Theme**: `src/lib/theme.js` — `initTheme()`, `toggleTheme()`, `getTheme()`, localStorage persist, **default = light**
 - **Icons**: Lucide SVG icons, KHÔNG bao giờ dùng emoji/ký tự làm icon
 - **Components**: Dùng Shoelace Web Components (`sl-*`) cho form, modal, badge
 - **API format**: REST, JSON response `{ data, error }`
@@ -46,7 +46,7 @@ PWA quản lý gia hạn hosting/domain/SSL, gửi thông báo qua Web Push + Te
 
 1. **Không dùng framework** — chỉ Vanilla JS, DOM manipulation trực tiếp
 2. **Supabase client** — dùng `@supabase/supabase-js`, không viết raw SQL ở frontend
-3. **API routes** — đặt trong `/api`, mỗi file = 1 endpoint
+3. **API routes** — đặt trong `/api`, mỗi file = 1 endpoint, **tất cả yêu cầu JWT auth** (middleware `api/lib/auth.js`)
 4. **Environment variables** — `.env` chứa `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`. Server-only: `SUPABASE_SERVICE_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 5. **Service Worker** — xử lý push events, cache static assets
 6. **Responsive** — mobile-first, test trên 375px viewport
@@ -69,6 +69,11 @@ PWA quản lý gia hạn hosting/domain/SSL, gửi thông báo qua Web Push + Te
 23. **Dashboard badge** — `app.js` fetch count renewals ≤30 ngày qua Supabase, truyền `alertCount` cho `navView`
 24. **VAPID env var** — Cron job dùng `VITE_VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY` (fallback)
 25. **RLS** — `push_subscriptions`: anon chỉ insert/delete, service_role full. Cron dùng service_role để đọc all subscriptions
+26. **Auth** — `authState.js` quản lý login 2-step (credentials → OTP), suppress events ngăn redirect sai. `onAuthChange()` fire ngay với current state khi đăng ký (fix late-subscriber miss)
+27. **Auth guard** — `authGuard.js`: `/login` = public, tất cả route khác = protected. Redirect chéo (login→dashboard, protected→login)
+28. **Account page** — Route `/account`, component `accountPage.js` + `accountView.js`. Đổi mật khẩu 2-step (verify → change), đổi email, đăng xuất
+29. **Collapsible settings** — Các sections trong Settings có chevron toggle, state qua `data-collapsed` attribute + CSS `.collapsed`
+30. **Navigation** — 5 items: Dashboard, Analytics, Thùng rác, Cài đặt, Tài khoản
 
 ## Docs navigation
 

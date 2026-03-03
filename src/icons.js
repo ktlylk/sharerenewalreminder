@@ -1,4 +1,4 @@
-import { createElement, Globe, Server, Shield, Mail, Bell, BellRing, BellOff, Check, Zap, AlertTriangle, Sun, Moon, Plus, Search, Filter, Edit3, Trash2, Clock, RefreshCw, ChevronLeft, ChevronDown, X, Calendar, Banknote, User, Package, MoreVertical, History, Home, BarChart2, Settings, FileText, ArrowUpDown, Eye, HardDrive, Download, Upload, Palette, Info, Monitor, Send, MessageSquare } from 'lucide';
+import { createElement, Globe, Server, Shield, Mail, Bell, BellRing, BellOff, Check, Zap, AlertTriangle, Sun, Moon, Plus, Search, Filter, Edit3, Trash2, Clock, RefreshCw, ChevronLeft, ChevronDown, X, Calendar, Banknote, User, Package, MoreVertical, History, Home, BarChart2, Settings, FileText, ArrowUpDown, Eye, HardDrive, Download, Upload, Palette, Info, Monitor, Send, MessageSquare, LogOut } from 'lucide';
 
 /**
  * Creates an SVG Element for a requested Lucide icon
@@ -39,6 +39,7 @@ export const icons = {
     calendar: Calendar,
     dollar: Banknote,
     user: User,
+    logOut: LogOut,
     package: Package,
     moreVertical: MoreVertical,
     history: History,

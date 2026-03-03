@@ -43,7 +43,7 @@
 - **Alternatives**: Custom CSS (chậm), Open Props (ít ecosystem), Bootstrap (nặng, cũ)
 - **Trade-off**: Thêm dependencies, cần build step cho Tailwind
 
-## ADR-007: Dual Theme (Dark Default + Light Mode)
+## ADR-007: Dual Theme (Light Default + Dark Mode)
 
 - **Ngày**: 02/03/2026
 - **Trạng thái**: ✅ Accepted
@@ -76,4 +76,22 @@
 - **Lý do**: Telegram API có rate limit (30 msg/s). Cron job gửi many messages → cần retry khi bị 429.
 - **Implementation**: `api/lib/telegram.js` retry 1 lần + đọc `retry_after` từ 429 response
 - **Trade-off**: Tăng latency khi retry, nhưng đảm bảo không mất message
+
+## ADR-011: 2-Step Authentication (Password + OTP Email)
+
+- **Ngày**: 03/03/2026
+- **Trạng thái**: ✅ Accepted
+- **Lý do**: Bảo mật cao hơn password-only. Supabase hỗ trợ OTP qua email sẵn. 2FA bắt buộc đảm bảo chỉ admin truy cập được.
+- **Implementation**: Step 1: `signInWithPassword` → Step 2: `verifyOtp(type: 'email')`. Dùng `_suppressEvents` flag ngăn auth state change giữa 2 step.
+- **Alternatives**: Magic link (chậm hơn, phải đợi email), TOTP app (phức tạp setup)
+- **Trade-off**: Login chậm hơn (2 step), phụ thuộc vào email delivery speed
+
+## ADR-012: Account Page tách từ Settings
+
+- **Ngày**: 03/03/2026
+- **Trạng thái**: ✅ Accepted
+- **Lý do**: Settings page quá dài khi gộp app config + account management. Tách ra giúp UX rõ ràng hơn. Account = profile/security, Settings = app config.
+- **Implementation**: `accountView.js` + `accountPage.js`, route `/account`, nav item cuối cùng
+- **Trade-off**: Thêm 1 page + nav item, code duplication nhỏ (handlers pattern)
+
 

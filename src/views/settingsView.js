@@ -1,6 +1,6 @@
 /**
  * Settings View — UI for app settings
- * Sections: Theme, Notifications (Web Push + Telegram), Data (Export/Import), About
+ * Sections: Theme, Notifications (Push + Telegram), Data (Export/Import), About
  * Props: { onThemeChange, onExport, onImportFile, onPushToggle, onTelegramSave, onTelegramTest }
  */
 import { icon, icons } from '../icons.js';
@@ -12,11 +12,12 @@ export function createSettingsView(props) {
 
     root.innerHTML = `
         <div class="settings-container">
-            <!-- Theme Section -->
+            <!-- Theme Section [OPEN by default] -->
             <div class="settings-section">
-                <div class="settings-section-header">
+                <div class="settings-section-header settings-collapsible" data-section="theme">
                     <span id="icon-palette"></span>
                     <h2 class="settings-section-title">Giao diện</h2>
+                    <svg class="settings-collapse-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </div>
                 <div class="settings-section-body">
                     <div class="settings-item">
@@ -56,11 +57,12 @@ export function createSettingsView(props) {
                 </div>
             </div>
 
-            <!-- Notification Section -->
+            <!-- Notification Section [OPEN by default] -->
             <div class="settings-section">
-                <div class="settings-section-header">
+                <div class="settings-section-header settings-collapsible" data-section="notifications">
                     <span id="icon-bell-section"></span>
                     <h2 class="settings-section-title">Thông báo</h2>
+                    <svg class="settings-collapse-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </div>
                 <div class="settings-section-body">
                     <!-- Web Push -->
@@ -136,11 +138,12 @@ export function createSettingsView(props) {
                 </div>
             </div>
 
-            <!-- Data Section -->
+            <!-- Data Section [COLLAPSED by default] -->
             <div class="settings-section">
-                <div class="settings-section-header">
+                <div class="settings-section-header settings-collapsible" data-section="data" data-collapsed="true">
                     <span id="icon-data"></span>
                     <h2 class="settings-section-title">Dữ liệu</h2>
+                    <svg class="settings-collapse-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </div>
                 <div class="settings-section-body">
                     <div class="settings-item">
@@ -168,11 +171,12 @@ export function createSettingsView(props) {
                 </div>
             </div>
 
-            <!-- About Section -->
+            <!-- About Section [COLLAPSED by default] -->
             <div class="settings-section">
-                <div class="settings-section-header">
+                <div class="settings-section-header settings-collapsible" data-section="about" data-collapsed="true">
                     <span id="icon-info"></span>
                     <h2 class="settings-section-title">Thông tin ứng dụng</h2>
+                    <svg class="settings-collapse-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </div>
                 <div class="settings-section-body">
                     <div class="about-grid">
@@ -227,6 +231,28 @@ export function createSettingsView(props) {
         set('#icon-download', icons.download, 16);
         set('#icon-upload', icons.upload, 16);
         set('#icon-info', icons.info);
+
+        // Initialize collapsible sections
+        root.querySelectorAll('.settings-collapsible').forEach(header => {
+            const body = header.nextElementSibling;
+            if (!body) return;
+            const isCollapsed = header.getAttribute('data-collapsed') === 'true';
+            if (isCollapsed) {
+                body.style.display = 'none';
+                header.classList.add('collapsed');
+            }
+        });
+    });
+
+    // Collapsible section click handlers
+    root.addEventListener('click', (e) => {
+        const header = e.target.closest('.settings-collapsible');
+        if (!header) return;
+        const body = header.nextElementSibling;
+        if (!body) return;
+        const isCollapsed = header.classList.toggle('collapsed');
+        body.style.display = isCollapsed ? 'none' : '';
+        header.setAttribute('data-collapsed', isCollapsed ? 'true' : 'false');
     });
 
     // Theme options
@@ -307,6 +333,7 @@ export function createSettingsView(props) {
         if (props.onImportFile) props.onImportFile(file);
         fileInput.value = ''; // reset for re-select
     });
+
 
     // Update function
     function update(state) {

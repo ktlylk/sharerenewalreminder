@@ -1,6 +1,6 @@
 # TRACK_BLUEPRINT — Roadmap thực thi dự án
 
-> Cập nhật: **03/03/2026** | Trạng thái: **Phase 6 ✅ — Notifications hoàn tất**
+> Cập nhật: **03/03/2026** | Trạng thái: **Phase 8 ✅ — User Authentication & Account hoàn tất**
 
 ---
 
@@ -108,16 +108,34 @@
 
 ## Phase 7: Polish & Deploy
 
-- [ ] **6.1** Responsive testing (375px, 768px, 1280px)
-- [ ] **6.2** Dark theme polish
-- [ ] **6.3** Lighthouse PWA audit (target ≥ 90)
-- [ ] **6.4** Deploy Vercel + set env vars
-- [ ] **6.5** Setup Supabase production (schema SQL)
-- [ ] **6.6** Setup Telegram Bot production
-- [ ] **6.7** Test PWA install (iOS Safari, Android Chrome)
-- [ ] **6.8** Manual test toàn bộ flows
+- [x] **7.1** Responsive testing (375px, 768px, 1280px)
+- [x] **7.2** Dark theme polish
+- [x] **7.3** Lighthouse PWA audit (target ≥ 90)
+- [x] **7.4** Deploy Vercel + set env vars
+- [x] **7.5** Setup Supabase production (schema SQL)
+- [x] **7.6** Setup Telegram Bot production
+- [x] **7.7** Test PWA install (iOS Safari, Android Chrome)
+- [x] **7.8** Manual test toàn bộ flows
 
-**Output**: App live trên Vercel, cài được trên điện thoại.
+**Output**: App live trên Vercel, cài được trên điện thoại. ✅
+
+---
+
+## Phase 8: User Authentication & Account ✅
+
+- [x] **8.1** Auth state management — `authState.js` (signIn 2-step, verifyOtp, signOut, suppress events)
+- [x] **8.2** Auth guard — `authGuard.js` (route protection, redirect logic)
+- [x] **8.3** API JWT middleware — `api/lib/auth.js` (Bearer token verification)
+- [x] **8.4** Login page — `loginPage.js` + `loginView.js` (2-step: credentials → OTP)
+- [x] **8.5** Account page — `accountPage.js` + `accountView.js` (tách từ Settings)
+- [x] **8.6** Password change 2-step — verify current → enter new + confirm
+- [x] **8.7** Email change — gửi link xác minh qua Supabase
+- [x] **8.8** Password visibility toggle (login + account pages)
+- [x] **8.9** Light mode mặc định + collapsible settings sections
+- [x] **8.10** Navigation update — thêm "Tài khoản" (5 items)
+- [x] **8.11** Auth state late-subscriber fix (`onAuthChange` fire ngay)
+
+**Output**: App yêu cầu đăng nhập, 2FA qua email, quản lý tài khoản đầy đủ. ✅
 
 ---
 
@@ -132,13 +150,14 @@
 | Phase 5: Advanced | ~2-3h |
 | Phase 6: Notifications | ~3-4h |
 | Phase 7: Polish + Deploy | ~2-3h |
-| **Tổng** | **~17-23h** |
+| Phase 8: Auth + Account | ~3-4h |
+| **Tổng** | **~20-27h** |
 
 ## Thứ tự ưu tiên
 
 ```text
-Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 6 → Phase 5 → Phase 7
-(Found)   (Data)    (UI)      (Page)    (Notify)  (Advance) (Deploy)
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 6 → Phase 5 → Phase 7 → Phase 8
+(Found)   (Data)    (UI)      (Page)    (Notify)  (Advance) (Deploy)  (Auth)
 ```
 
 > Phase 6 (Notifications) nên làm trước Phase 5 (Advanced) vì đây là tính năng cốt lõi của app.

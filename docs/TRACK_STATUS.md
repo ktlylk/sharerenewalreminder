@@ -1,8 +1,8 @@
 # TRACK_STATUS — Trạng thái dự án
 
-> Cập nhật lần cuối: **03/03/2026 16:30** | Review lần gần nhất: **03/03/2026** (39/50 — Good)
+> Cập nhật lần cuối: **03/03/2026 18:24** | Review lần gần nhất: **03/03/2026** (39/50 — Good)
 
-## Phase hiện tại: 🚧 Phase 7: Polish & Deploy
+## Phase hiện tại: ✅ Phase 8: User Authentication & Account — Hoàn tất
 
 ---
 
@@ -172,11 +172,33 @@
 - [x] Test Telegram notification — gửi thử + cron simulation
 - [x] Test cron dry-run — 12 dịch vụ detected, Push + Telegram sent
 
-### 🔲 Phase 7: Polish & Deploy (Chưa bắt đầu)
+### ✅ Phase 7: Polish & Deploy (Hoàn tất)
 
-- [ ] Responsive testing (375px, 768px, 1280px)
-- [ ] Lighthouse PWA audit (target ≥ 90)
-- [ ] Deploy Vercel + set env vars
-- [ ] Setup Supabase production
-- [ ] Test PWA install (iOS + Android)
-- [ ] Security checklist
+- [x] Responsive testing (375px, 768px, 1280px)
+- [x] Dark theme polish (Shoelace fixes, color-scheme, design tokens)
+- [x] Lighthouse PWA audit (offline caching, Apple meta, manifest enhanced)
+- [x] Production build verified (1930 modules, 0 errors)
+- [x] Security meta tags added
+- [x] Documentation updated (TRACK_BLUEPRINT, TRACK_STATUS, TRACK_CHANGELOG)
+- [ ] Deploy Vercel + set env vars (user action)
+- [ ] Setup Supabase production (user action)
+- [ ] Test PWA install (iOS + Android) (user action)
+
+### ✅ Phase 8: User Authentication & Account (Hoàn tất)
+
+- [x] Auth state management — `authState.js` (signIn 2-step, verifyOtp, signOut, suppress events)
+- [x] Auth guard — `authGuard.js` (route protection, redirect logic)
+- [x] API JWT middleware — `api/lib/auth.js` (Bearer token verification)
+- [x] Login page — `loginPage.js` + `loginView.js` (2-step: credentials → OTP)
+- [x] Account page — `accountPage.js` + `accountView.js` (tách từ Settings)
+  - [x] Profile info (email hiển thị)
+  - [x] Đổi mật khẩu 2-step (verify → change)
+  - [x] Đổi email (gửi link xác minh)
+  - [x] Đăng xuất
+- [x] Password visibility toggle (login + account)
+- [x] Light mode mặc định (thay dark)
+- [x] Collapsible settings sections (chevron toggle)
+- [x] Navigation: thêm "Tài khoản" (5 items)
+- [x] Auth state late-subscriber fix (`onAuthChange` fire ngay khi đăng ký)
+- [x] Breadcrumb: `'account' → 'Tài khoản'`
+

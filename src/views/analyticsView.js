@@ -269,11 +269,11 @@ export function createAnalyticsView() {
                 const start = currentPage * PAGE_SIZE;
                 const pageItems = costByCustomer.slice(start, start + PAGE_SIZE);
 
-                let html = `<table class="analytics-table"><thead><tr><th></th><th>Khách hàng</th><th class="text-center">Mục</th><th class="text-right">Tổng chi phí</th><th style="width:100px"></th></tr></thead><tbody>`;
+                let html = `<table class="analytics-table"><thead><tr><th></th><th>Khách hàng</th><th class="text-center">Mục</th><th class="text-right">Tổng chi phí</th><th style="width:120px"></th></tr></thead><tbody>`;
                 pageItems.forEach((row, idx) => {
                     const rank = start + idx + 1;
                     const pct = sumCost > 0 ? Math.round((row.totalCost / sumCost) * 100) : 0;
-                    html += `<tr class="drilldown-row" data-customer="${row.customer}" style="cursor:pointer" title="Click để xem dịch vụ"><td class="text-center"><span class="rank-num">${rank}</span></td><td class="font-medium">${row.customer}</td><td class="text-center">${row.totalItems}</td><td class="text-right font-medium">${formatVND(row.totalCost)}</td><td><div class="cost-bar"><div class="cost-bar-fill" style="width:${pct}%;background:var(--color-primary)"></div></div></td></tr>`;
+                    html += `<tr class="drilldown-row" data-customer="${row.customer}" style="cursor:pointer" title="Click để xem dịch vụ"><td class="text-center"><span class="rank-num">${rank}</span></td><td class="font-medium">${row.customer}</td><td class="text-center">${row.totalItems}</td><td class="text-right font-medium">${formatVND(row.totalCost)}</td><td><div class="cost-bar-container"><div class="cost-bar"><div class="cost-bar-fill" style="width:${pct}%;background:var(--color-primary)"></div></div><span class="cost-bar-pct">${pct}%</span></div></td></tr>`;
                 });
                 html += `</tbody></table>`;
 
@@ -317,10 +317,10 @@ export function createAnalyticsView() {
                 const start = currentPage * PAGE_SIZE;
                 const pageItems = costByProvider.slice(start, start + PAGE_SIZE);
 
-                let html = `<table class="analytics-table"><thead><tr><th>Nhà cung cấp</th><th class="text-center">Mục</th><th class="text-right">Tổng chi phí</th><th style="width:100px"></th></tr></thead><tbody>`;
+                let html = `<table class="analytics-table"><thead><tr><th>Nhà cung cấp</th><th class="text-center">Mục</th><th class="text-right">Tổng chi phí</th><th style="width:120px"></th></tr></thead><tbody>`;
                 pageItems.forEach(row => {
                     const pct = sumCost > 0 ? Math.round((row.totalCost / sumCost) * 100) : 0;
-                    html += `<tr class="drilldown-row" data-provider="${row.provider}" style="cursor:pointer" title="Click để xem dịch vụ"><td class="font-medium provider-cell"><span class="provider-icon-slot"></span>${row.provider}</td><td class="text-center">${row.totalItems}</td><td class="text-right font-medium">${formatVND(row.totalCost)}</td><td><div class="cost-bar"><div class="cost-bar-fill" style="width:${pct}%;background:#F59E0B"></div></div></td></tr>`;
+                    html += `<tr class="drilldown-row" data-provider="${row.provider}" style="cursor:pointer" title="Click để xem dịch vụ"><td class="font-medium provider-cell"><span class="provider-icon-slot"></span>${row.provider}</td><td class="text-center">${row.totalItems}</td><td class="text-right font-medium">${formatVND(row.totalCost)}</td><td><div class="cost-bar-container"><div class="cost-bar"><div class="cost-bar-fill" style="width:${pct}%;background:#F59E0B"></div></div><span class="cost-bar-pct">${pct}%</span></div></td></tr>`;
                 });
                 html += `</tbody></table>`;
 

@@ -1,6 +1,7 @@
 -- ============================================
--- Renewal Reminder App — Database Schema
+-- Renewal Reminder App — Database Schema (Full)
 -- Supabase PostgreSQL (Singapore)
+-- Gộp: schema.sql + add_deleted_at + add_push_rls
 -- ============================================
 
 -- 1. renewals — main table
@@ -72,6 +73,18 @@ CREATE TABLE IF NOT EXISTS settings (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 6. audit_log — tracks all changes
+CREATE TABLE IF NOT EXISTS audit_log (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    renewal_id UUID NOT NULL REFERENCES renewals(id) ON DELETE CASCADE,
+    action TEXT NOT NULL,              -- 'create' | 'update' | 'renew' | 'delete' | 'restore'
+    changes JSONB,                     -- { field: { old: ..., new: ... } }
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_renewal ON audit_log(renewal_id);
+CREATE INDEX IF NOT EXISTS idx_audit_date ON audit_log(created_at DESC);
+
 -- ============================================
 -- Auto-update updated_at trigger
 -- ============================================
@@ -92,6 +105,30 @@ CREATE TRIGGER trigger_settings_updated_at
     FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
 -- ============================================
+-- RLS — push_subscriptions
+-- ============================================
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
+
+-- Allow anyone to insert (subscribe)
+CREATE POLICY "Allow insert push subscriptions"
+    ON push_subscriptions FOR INSERT
+    TO anon
+    WITH CHECK (true);
+
+-- Allow anyone to delete by endpoint (unsubscribe)
+CREATE POLICY "Allow delete push subscriptions"
+    ON push_subscriptions FOR DELETE
+    TO anon
+    USING (true);
+
+-- Only service_role can read all subscriptions (for cron job)
+CREATE POLICY "Service role full access push subscriptions"
+    ON push_subscriptions FOR ALL
+    TO service_role
+    USING (true)
+    WITH CHECK (true);
+
+-- ============================================
 -- Seed data
 -- ============================================
 INSERT INTO settings (key, value) VALUES
@@ -100,17 +137,3 @@ INSERT INTO settings (key, value) VALUES
     ('reminder_time', '{"hour": 8, "minute": 0}'),
     ('service_types', '["domain", "hosting", "ssl", "email", "other"]')
 ON CONFLICT (key) DO NOTHING;
-
--- ============================================
--- 6. audit_log — tracks all changes
--- ============================================
-CREATE TABLE IF NOT EXISTS audit_log (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    renewal_id UUID NOT NULL REFERENCES renewals(id) ON DELETE CASCADE,
-    action TEXT NOT NULL,              -- 'create' | 'update' | 'renew' | 'delete' | 'restore'
-    changes JSONB,                     -- { field: { old: ..., new: ... } }
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS idx_audit_renewal ON audit_log(renewal_id);
-CREATE INDEX IF NOT EXISTS idx_audit_date ON audit_log(created_at DESC);

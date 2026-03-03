@@ -1,12 +1,27 @@
 /**
- * Service Worker — Push notification handler
- * Handles push events and notification clicks
+ * Service Worker — Push notification handler + Offline caching
+ * Handles push events, notification clicks, and app shell caching
  */
 
-const CACHE_NAME = 'renewal-reminder-v1';
+const CACHE_NAME = 'renewal-reminder-v2';
+const OFFLINE_URL = '/';
+
+// Static assets to pre-cache (app shell)
+const APP_SHELL = [
+    '/',
+    '/manifest.json',
+    '/icons/icon-192.png',
+    '/icons/icon-512.png',
+    '/favicon.png',
+];
 
 // Install event — pre-cache app shell
 self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => {
+            return cache.addAll(APP_SHELL);
+        })
+    );
     self.skipWaiting();
 });
 
@@ -22,6 +37,64 @@ self.addEventListener('activate', (event) => {
         )
     );
     self.clients.claim();
+});
+
+/**
+ * Fetch event — Cache strategies
+ * - API calls: Network-only (always fresh data)
+ * - Static assets: Cache-first, fallback to network
+ * - Navigation: Network-first, fallback to cached index.html
+ */
+self.addEventListener('fetch', (event) => {
+    const { request } = event;
+    const url = new URL(request.url);
+
+    // Skip non-GET requests
+    if (request.method !== 'GET') return;
+
+    // Skip API requests — always go to network
+    if (url.pathname.startsWith('/api/')) return;
+
+    // Skip Supabase / external requests
+    if (url.origin !== self.location.origin) return;
+
+    // Navigation requests — network-first, fallback to cache
+    if (request.mode === 'navigate') {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    // Cache the latest version
+                    const clone = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => {
+                        cache.put(request, clone);
+                    });
+                    return response;
+                })
+                .catch(() => {
+                    return caches.match(OFFLINE_URL) || caches.match('/');
+                })
+        );
+        return;
+    }
+
+    // Static assets — cache-first, fallback to network
+    event.respondWith(
+        caches.match(request).then((cached) => {
+            if (cached) return cached;
+
+            return fetch(request).then((response) => {
+                // Only cache successful responses
+                if (!response || response.status !== 200) return response;
+
+                // Cache static assets (fonts, icons, CSS, JS)
+                const clone = response.clone();
+                caches.open(CACHE_NAME).then((cache) => {
+                    cache.put(request, clone);
+                });
+                return response;
+            });
+        })
+    );
 });
 
 /**
@@ -68,27 +141,37 @@ self.addEventListener('push', (event) => {
 });
 
 /**
- * Notification click — open app and navigate
+ * Notification click — open app and navigate to the specific renewal
  */
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
 
     if (event.action === 'dismiss') return;
 
-    const targetUrl = event.notification.data?.url || '/';
+    const targetPath = event.notification.data?.url || '/';
+    const targetUrl = new URL(targetPath, self.location.origin).href;
 
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true })
-            .then((clientList) => {
-                // Focus existing window if found
+            .then(async (clientList) => {
+                // Try to find and focus an existing app window
                 for (const client of clientList) {
-                    if (client.url.includes(self.location.origin)) {
-                        client.focus();
-                        client.navigate(targetUrl);
+                    if (client.url.startsWith(self.location.origin)) {
+                        await client.focus();
+                        // Navigate to the target URL
+                        if (client.navigate) {
+                            await client.navigate(targetUrl);
+                        } else {
+                            // Fallback: post message to the window
+                            client.postMessage({
+                                type: 'NOTIFICATION_CLICK',
+                                url: targetPath,
+                            });
+                        }
                         return;
                     }
                 }
-                // Open new window
+                // No existing window — open new one
                 return clients.openWindow(targetUrl);
             })
     );

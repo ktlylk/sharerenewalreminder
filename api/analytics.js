@@ -2,20 +2,17 @@
  * API Route: /api/analytics
  * Methods: GET
  * Query: ?by=customer|type|provider|year
+ * Protected by JWT auth middleware
  */
 import { createClient } from '@supabase/supabase-js';
+import { requireAuth } from './_middleware/auth.js';
 
 const supabase = createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_KEY
 );
 
-export default async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    if (req.method === 'OPTIONS') return res.status(200).end();
+async function handler(req, res) {
 
     if (req.method !== 'GET') {
         return res.status(405).json({ data: null, error: 'Method not allowed' });
@@ -50,6 +47,8 @@ export default async function handler(req, res) {
         return res.status(500).json({ data: null, error: err.message });
     }
 }
+
+export default requireAuth(handler);
 
 /**
  * Default summary: total items, overdue count, expiring count, monthly cost

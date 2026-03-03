@@ -380,5 +380,88 @@ npm run seed:clear     # Xóa tất cả + thêm 20 items
 ### Cron Auto-Purge
 
 - Endpoint: `/api/cron/check-renewals` (piggyback trên cron đã có)
-- Grace period: 45 ngày từ `deleted_at`
+- Grade period: 45 ngày từ `deleted_at`
 - Schedule: Hàng ngày (01:00 UTC / 08:00 VN)
+
+---
+
+## F14 — User Authentication ✅
+
+**Mô tả**: Xác thực người dùng qua email/password + 2FA (OTP qua email).
+
+### Login Flow (2-step)
+
+1. **Step 1 — Credentials**: Nhập email + password → `signInWithPassword` → suppress auth events
+2. **Step 2 — OTP Verify**: Gửi OTP 8 chữ số qua email → nhập OTP → `verifyOtp(type: 'email')` → authenticated
+
+### Auth State (`src/lib/authState.js`)
+
+| Function | Mô tả |
+|---|---|
+| `initAuth()` | Khởi tạo Supabase listener + getSession |
+| `onAuthChange(cb)` | Đăng ký listener, **fire ngay** với state hiện tại (fix late-subscriber miss) |
+| `signInWithCredentials(email, pw)` | Step 1: verify password + gửi OTP |
+| `verifyOtp(email, token)` | Step 2: xác minh mã OTP |
+| `signOut()` | Đăng xuất |
+| `verifyPassword(pw)` | Kiểm tra mật khẩu hiện tại (dùng signInWithPassword + suppress events) |
+| `changePassword(old, new)` | Verify old → update password |
+| `changeEmail(newEmail)` | Gửi link xác minh tới email mới |
+| `isAuthenticated()` | Check session |
+| `getUser()` | Lấy user object |
+
+### Auth Guard (`src/lib/authGuard.js`)
+
+- Routes công khai: `/login`
+- Routes bảo vệ: tất cả còn lại → redirect `/login` nếu chưa đăng nhập
+- User đã đăng nhập vào `/login` → redirect `/`
+
+### API Auth Middleware (`api/lib/auth.js`)
+
+- Xác thực JWT từ header `Authorization: Bearer <token>`
+- Dùng `supabase.auth.getUser(token)` để verify
+- Trả 401 nếu thiếu/sai token
+
+### Password Visibility Toggle
+
+- Nút eye icon (👁) trên tất cả input password
+- Toggle giữa `type="password"` và `type="text"`
+
+### Suppress Events
+
+- Flag `_suppressEvents` ngăn `onAuthStateChange` gây redirect sai trong multi-step flow (signIn → signOut → sendOTP)
+
+---
+
+## F15 — Account Management ✅
+
+**Mô tả**: Trang quản lý tài khoản riêng biệt (tách từ Settings).
+
+### Route & Navigation
+
+- **Route**: `/account` → `accountPage.js` + `accountView.js`
+- **Nav**: "Tài khoản" (icon User) — vị trí cuối cùng trong nav bar (sau Cài đặt)
+- **Breadcrumb**: `'account' → 'Tài khoản'`
+
+### Sections
+
+| Section | Mô tả |
+|---|---|
+| **Thông tin tài khoản** | Hiển thị email đang đăng nhập |
+| **Đổi mật khẩu** | 2-step: verify current → enter new + confirm |
+| **Đổi email** | Nhập email mới → gửi link xác minh |
+| **Đăng xuất** | Button đăng xuất → redirect `/login` |
+
+### Change Password — 2 Step Flow
+
+1. **Step 1**: Nhập mật khẩu hiện tại → click "Xác minh" → `verifyPassword()` qua Supabase
+2. **Step 2** (ẩn cho đến khi verify xong): Nhập mật khẩu mới + xác nhận → click "Đổi mật khẩu"
+3. Thành công → toast + auto reset về step 1 sau 3 giây
+
+### UI Updates từ Settings
+
+| Thay đổi | Mô tả |
+|---|---|
+| **Light mode mặc định** | `getTheme()` default `'light'` thay vì `'dark'` |
+| **Collapsible sections** | Settings sections có chevron toggle, click to expand/collapse |
+| **Section mặc định** | Theme = mở, Notifications = đóng, Data = đóng, About = đóng |
+

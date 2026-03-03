@@ -3,10 +3,18 @@
     "short_name": "Renewals",
     "description": "Quản lý gia hạn hosting, domain, SSL với hệ thống thông báo tự động.",
     "start_url": "/",
+    "id": "/",
+    "scope": "/",
     "display": "standalone",
     "orientation": "portrait-primary",
     "theme_color": "#0F172A",
     "background_color": "#0F172A",
+    "lang": "vi",
+    "dir": "ltr",
+    "categories": [
+        "productivity",
+        "utilities"
+    ],
     "icons": [
         {
             "src": "/icons/icon-192.png",

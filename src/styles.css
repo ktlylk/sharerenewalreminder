@@ -41,6 +41,7 @@
    Dark Mode (.dark class on <html>)
    ============================================ */
 .dark {
+  color-scheme: dark;
   --color-bg: #0F172A;
   --color-surface: #1E293B;
   --color-surface-hover: #273549;
@@ -1100,7 +1101,7 @@ sl-dialog::part(footer) {
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px var(--color-shadow);
   border: 1px solid var(--color-border);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   cursor: default;
@@ -1108,7 +1109,7 @@ sl-dialog::part(footer) {
 
 .analytics-stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px var(--color-shadow);
 }
 
 .analytics-stat-icon {
@@ -1155,7 +1156,7 @@ sl-dialog::part(footer) {
   border: 1px solid var(--color-border);
   overflow: hidden;
   margin-bottom: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px var(--color-shadow);
 }
 
 .analytics-section-header {
@@ -1179,6 +1180,8 @@ sl-dialog::part(footer) {
 
 .analytics-section-body {
   padding: 16px 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* --- Analytics Table --- */
@@ -1214,8 +1217,14 @@ sl-dialog::part(footer) {
 }
 
 /* --- Cost Progress Bar --- */
+.cost-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .cost-bar {
-  width: 100%;
+  flex: 1;
   height: 6px;
   background: var(--color-border);
   border-radius: 3px;
@@ -1226,6 +1235,14 @@ sl-dialog::part(footer) {
   height: 100%;
   border-radius: 3px;
   transition: width 0.5s ease;
+}
+
+.cost-bar-pct {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  min-width: 28px;
+  text-align: right;
 }
 
 /* --- YoY Badge --- */
@@ -1495,7 +1512,7 @@ sl-dialog::part(footer) {
   padding: 6px 14px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: var(--color-card-bg);
+  background: var(--color-surface);
   color: var(--color-text-muted);
   font-size: 13px;
   cursor: pointer;
@@ -1546,7 +1563,7 @@ sl-dialog::part(footer) {
 }
 
 .detail-stat-card {
-  background: var(--color-card-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 16px;
@@ -1574,7 +1591,7 @@ sl-dialog::part(footer) {
 }
 
 .service-card {
-  background: var(--color-card-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 16px;
@@ -1686,11 +1703,38 @@ sl-dialog::part(footer) {
   color: var(--color-primary);
 }
 
+.settings-section-header.settings-collapsible {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.settings-section-header.settings-collapsible:hover {
+  background: var(--color-hover);
+}
+
+.settings-section-header.collapsed {
+  border-bottom-color: transparent;
+}
+
 .settings-section-title {
   font-size: 15px;
   font-weight: 600;
   color: var(--color-text);
   margin: 0;
+  flex: 1;
+}
+
+/* Collapse chevron icon */
+.settings-collapse-icon {
+  margin-left: auto;
+  transition: transform 0.25s ease;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.settings-section-header.collapsed .settings-collapse-icon {
+  transform: rotate(-90deg);
 }
 
 .settings-section-body {
@@ -2539,4 +2583,695 @@ sl-dialog::part(footer) {
     padding: 8px 8px;
     font-size: 10px;
   }
+}
+
+/* ============================================
+   375px — Ultra-small screens (iPhone SE)
+   ============================================ */
+@media (max-width: 375px) {
+  .stat-cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .stat-card {
+    padding: 12px;
+  }
+
+  .stat-card .stat-value {
+    font-size: 22px;
+  }
+
+  .filter-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .filter-label {
+    min-width: unset;
+    font-size: 12px;
+  }
+
+  .filter-chips {
+    gap: 6px;
+  }
+
+  .filter-chip {
+    padding: 5px 10px;
+    font-size: 12px;
+    min-height: 30px;
+  }
+
+  .pagination {
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pagination-page {
+    min-width: unset;
+  }
+
+  .renewal-card .card-title {
+    font-size: 14px;
+  }
+
+  .renewal-card .card-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .detail-header {
+    gap: 12px;
+  }
+
+  .detail-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+
+  .detail-info h1 {
+    font-size: 18px;
+  }
+
+  .app-topbar {
+    padding: 0 12px;
+    height: 48px;
+  }
+
+  .topbar-btn-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .topbar-btn-primary {
+    height: 34px;
+    width: 34px;
+    padding: 0;
+    border-radius: 10px;
+  }
+}
+
+/* ============================================
+   Table Horizontal Scroll (Mobile)
+   ============================================ */
+.table-scroll-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+@media (max-width: 640px) {
+
+  .history-table,
+  .analytics-table {
+    min-width: 500px;
+  }
+}
+
+/* ============================================
+   768px — Tablet Refinements
+   ============================================ */
+@media (min-width: 481px) and (max-width: 768px) {
+  .analytics-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .detail-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .analytics-stat-card {
+    padding: 16px;
+  }
+
+  .analytics-stat-value {
+    font-size: 20px;
+  }
+
+  .detail-info-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ============================================
+   Dark Mode — Shoelace Component Fixes
+   ============================================ */
+.dark sl-input::part(base),
+.dark sl-select::part(combobox),
+.dark sl-textarea::part(base) {
+  background-color: var(--color-bg);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.dark sl-input::part(input),
+.dark sl-textarea::part(textarea) {
+  color: var(--color-text);
+}
+
+.dark sl-input::part(base):focus-within,
+.dark sl-select::part(combobox):focus-within,
+.dark sl-textarea::part(base):focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.dark sl-dialog::part(panel) {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.dark sl-dialog::part(title) {
+  color: var(--color-text);
+}
+
+/* ============================================
+   Dark Mode — Chart.js Canvas
+   ============================================ */
+.dark .chart-container canvas {
+  filter: brightness(1.05);
+}
+
+/* ============================================
+   Login Page
+   ============================================ */
+.login-container {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--color-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle gradient background */
+.login-container::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 20%,
+      rgba(99, 102, 241, 0.08) 0%,
+      transparent 50%),
+    radial-gradient(ellipse at 70% 80%,
+      rgba(99, 102, 241, 0.05) 0%,
+      transparent 50%);
+  pointer-events: none;
+}
+
+.login-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  padding: 40px 32px;
+  box-shadow: 0 8px 32px var(--color-shadow),
+    0 0 0 1px rgba(99, 102, 241, 0.05);
+  animation: login-card-enter 0.4s ease-out;
+}
+
+@keyframes login-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.login-logo-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.login-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 4px;
+}
+
+.login-subtitle {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* Login Form */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-form.hidden {
+  display: none;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.login-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 15px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.login-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.5;
+}
+
+.login-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.login-input.otp-input {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 8px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+}
+
+/* Password toggle */
+.login-password-wrapper {
+  position: relative;
+}
+
+.login-password-wrapper .login-input {
+  padding-right: 48px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.login-password-toggle:hover,
+.login-password-toggle.active {
+  color: var(--color-primary);
+}
+
+/* Error & Success */
+.login-error {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #EF4444;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  animation: login-msg-enter 0.3s ease;
+}
+
+.login-success {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(34, 197, 94, 0.1);
+  color: #22C55E;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  animation: login-msg-enter 0.3s ease;
+}
+
+@keyframes login-msg-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Submit button */
+.login-btn {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  margin-top: 4px;
+}
+
+.login-btn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+  transform: translateY(-1px);
+}
+
+.login-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.login-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Spinner */
+.login-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  animation: login-spin 0.6s linear infinite;
+}
+
+.login-spinner.hidden {
+  display: none;
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* OTP Section */
+.otp-info {
+  text-align: center;
+  padding: 16px 0 8px;
+}
+
+.otp-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+  color: var(--color-primary);
+}
+
+.otp-description {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.otp-description strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.otp-resend-btn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-family: inherit;
+  transition: opacity 0.2s ease;
+}
+
+.otp-resend-btn:hover:not(.disabled) {
+  text-decoration: underline;
+}
+
+.otp-resend-btn.disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.otp-timer {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.login-back-btn {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px;
+  font-family: inherit;
+  transition: color 0.2s ease;
+  text-align: center;
+}
+
+.login-back-btn:hover {
+  color: var(--color-primary);
+}
+
+/* Login footer */
+.login-footer {
+  position: relative;
+  text-align: center;
+  margin-top: 24px;
+}
+
+.login-footer p {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  opacity: 0.6;
+  margin: 0;
+}
+
+/* Mobile login adjustments */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 32px 24px;
+    border-radius: 20px;
+  }
+
+  .login-title {
+    font-size: 22px;
+  }
+
+  .login-input.otp-input {
+    font-size: 20px;
+    letter-spacing: 6px;
+  }
+}
+
+/* ============================================
+   Account Settings Section (Settings Page)
+   ============================================ */
+.account-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.account-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-current-email {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background: var(--color-bg);
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+}
+
+.account-current-email strong {
+  color: var(--color-text);
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.account-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--color-bg);
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+}
+
+.account-form-group h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+}
+
+.account-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.account-submit-btn {
+  margin-top: 8px;
+  align-self: flex-start;
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.account-submit-btn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.account-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Nav user section (sidebar) */
+.nav-user {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-user-email {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-logout-btn:hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: #EF4444;
+}
+
+/* Topbar logout button */
+.topbar-btn-logout {
+  color: var(--color-text-muted);
+  transition: all 0.2s ease;
+}
+
+.topbar-btn-logout:hover {
+  color: #EF4444;
+  background: rgba(239, 68, 68, 0.08);
 }

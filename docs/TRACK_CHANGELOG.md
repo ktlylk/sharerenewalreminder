@@ -1,5 +1,76 @@
 # TRACK_CHANGELOG — Lịch sử thay đổi
 
+## [1.0.0] — 2026-03-03 — Phase 8: User Authentication & Account Management
+
+### Added
+
+- 🔐 **User Authentication** — Login 2-step (email/password + OTP 8 chữ số qua email)
+  - `src/lib/authState.js` — quản lý auth state (signIn, verifyOtp, signOut, suppress events, late-subscriber fix)
+  - `src/lib/authGuard.js` — route protection (public: `/login`, protected: tất cả còn lại)
+  - `api/lib/auth.js` — JWT middleware cho API routes
+  - `src/pages/loginPage.js` + `src/views/loginView.js` — login page UI (2-step form, OTP input)
+- 👤 **Account Page** — trang quản lý tài khoản riêng biệt (tách từ Settings)
+  - `src/pages/accountPage.js` + `src/views/accountView.js` — profile info, đổi mật khẩu 2-step, đổi email, đăng xuất
+  - Route `/account`, nav item "Tài khoản" (icon User, sau Cài đặt)
+  - Breadcrumb: `'account' → 'Tài khoản'`
+- 🔑 **Đổi mật khẩu 2-step** — verify current password trước → mới cho nhập password mới
+  - `verifyPassword()` — check via `signInWithPassword` với suppress events
+  - Auto reset form sau 3 giây khi thành công
+- 📧 **Đổi email** — nhập email mới → gửi link xác minh qua Supabase
+- 👁 **Password visibility toggle** — nút eye icon trên tất cả input password (login + account)
+- 🔔 **Auth state late-subscriber fix** — `onAuthChange()` ngay lập tức fire callback với current state khi đăng ký
+
+### Changed
+
+- 🌞 **Light mode mặc định** — `theme.js` default `'light'` thay vì `'dark'` cho tất cả pages kể cả login
+- 📁 **Collapsible Settings** — tất cả sections trong Settings có chevron toggle (expand/collapse)
+  - Mặc định mở: Giao diện
+  - Mặc định đóng: Thông báo, Dữ liệu, Thông tin ứng dụng
+- 🧭 **Navigation** — thêm "Tài khoản" (5 items: Dashboard, Analytics, Thùng rác, Cài đặt, Tài khoản)
+- 🔒 **API routes** — tất cả endpoints yêu cầu JWT auth (renewals, analytics, settings)
+- ⚡ **Settings cleanup** — xóa account section ra thành trang riêng, xóa unused handlers
+
+### New Files
+
+- `src/lib/authState.js` — auth state management
+- `src/lib/authGuard.js` — route protection
+- `api/lib/auth.js` — JWT middleware
+- `src/pages/loginPage.js` — login page logic
+- `src/views/loginView.js` — login page UI
+- `src/pages/accountPage.js` — account page logic
+- `src/views/accountView.js` — account page UI
+
+---
+
+## [0.9.0] — 2026-03-03 — Phase 7: Polish & Deploy
+
+### Added
+
+- 📱 **Responsive 375px** — ultra-small screen rules: stat cards 1-column, filter chips compact, pagination vertical, topbar/icons smaller
+- 📱 **Responsive 768px** — tablet grid refinements: analytics stats 2-column, detail-stats 2-column
+- 📜 **Table horizontal scroll** — `.table-scroll-wrapper` cho history/analytics tables trên mobile (min-width 500px)
+- 🌑 **Dark mode Shoelace fixes** — `sl-input`, `sl-select`, `sl-textarea`, `sl-dialog` dark theme override
+- 🌑 **`color-scheme: dark`** — native form elements tự động dark mode
+- 📦 **Offline caching** — Service Worker v2: pre-cache app shell, network-first navigation, cache-first static assets
+- 🍎 **Apple PWA meta** — `apple-mobile-web-app-capable`, `status-bar-style`, `apple-touch-icon` 512px
+- 🔗 **Font preload** — Google Fonts Inter preload + `font-display=swap`
+- 🏷️ **Manifest enhanced** — `id`, `scope`, `lang`, `dir`, `categories` fields
+- 🔒 **Security meta** — `X-Content-Type-Options`, `referrer-policy`
+- 💬 **Noscript fallback** — thông báo yêu cầu JavaScript
+- 🎨 **Dual theme-color** — `prefers-color-scheme` media query cho theme-color meta
+
+### Fixed
+
+- 🐛 **`--color-card-bg` undefined** — 3 CSS references (`.detail-back-btn`, `.detail-stat-card`, `.service-card`) → `var(--color-surface)`
+- 🐛 **Hardcoded box-shadow** — analytics stat cards + sections dùng `rgba(0,0,0,...)` → `var(--color-shadow)` tokens
+
+### Verified
+
+- ✅ Production build: `npm run build` — 1930 modules, 0 errors
+- ✅ Output: `dist/` — index.html (2.39 kB), CSS (147 kB), JS (709 kB)
+
+---
+
 ## [0.8.0] — 2026-03-03 — Phase 6: Notification System
 
 ### Added

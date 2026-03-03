@@ -8,7 +8,7 @@
  */
 import { createClient } from '@supabase/supabase-js';
 import webpush from 'web-push';
-import { sendTelegramMessage, buildRenewalMessage } from '../lib/telegram.js';
+import { sendTelegramMessage, buildRenewalMessage, buildRenewalButtons } from '../lib/telegram.js';
 
 const supabase = createClient(
     process.env.SUPABASE_URL,
@@ -320,9 +320,20 @@ async function sendTelegramNotification(renewals, sentSet, botToken, chatId) {
 
     if (toSend.length === 0) return 0;
 
-    // Build and send grouped message
-    const message = buildRenewalMessage(toSend);
-    await sendTelegramMessage(botToken, chatId, message);
+    // Derive app URL from Vercel env or settings
+    const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    const appUrl = vercelUrl ? `https://${vercelUrl}` : (process.env.APP_URL || '');
+
+    // Build and send grouped message with deep links
+    const message = buildRenewalMessage(toSend, appUrl);
+    const buttons = buildRenewalButtons(toSend, appUrl);
+
+    const options = {};
+    if (buttons) {
+        options.reply_markup = buttons;
+    }
+
+    await sendTelegramMessage(botToken, chatId, message, options);
 
     // Log all sent
     const logsToInsert = toSend.map((r) => ({

@@ -31,18 +31,22 @@ const TYPE_LABELS = {
 
 /**
  * Send a message via Telegram Bot API
+ * Supports optional inline keyboard buttons (reply_markup)
  * @param {string} botToken - Telegram bot token
  * @param {string} chatId - Target chat ID
  * @param {string} text - Message text (Markdown)
+ * @param {Object} [options] - Extra options
+ * @param {Object} [options.reply_markup] - Inline keyboard markup
  * @returns {Promise<Object>} Telegram API response
  */
-export async function sendTelegramMessage(botToken, chatId, text) {
+export async function sendTelegramMessage(botToken, chatId, text, options = {}) {
     const url = `${TELEGRAM_API}${botToken}/sendMessage`;
     const body = JSON.stringify({
         chat_id: chatId,
         text: text,
         parse_mode: 'Markdown',
         disable_web_page_preview: true,
+        ...options,
     });
 
     // Retry once on failure (network issues, rate limits)
@@ -79,11 +83,13 @@ export async function sendTelegramMessage(botToken, chatId, text) {
 /**
  * Build grouped renewal notification message for Telegram
  * Groups renewals by reminder level and formats as Markdown
+ * Each item includes a deep link to the renewal detail page
  *
- * @param {Array} renewals - Array of { name, type, customer, expiry_date, cost, level, days }
+ * @param {Array} renewals - Array of { id, name, type, customer, expiry_date, cost, level, days }
+ * @param {string} [appUrl] - App base URL for deep links (e.g. https://app.vercel.app)
  * @returns {string} Formatted Markdown message
  */
-export function buildRenewalMessage(renewals) {
+export function buildRenewalMessage(renewals, appUrl = '') {
     if (!renewals || renewals.length === 0) {
         return '✅ Không có dịch vụ nào cần chú ý hôm nay.';
     }
@@ -122,7 +128,13 @@ export function buildRenewalMessage(renewals) {
                 year: 'numeric',
             });
 
-            message += `• \`${item.name}\` (${typeLabel})`;
+            // Service name with deep link if appUrl available
+            if (appUrl && item.id) {
+                const detailUrl = `${appUrl}/renewal/${item.id}`;
+                message += `• [${item.name}](${detailUrl}) (${typeLabel})`;
+            } else {
+                message += `• \`${item.name}\` (${typeLabel})`;
+            }
             if (item.customer) message += ` — KH: ${item.customer}`;
             message += '\n';
             message += `  Hết hạn: ${expiryStr}`;
@@ -150,7 +162,42 @@ export function buildRenewalMessage(renewals) {
         message += ` | 💰 *Chi phí:* ${costStr}đ`;
     }
 
+    // Footer link to dashboard
+    if (appUrl) {
+        message += `\n\n🔗 [Mở Dashboard](${appUrl})`;
+    }
+
     return message;
+}
+
+/**
+ * Build inline keyboard buttons for individual renewals
+ * Creates a "Xem chi tiết" button for each renewal
+ * 
+ * Note: Telegram limits inline keyboards to 100 buttons max
+ * and message length to 4096 chars
+ *
+ * @param {Array} renewals - Array of { id, name, type }
+ * @param {string} appUrl - App base URL
+ * @returns {Object} reply_markup for sendMessage
+ */
+export function buildRenewalButtons(renewals, appUrl) {
+    // Telegram requires HTTPS for inline keyboard button URLs
+    if (!appUrl || !appUrl.startsWith('https://') || !renewals || renewals.length === 0) return null;
+
+    // Limit to top 10 most urgent items to avoid button overload
+    const topItems = renewals.slice(0, 10);
+
+    const keyboard = topItems.map((item) => ([
+        {
+            text: `📌 ${item.name}`,
+            url: `${appUrl}/renewal/${item.id}`,
+        },
+    ]));
+
+    return {
+        inline_keyboard: keyboard,
+    };
 }
 
 /**

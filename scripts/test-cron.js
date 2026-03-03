@@ -16,6 +16,7 @@ import webpush from 'web-push';
 import { config } from 'dotenv';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { sendTelegramMessage, buildRenewalMessage, buildRenewalButtons } from '../api/lib/telegram.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 config({ path: join(__dirname, '..', '.env') });
@@ -72,6 +73,7 @@ async function main() {
         .from('renewals')
         .select('id, name, type, customer, provider, expiry_date, cost')
         .eq('is_active', true)
+        .is('deleted_at', null)
         .lte('expiry_date', cutoff)
         .order('expiry_date', { ascending: true });
 
@@ -141,6 +143,10 @@ async function main() {
         return;
     }
 
+    // App URL for deep links
+    // Telegram requires HTTPS — use APP_URL env or skip buttons for localhost
+    const appUrl = process.env.APP_URL || 'http://localhost:5173';
+
     // 4. Send Web Push
     if (sendPush) {
         console.log('📤 Gửi Web Push...');
@@ -161,7 +167,7 @@ async function main() {
                         body: `${alert.type}: ${alert.name}${alert.customer ? ` (KH: ${alert.customer})` : ''}`,
                         icon: '/icons/icon-192.png',
                         tag: `renewal-${alert.id}`,
-                        data: { url: '/' },
+                        data: { url: `/renewal/${alert.id}` },
                     });
 
                     for (const sub of subs) {
@@ -197,35 +203,20 @@ async function main() {
         if (!tgConfig?.enabled || !tgConfig?.bot_token || !tgConfig?.chat_id) {
             console.log('   ⚠️ Telegram chưa cấu hình. Bật trong Settings trước.\n');
         } else {
-            // Build message
-            const dateStr = today.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-            let msg = `🔔 *THÔNG BÁO GIA HẠN* — ${dateStr}\n\n`;
+            // Use the shared buildRenewalMessage with deep links
+            const message = buildRenewalMessage(alerts, appUrl);
+            const buttons = buildRenewalButtons(alerts, appUrl);
 
-            for (const levelInfo of LEVELS) {
-                const items = groups[levelInfo.level];
-                if (!items) continue;
-                msg += `${levelInfo.emoji} *${levelInfo.label}:*\n`;
-                for (const item of items) {
-                    msg += `• \`${item.name}\` (${item.type})`;
-                    if (item.customer) msg += ` — KH: ${item.customer}`;
-                    msg += '\n';
-                }
-                msg += '\n';
+            const options = {};
+            if (buttons) {
+                options.reply_markup = buttons;
             }
-            msg += `━━━━━━━━━\n📋 *Tổng:* ${alerts.length} mục | 💰 *Chi phí:* ${totalCost.toLocaleString('vi-VN')}đ`;
 
-            const url = `https://api.telegram.org/bot${tgConfig.bot_token}/sendMessage`;
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ chat_id: tgConfig.chat_id, text: msg, parse_mode: 'Markdown' }),
-            });
-            const result = await res.json();
-
-            if (result.ok) {
-                console.log('   ✅ Telegram sent!\n');
-            } else {
-                console.log(`   ❌ Telegram error: ${result.description}\n`);
+            try {
+                await sendTelegramMessage(tgConfig.bot_token, tgConfig.chat_id, message, options);
+                console.log('   ✅ Telegram sent! (với deep links + inline buttons)\n');
+            } catch (err) {
+                console.log(`   ❌ Telegram error: ${err.message}\n`);
             }
         }
     }

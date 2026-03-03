@@ -1,6 +1,6 @@
 /**
  * Nav View — Bottom navigation bar (mobile) / Sidebar (desktop)
- * Props: { onNavigate(path) }
+ * Props: { onNavigate(path), onLogout() }
  */
 import { icon, icons } from '../icons.js';
 
@@ -9,6 +9,7 @@ const NAV_ITEMS = [
     { path: '/analytics', label: 'Analytics', iconDef: icons.chart },
     { path: '/trash', label: 'Thùng rác', iconDef: icons.trash },
     { path: '/settings', label: 'Cài đặt', iconDef: icons.settings },
+    { path: '/account', label: 'Tài khoản', iconDef: icons.user },
 ];
 
 export function createNavView(props) {
@@ -60,6 +61,28 @@ export function createNavView(props) {
         root.appendChild(btn);
     });
 
+    // User section (desktop sidebar only)
+    const userSection = document.createElement('div');
+    userSection.className = 'nav-user';
+    userSection.style.display = 'none'; // hidden on mobile by default
+    userSection.innerHTML = `
+        <span class="nav-user-email" id="nav-user-email"></span>
+        <button class="nav-logout-btn" id="nav-logout-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            Đăng xuất
+        </button>
+    `;
+    root.appendChild(userSection);
+
+    // Logout handler
+    userSection.querySelector('#nav-logout-btn')?.addEventListener('click', () => {
+        if (props.onLogout) props.onLogout();
+    });
+
     const update = (state) => {
         const currentRoute = state?.currentRoute || '/';
         root.querySelectorAll('.nav-item').forEach(el => {
@@ -80,7 +103,17 @@ export function createNavView(props) {
                 badge.style.display = 'none';
             }
         }
+
+        // Update user section
+        if (state?.user) {
+            const emailEl = userSection.querySelector('#nav-user-email');
+            if (emailEl) emailEl.textContent = state.user.email || '';
+            userSection.style.display = '';
+        } else {
+            userSection.style.display = 'none';
+        }
     };
 
     return { root, update };
 }
+

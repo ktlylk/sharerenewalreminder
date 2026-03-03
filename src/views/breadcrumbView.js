@@ -11,6 +11,7 @@ const SEGMENT_LABELS = {
     'analytics': 'Analytics',
     'trash': 'Thùng rác',
     'settings': 'Cài đặt',
+    'account': 'Tài khoản',
     'renewal': 'Dịch vụ',
     'customer': 'Khách hàng',
     'provider': 'Nhà cung cấp',

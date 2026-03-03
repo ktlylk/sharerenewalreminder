@@ -154,6 +154,7 @@ stateDiagram-v2
     Dashboard --> Analytics: Nhấn tab Analytics
     Dashboard --> TrashBin: Nhấn tab Thùng rác
     Dashboard --> Settings: Nhấn tab Settings
+    Dashboard --> Account: Nhấn tab Tài khoản
 
     RenewalDetail --> RenewalForm: Nhấn "Sửa"
     RenewalDetail --> RenewModal: Nhấn "Gia hạn"
@@ -166,12 +167,14 @@ stateDiagram-v2
     Analytics --> Dashboard: Nhấn Back
     TrashBin --> Dashboard: Nhấn Back
     Settings --> Dashboard: Nhấn Back
+    Account --> Dashboard: Nhấn Back
 ```
 
 ### Views
 
 | View | Route | Component |
 |---|---|---|
+| Login | `/login` | `loginPage.js` |
 | Dashboard | `/` | `dashboardPage.js` |
 | Thêm/Sửa | `/renewal/new` hoặc `/renewal/:id/edit` | `renewalFormPage.js` |
 | Chi tiết | `/renewal/:id` | `renewalDetailPage.js` |
@@ -179,3 +182,30 @@ stateDiagram-v2
 | Analytics | `/analytics` | `analyticsPage.js` |
 | Thùng rác | `/trash` | `trashPage.js` |
 | Settings | `/settings` | `settingsPage.js` |
+| Tài khoản | `/account` | `accountPage.js` |
+
+---
+
+## 5. Auth State Machine
+
+Vòng đời xác thực người dùng.
+
+```mermaid
+stateDiagram-v2
+    [*] --> CheckSession: App load
+
+    CheckSession --> Login: Không có session
+    CheckSession --> Authenticated: Có session hợp lệ
+
+    state Login {
+        [*] --> Credentials: Nhập email + password
+        Credentials --> VerifyPassword: Submit
+        VerifyPassword --> OTPSent: Password đúng → gửi OTP
+        VerifyPassword --> Credentials: Password sai
+        OTPSent --> VerifyOTP: Nhập mã OTP
+        VerifyOTP --> Authenticated: OTP đúng
+        VerifyOTP --> OTPSent: OTP sai
+    }
+
+    Authenticated --> [*]: signOut → redirect /login
+```

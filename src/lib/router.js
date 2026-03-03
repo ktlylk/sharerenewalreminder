@@ -5,6 +5,15 @@
 
 const routes = [];
 let currentCleanup = null;
+let beforeResolveHook = null;
+
+/**
+ * Set a hook that runs before each route resolution
+ * @param {Function} hook - Function(pathname) => boolean (false = prevent render)
+ */
+export function setBeforeResolve(hook) {
+    beforeResolveHook = hook;
+}
 
 /**
  * Register a route
@@ -49,6 +58,11 @@ function matchRoute(pathname, pattern) {
  */
 function resolveRoute(container) {
     const pathname = location.pathname || '/';
+
+    // Auth guard hook — can prevent route resolution
+    if (beforeResolveHook && !beforeResolveHook(pathname)) {
+        return;
+    }
 
     for (const route of routes) {
         const params = matchRoute(pathname, route.pattern);

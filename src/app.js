@@ -2,7 +2,7 @@
  * App Shell — Central app orchestrator
  * Creates app layout (nav + topbar + main content), initializes router
  */
-import { addRoute, initRouter, navigate, getCurrentRoute } from './lib/router.js';
+import { addRoute, initRouter, navigate, getCurrentRoute, setBeforeResolve } from './lib/router.js';
 import { createNavView } from './views/navView.js';
 import { createTopbarView } from './views/topbarView.js';
 import { createDashboardPage } from './pages/dashboardPage.js';
@@ -12,7 +12,11 @@ import { createAnalyticsPage } from './pages/analyticsPage.js';
 import { createAnalyticsDetailPage } from './pages/analyticsDetailPage.js';
 import { createSettingsPage } from './pages/settingsPage.js';
 import { createTrashPage } from './pages/trashPage.js';
+import { createAccountPage } from './pages/accountPage.js';
+import { createLoginPage } from './pages/loginPage.js';
 import { toggleTheme } from './lib/theme.js';
+import { checkAuth } from './lib/authGuard.js';
+import { onAuthChange, isAuthenticated, getUser, signOut as authSignOut } from './lib/authState.js';
 import { supabase } from './api.js';
 
 /**
@@ -31,7 +35,11 @@ export function createApp(appEl) {
 
     // Bottom / sidebar navigation
     const nav = createNavView({
-        onNavigate: (path) => navigate(path)
+        onNavigate: (path) => navigate(path),
+        onLogout: async () => {
+            await authSignOut();
+            navigate('/login');
+        },
     });
 
     // Top bar (global: theme toggle + add button)
@@ -55,6 +63,7 @@ export function createApp(appEl) {
 
     // Register routes
     addRoute('/', () => createDashboardPage());
+    addRoute('/login', () => createLoginPage());
     addRoute('/renewal/new', () => createRenewalFormPage({ mode: 'create' }));
     addRoute('/renewal/:id/edit', (params) => createRenewalFormPage({ mode: 'edit', id: params.id }));
     addRoute('/renewal/:id', (params) => createRenewalDetailPage({ id: params.id }));
@@ -62,7 +71,34 @@ export function createApp(appEl) {
     addRoute('/analytics/customer/:name', (params) => createAnalyticsDetailPage({ type: 'customer', name: params.name }));
     addRoute('/analytics/provider/:name', (params) => createAnalyticsDetailPage({ type: 'provider', name: params.name }));
     addRoute('/trash', () => createTrashPage());
+    addRoute('/account', () => createAccountPage());
     addRoute('/settings', () => createSettingsPage());
+
+    // Auth guard — runs before each route resolution
+    setBeforeResolve((pathname) => {
+        return checkAuth(pathname);
+    });
+
+    // Show/hide nav + topbar based on auth state
+    function updateShellVisibility() {
+        const onLoginPage = getCurrentRoute() === '/login';
+        nav.root.style.display = onLoginPage ? 'none' : '';
+        topbar.root.style.display = onLoginPage ? 'none' : '';
+        contentArea.style.marginLeft = onLoginPage ? '0' : '';
+    }
+
+    // Listen for auth state changes — always update nav user section
+    onAuthChange((state) => {
+        if (state.step === 'authenticated' && getCurrentRoute() === '/login') {
+            navigate('/');
+        }
+        // Always update nav with latest user info (ensures user section shows after reload)
+        nav.update({
+            currentRoute: getCurrentRoute(),
+            user: state.user,
+        });
+        updateShellVisibility();
+    });
 
     // Initialize router
     initRouter(main);
@@ -70,8 +106,9 @@ export function createApp(appEl) {
     // Update nav active state + topbar title on route change
     const updateNav = () => {
         const route = getCurrentRoute();
-        nav.update({ currentRoute: route });
+        nav.update({ currentRoute: route, user: getUser() });
         topbar.updateTitle(route);
+        updateShellVisibility();
     };
     window.addEventListener('popstate', updateNav);
     updateNav();
