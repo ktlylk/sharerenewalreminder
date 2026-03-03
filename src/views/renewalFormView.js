@@ -47,6 +47,8 @@ export function createRenewalFormView(props) {
 
                 <sl-input id="field-purchase" label="Ngày mua" type="date" required help-text="Ngày mua ban đầu (để tính số tuổi)"></sl-input>
 
+                <sl-input id="field-reg-email" label="TK/Email đăng ký" placeholder="admin@example.com" maxlength="200" help-text="Tài khoản hoặc email dùng để đăng ký dịch vụ"></sl-input>
+
                 <sl-textarea id="field-notes" label="Ghi chú" placeholder="Ghi chú thêm..." rows="3" maxlength="500"></sl-textarea>
             </div>
 
@@ -203,6 +205,7 @@ export function createRenewalFormView(props) {
             cost: parseInt(root.querySelector('#field-cost').value) || 0,
             renewal_period: parseInt(root.querySelector('#field-period').value) || 12,
             purchase_date: root.querySelector('#field-purchase').value,
+            registration_email: root.querySelector('#field-reg-email').value?.trim() || null,
             notes: root.querySelector('#field-notes').value?.trim() || null,
         };
 
@@ -235,6 +238,7 @@ export function createRenewalFormView(props) {
             root.querySelector('#field-provider').value = formData.provider || '';
             root.querySelector('#field-cost').value = formData.cost || 0;
             root.querySelector('#field-purchase').value = formData.purchase_date || '';
+            root.querySelector('#field-reg-email').value = formData.registration_email || '';
             root.querySelector('#field-notes').value = formData.notes || '';
 
             // Edit mode: disable period and auto-calculate
@@ -257,6 +261,7 @@ export function createRenewalFormView(props) {
             root.querySelector('#field-cost').value = 0;
             root.querySelector('#field-period').value = 12;
             root.querySelector('#field-purchase').value = '';
+            root.querySelector('#field-reg-email').value = '';
             root.querySelector('#field-notes').value = '';
             periodField.disabled = false;
             periodField.helpText = '';

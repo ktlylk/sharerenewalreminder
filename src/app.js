@@ -11,7 +11,9 @@ import { createRenewalDetailPage } from './pages/renewalDetailPage.js';
 import { createAnalyticsPage } from './pages/analyticsPage.js';
 import { createAnalyticsDetailPage } from './pages/analyticsDetailPage.js';
 import { createSettingsPage } from './pages/settingsPage.js';
+import { createTrashPage } from './pages/trashPage.js';
 import { toggleTheme } from './lib/theme.js';
+import { supabase } from './api.js';
 
 /**
  * Initialize the app shell and routing
@@ -59,6 +61,7 @@ export function createApp(appEl) {
     addRoute('/analytics', () => createAnalyticsPage());
     addRoute('/analytics/customer/:name', (params) => createAnalyticsDetailPage({ type: 'customer', name: params.name }));
     addRoute('/analytics/provider/:name', (params) => createAnalyticsDetailPage({ type: 'provider', name: params.name }));
+    addRoute('/trash', () => createTrashPage());
     addRoute('/settings', () => createSettingsPage());
 
     // Initialize router
@@ -73,8 +76,34 @@ export function createApp(appEl) {
     window.addEventListener('popstate', updateNav);
     updateNav();
 
+    // Fetch alert count for nav badge
+    fetchAlertCount().then(count => {
+        nav.update({ currentRoute: getCurrentRoute(), alertCount: count });
+    });
+
     // Sync topbar theme icon when theme changes from Settings page
     window.addEventListener('theme-changed', () => {
         topbar.updateThemeIcon();
     });
+}
+
+/**
+ * Fetch count of renewals expiring within 30 days
+ * @returns {Promise<number>}
+ */
+async function fetchAlertCount() {
+    try {
+        const cutoff = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const { count, error } = await supabase
+            .from('renewals')
+            .select('id', { count: 'exact', head: true })
+            .eq('is_active', true)
+            .is('deleted_at', null)
+            .lte('expiry_date', cutoff);
+
+        if (error) throw error;
+        return count || 0;
+    } catch {
+        return 0;
+    }
 }

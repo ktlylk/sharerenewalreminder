@@ -2,21 +2,62 @@
  * Confirmation Dialogs — shared Shoelace dialog utilities
  * Usage: const ok = await showDeleteConfirm();
  *        const ok = await showImportConfirm(10, 5);
+ *        const ok = await showPermanentDeleteConfirm();
+ *        const ok = await showEmptyTrashConfirm(3);
  */
 
 /**
- * Show delete confirmation dialog
+ * Show soft delete confirmation dialog (move to trash)
  * @returns {Promise<boolean>}
  */
 export function showDeleteConfirm() {
     return showConfirmDialog({
-        label: 'Xác nhận xóa',
+        label: 'Chuyển vào thùng rác',
+        iconColor: '#F59E0B',
+        iconBg: 'rgba(245,158,11,0.1)',
+        iconSvg: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+        message: 'Dịch vụ sẽ được chuyển vào thùng rác.',
+        subMessage: 'Tự động xóa vĩnh viễn sau 45 ngày. Bạn có thể khôi phục bất cứ lúc nào.',
+        confirmText: 'Chuyển vào thùng rác',
+        confirmVariant: 'warning',
+    });
+}
+
+/**
+ * Show permanent delete confirmation dialog (from trash)
+ * @returns {Promise<boolean>}
+ */
+export function showPermanentDeleteConfirm() {
+    return showConfirmDialog({
+        label: 'Xóa vĩnh viễn',
         iconColor: '#EF4444',
         iconBg: 'rgba(239,68,68,0.1)',
         iconSvg: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
-        message: 'Bạn có chắc muốn xóa mục này?',
-        subMessage: 'Hành động này không thể hoàn tác.',
-        confirmText: 'Xóa',
+        message: 'Hành động xóa vĩnh viễn không thể khôi phục.',
+        subMessage: 'Dữ liệu sẽ bị mất hoàn toàn, bao gồm lịch sử gia hạn.',
+        confirmText: 'Xóa vĩnh viễn',
+        confirmVariant: 'danger',
+    });
+}
+
+/**
+ * Show empty trash confirmation dialog
+ * @param {number} count - Number of items to be purged
+ * @returns {Promise<boolean>}
+ */
+export function showEmptyTrashConfirm(count) {
+    return showConfirmDialog({
+        label: 'Dọn sạch thùng rác',
+        iconColor: '#EF4444',
+        iconBg: 'rgba(239,68,68,0.1)',
+        iconSvg: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+        bodyHtml: `
+            <div style="text-align:center">
+                <p style="font-size:15px;color:var(--color-text);margin:0 0 8px">Bạn sắp xóa vĩnh viễn <strong>${count}</strong> mục.</p>
+                <p style="font-size:13px;color:var(--color-text-muted);margin:0">Hành động này không thể hoàn tác. Tất cả dữ liệu và lịch sử liên quan sẽ bị xóa.</p>
+            </div>
+        `,
+        confirmText: 'Dọn sạch',
         confirmVariant: 'danger',
     });
 }

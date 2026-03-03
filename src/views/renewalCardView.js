@@ -66,6 +66,18 @@ export function createRenewalCard(renewal, props) {
         body.appendChild(subtitle);
     }
 
+    // Registration email
+    if (renewal.registration_email) {
+        const regEmail = document.createElement('div');
+        regEmail.className = 'card-subtitle';
+        regEmail.style.cssText = 'display: flex; align-items: center; gap: 4px; font-size: 12px; opacity: 0.7';
+        regEmail.appendChild(icon(icons.mail, 12));
+        const emailText = document.createElement('span');
+        emailText.textContent = renewal.registration_email;
+        regEmail.appendChild(emailText);
+        body.appendChild(regEmail);
+    }
+
     // Meta row
     const meta = document.createElement('div');
     meta.className = 'card-meta';

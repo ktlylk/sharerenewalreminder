@@ -40,9 +40,10 @@ export default async function handler(req, res) {
 /**
  * GET /api/renewals — list all active renewals
  * GET /api/renewals?id=xxx — get single renewal
+ * GET /api/renewals?trash=true — list trashed renewals
  */
 async function handleGet(req, res) {
-    const { id } = req.query;
+    const { id, trash } = req.query;
 
     if (id) {
         const { data, error } = await supabase
@@ -50,6 +51,19 @@ async function handleGet(req, res) {
             .select('*')
             .eq('id', id)
             .single();
+
+        if (error) throw error;
+        return res.json({ data, error: null });
+    }
+
+    // List trashed items
+    if (trash === 'true') {
+        const { data, error } = await supabase
+            .from('renewals')
+            .select('*')
+            .eq('is_active', false)
+            .not('deleted_at', 'is', null)
+            .order('deleted_at', { ascending: false });
 
         if (error) throw error;
         return res.json({ data, error: null });
@@ -90,7 +104,7 @@ async function handlePost(req, res) {
  * PUT /api/renewals?id=xxx — update renewal
  * Body: partial renewal fields (whitelisted)
  */
-const ALLOWED_UPDATE_FIELDS = ['name', 'type', 'customer', 'provider', 'expiry_date', 'cost', 'renewal_period', 'purchase_date', 'notes', 'is_active'];
+const ALLOWED_UPDATE_FIELDS = ['name', 'type', 'customer', 'provider', 'expiry_date', 'cost', 'renewal_period', 'purchase_date', 'notes', 'is_active', 'deleted_at'];
 
 async function handlePut(req, res) {
     const { id } = req.query;
@@ -123,18 +137,45 @@ async function handlePut(req, res) {
 }
 
 /**
- * DELETE /api/renewals?id=xxx — soft delete (set is_active = false)
+ * DELETE /api/renewals?id=xxx — soft delete (move to trash)
+ * DELETE /api/renewals?id=xxx&permanent=true — hard delete (permanent)
+ * DELETE /api/renewals?emptyTrash=true — hard delete all trashed items
  */
 async function handleDelete(req, res) {
-    const { id } = req.query;
+    const { id, permanent, emptyTrash } = req.query;
+
+    // Empty trash — hard delete all trashed items
+    if (emptyTrash === 'true') {
+        const { data, error } = await supabase
+            .from('renewals')
+            .delete()
+            .eq('is_active', false)
+            .not('deleted_at', 'is', null)
+            .select('id');
+
+        if (error) throw error;
+        return res.json({ data: { purged: data?.length || 0 }, error: null });
+    }
 
     if (!id) {
         return res.status(400).json({ data: null, error: 'Missing id query parameter' });
     }
 
+    // Permanent delete — hard delete single item
+    if (permanent === 'true') {
+        const { error } = await supabase
+            .from('renewals')
+            .delete()
+            .eq('id', id);
+
+        if (error) throw error;
+        return res.json({ data: { id, permanentlyDeleted: true }, error: null });
+    }
+
+    // Soft delete — move to trash
     const { error } = await supabase
         .from('renewals')
-        .update({ is_active: false })
+        .update({ is_active: false, deleted_at: new Date().toISOString() })
         .eq('id', id);
 
     if (error) throw error;

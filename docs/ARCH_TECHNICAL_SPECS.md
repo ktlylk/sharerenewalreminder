@@ -42,6 +42,8 @@ toolthongbao/
 │   │   ├── renewalFormPage.js
 │   │   ├── renewalDetailPage.js
 │   │   ├── analyticsPage.js
+│   │   ├── analyticsDetailPage.js
+│   │   ├── trashPage.js
 │   │   └── settingsPage.js
 │   │
 │   ├── views/                      # View functions (DOM only)
@@ -54,6 +56,7 @@ toolthongbao/
 │   │   ├── historyView.js
 │   │   ├── analyticsView.js
 │   │   ├── analyticsDetailView.js
+│   │   ├── trashView.js                 # Trash Bin UI component
 │   │   ├── settingsView.js
 │   │   ├── navView.js
 │   │   ├── topbarView.js              # Global topbar + breadcrumb
@@ -64,14 +67,17 @@ toolthongbao/
 │   │   ├── renewalsFetcher.js
 │   │   ├── historyFetcher.js
 │   │   ├── analyticsFetcher.js
-│   │   ├── settingsFetcher.js
-│   │   └── pushFetcher.js
+│   │   ├── auditFetcher.js
+│   │   └── settingsFetcher.js
 │   │
 │   └── lib/                        # Shared utilities
 │       ├── theme.js                # Light/Dark mode toggle
 │       ├── router.js               # History API SPA router
+│       ├── confirmDialog.js        # Shoelace confirm dialogs
+│       ├── toast.js                # Toast notifications
 │       ├── formatDate.js
-│       └── formatCurrency.js
+│       ├── formatCurrency.js
+│       └── filterPersistence.js    # Session storage for filters
 │
 ├── api/                            # Vercel Serverless Functions
 │   ├── renewals.js
@@ -82,7 +88,9 @@ toolthongbao/
 │   └── cron/check-renewals.js
 │
 ├── supabase/
-│   └── schema.sql
+│   ├── schema.sql
+│   └── migrations/
+│       └── add_deleted_at.sql      # Trash Bin migration
 │
 ├── scripts/
 │   └── seed.js                     # 🌱 Seed script (random data generator)

@@ -24,10 +24,10 @@ stateDiagram-v2
     Active --> Renewed: User gia hạn
     Renewed --> Active: Reset expiry_date
 
-    Active --> Inactive: User xóa (soft delete)
-    Inactive --> Active: User khôi phục
+    Active --> Trashed: User xóa (soft delete)
+    Trashed --> Active: User khôi phục (restore)
 
-    Inactive --> [*]: Xóa vĩnh viễn
+    Trashed --> [*]: Xóa vĩnh viễn (user hoặc auto-purge 45 ngày)
 ```
 
 ### States
@@ -36,13 +36,13 @@ stateDiagram-v2
 |---|---|---|---|
 | `safe` | expiry > 30 ngày | ⚪ `#9CA3AF` | ❌ |
 | `1month` | expiry ≤ 30 ngày | 🟢 `#22C55E` | ✅ 1 lần |
-| `2weeks` | expiry ≤ 14 ngày | 🔵 `#3B82F6` | ✅ 1 lần |
+| `2weeks` | expiry ≤ 14 ngày | 🟥 `#3B82F6` | ✅ 1 lần |
 | `1week` | expiry ≤ 7 ngày | 🟡 `#EAB308` | ✅ 1 lần |
 | `3days` | expiry ≤ 3 ngày | 🟠 `#F97316` | ✅ 1 lần |
 | `1day` | expiry ≤ 1 ngày | 🔴 `#EF4444` | ✅ 1 lần |
 | `overdue` | expiry < 0 ngày | 🔴 `#DC2626` | ✅ Mỗi ngày |
 | `renewed` | User gia hạn | 🟣 Transitional | Reset logs |
-| `inactive` | User xóa | ⚫ Hidden | ❌ |
+| `trashed` | User xóa (soft delete) | ⚫ Hidden | ❌ |
 
 ### Transitions
 
@@ -57,8 +57,9 @@ stateDiagram-v2
 | `1day` → `overdue` | - | Cron check | Send notification daily |
 | `any` → `renewed` | - | User nhấn "Gia hạn" | Insert history, update expiry |
 | `renewed` → `safe` | - | Tự động | Reset notification_log |
-| `any` → `inactive` | - | User nhấn "Xóa" | Soft delete (is_active = false) |
-| `inactive` → `active` | - | User nhấn "Khôi phục" | is_active = true |
+| `any` → `trashed` | - | User nhấn "Xóa" | `is_active = false, deleted_at = NOW()` + audit log |
+| `trashed` → `active` | - | User nhấn "Khôi phục" | `is_active = true, deleted_at = null` + audit log |
+| `trashed` → `[*]` | - | User xóa vĩnh viễn / Auto-purge 45 ngày | Hard DELETE + cascade |
 
 ---
 
@@ -151,6 +152,7 @@ stateDiagram-v2
     Dashboard --> RenewalForm: Nhấn "Thêm mới"
     Dashboard --> RenewalDetail: Nhấn vào card
     Dashboard --> Analytics: Nhấn tab Analytics
+    Dashboard --> TrashBin: Nhấn tab Thùng rác
     Dashboard --> Settings: Nhấn tab Settings
 
     RenewalDetail --> RenewalForm: Nhấn "Sửa"
@@ -162,17 +164,18 @@ stateDiagram-v2
     RenewModal --> RenewalDetail: Save / Cancel
     HistoryView --> RenewalDetail: Nhấn Back
     Analytics --> Dashboard: Nhấn Back
+    TrashBin --> Dashboard: Nhấn Back
     Settings --> Dashboard: Nhấn Back
 ```
 
 ### Views
 
-| View | Route (hash) | Component |
+| View | Route | Component |
 |---|---|---|
-| Dashboard | `#/` | `dashboard.js` |
-| Thêm/Sửa | `#/renewal/new` hoặc `#/renewal/:id/edit` | `renewal-form.js` |
-| Chi tiết | `#/renewal/:id` | `renewal-card.js` (expanded) |
-| Gia hạn | Modal overlay | `renew-modal.js` |
-| Lịch sử | `#/renewal/:id/history` | `history.js` |
-| Analytics | `#/analytics` | `analytics.js` |
-| Settings | `#/settings` | `settings.js` |
+| Dashboard | `/` | `dashboardPage.js` |
+| Thêm/Sửa | `/renewal/new` hoặc `/renewal/:id/edit` | `renewalFormPage.js` |
+| Chi tiết | `/renewal/:id` | `renewalDetailPage.js` |
+| Gia hạn | Modal overlay | `renewFormView.js` |
+| Analytics | `/analytics` | `analyticsPage.js` |
+| Thùng rác | `/trash` | `trashPage.js` |
+| Settings | `/settings` | `settingsPage.js` |

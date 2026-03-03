@@ -287,6 +287,43 @@ a.breadcrumb-item:hover {
   font-weight: 600;
 }
 
+.nav-icon-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.nav-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ef4444;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 999px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(239, 68, 68, 0.4);
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.1);
+  }
+}
+
 /* Desktop sidebar nav */
 @media (min-width: 1024px) {
   .bottom-nav {
@@ -1922,6 +1959,175 @@ sl-dialog::part(footer) {
   .theme-option-preview {
     height: 60px;
   }
+
+  .telegram-form {
+    width: 100%;
+  }
+}
+
+/* --- Notification Settings --- */
+.notification-push-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.push-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.push-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.push-status-dot.status-active {
+  background: #22C55E;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+}
+
+.push-status-dot.status-inactive {
+  background: #9CA3AF;
+}
+
+.push-status-dot.status-denied {
+  background: #EF4444;
+}
+
+.push-status-dot.status-unsupported {
+  background: #9CA3AF;
+}
+
+.push-status-dot.status-checking {
+  background: #EAB308;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.push-status-text {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* --- Settings Item Column Layout --- */
+.settings-item-column {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.settings-item-column .settings-item-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Telegram Form --- */
+.telegram-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.telegram-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--color-bg);
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+}
+
+.telegram-toggle-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.telegram-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.telegram-fields sl-input {
+  --sl-input-border-radius-medium: 10px;
+}
+
+.telegram-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.telegram-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  animation: pageEnter 0.2s ease-out;
+}
+
+.telegram-status.success {
+  background: rgba(34, 197, 94, 0.1);
+  color: #16A34A;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.telegram-status.error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #DC2626;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.telegram-status.info {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+@media (max-width: 480px) {
+  .notification-push-controls {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .notification-push-controls .settings-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .telegram-actions {
+    flex-direction: column;
+  }
+
+  .telegram-actions .settings-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* ================================================
@@ -2076,5 +2282,261 @@ sl-dialog::part(footer) {
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
+  }
+}
+
+/* ============================================
+   Trash Bin Page
+   ============================================ */
+.trash-page {
+  padding: 24px 20px;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.trash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+
+.trash-title-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trash-title-icon {
+  color: var(--color-text-muted);
+  display: flex;
+}
+
+.trash-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.trash-empty-btn {
+  flex-shrink: 0;
+}
+
+/* Info banner */
+.trash-info-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--color-text);
+  margin-bottom: 16px;
+}
+
+.trash-info-icon {
+  color: #F59E0B;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.dark .trash-info-banner {
+  background: rgba(245, 158, 11, 0.06);
+  border-color: rgba(245, 158, 11, 0.15);
+}
+
+/* Item count */
+.trash-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+}
+
+/* Trash card list */
+.trash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Trash card */
+.trash-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  gap: 16px;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.trash-card:hover {
+  border-color: var(--color-text-muted);
+  box-shadow: 0 4px 16px var(--color-shadow);
+}
+
+.trash-card-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(156, 163, 175, 0.1);
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.trash-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.trash-card-title {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trash-card-subtitle {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.trash-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.trash-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+}
+
+.trash-countdown {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #F59E0B;
+  font-weight: 500;
+}
+
+.trash-countdown-urgent {
+  color: #EF4444;
+  font-weight: 600;
+}
+
+.trash-card-actions {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
+
+/* Trash empty state */
+.trash-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.trash-empty-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(156, 163, 175, 0.1);
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+}
+
+.trash-empty-state h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.trash-empty-state p {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* Trash loading */
+.trash-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+}
+
+/* Trash card mobile */
+@media (max-width: 480px) {
+  .trash-page {
+    padding: 16px 12px;
+  }
+
+  .trash-card {
+    flex-wrap: wrap;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .trash-card-body {
+    flex-basis: calc(100% - 60px);
+    min-width: 0;
+  }
+
+  .trash-card-actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .trash-card-meta {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .trash-header {
+    flex-wrap: wrap;
+  }
+
+  .trash-title {
+    font-size: 18px;
+  }
+
+  /* Restore button text hidden on small screens */
+  .trash-card-actions .restore-text {
+    display: none;
+  }
+
+  /* Bottom nav: 4 items — reduce padding */
+  .nav-item {
+    padding: 8px 8px;
+    font-size: 10px;
   }
 }

@@ -1,5 +1,82 @@
 # TRACK_CHANGELOG — Lịch sử thay đổi
 
+## [0.8.0] — 2026-03-03 — Phase 6: Notification System
+
+### Added
+
+- 🔔 **Web Push Notifications** — subscribe/unsubscribe via VAPID, save trực tiếp qua Supabase client
+  - `src/push.js` — quản lý push subscription (subscribe, unsubscribe, check status)
+  - `public/sw.js` — Service Worker xử lý push events, notification click → navigate
+  - `public/manifest.json` — PWA manifest với app info và icons
+- 📱 **Telegram Bot Integration** — gửi thông báo gia hạn qua Telegram Bot API
+  - `api/lib/telegram.js` — utility gửi message (retry 1 lần + xử lý rate limit 429)
+  - Settings UI: bật/tắt toggle, Bot Token + Chat ID inputs, nút "Gửi thử"
+- ⏰ **Cron Job mở rộng** — `api/cron/check-renewals.js` gửi Push + Telegram cho renewals ≤30 ngày
+  - Dedup logic: `notification_log` table + unique constraint
+  - Auto-cleanup logs > 90 ngày
+  - Filter `deleted_at IS NULL` (không gửi cho dịch vụ đã xóa)
+- 🖼️ **PWA Icons** — `icon-192.png`, `icon-512.png` + favicon
+- 🔴 **Dashboard Badge** — red badge trên nav "Dashboard" hiển thị count renewals ≤30 ngày, micro-animation pulse
+- 🔒 **RLS Policy** — `push_subscriptions`: anon insert/delete, service_role full access
+- ⚙️ **Settings Notification UI** — push status indicator, toggle button, Telegram form
+- 🧪 **Testing Scripts** — `test-push.js` (push test), `test-cron.js` (cron simulation + dry-run)
+- 📄 **Deployment Guide** — `docs/DEPLOY_VERCEL.md` hướng dẫn 7 bước deploy Vercel + Supabase Integration
+
+### Changed
+
+- 🔧 **`web-push`** chuyển từ devDependencies → dependencies (cần cho Vercel serverless)
+- 🎨 **Sidebar logo** — dùng PWA icon thay vì ô vuông "RR" text
+- 📌 **VAPID env var** — cron job fallback `VITE_VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY`
+
+### Fixed
+
+- 🐛 **Push subscription save** — refactor từ `fetch('/api/push/subscribe')` → Supabase client trực tiếp (Vite dev server không hỗ trợ Vercel functions)
+- 🐛 **Telegram test** — refactor từ `fetch('/api/telegram/test')` → gọi Telegram API trực tiếp từ browser
+- 🐛 **VAPID env var mismatch** — cron job dùng sai tên biến `VAPID_PUBLIC_KEY`
+- 🐛 **Cron gửi cho dịch vụ đã xóa** — thêm `.is('deleted_at', null)` filter
+
+### Verified
+
+- ✅ Web Push: subscribe thành công, nhận notification test
+- ✅ Telegram: gửi thử thành công, cron simulation 12 dịch vụ
+- ✅ Dashboard badge hiển thị đúng (12 items)
+- ✅ Settings UI hoạt động (push toggle + Telegram config)
+
+---
+
+## [0.7.0] — 2026-03-03 — Trash Bin (Thùng Rác)
+
+### Added
+
+- 🗑️ **Trash Bin page** (`/trash`) — trang thùng rác với danh sách items đã xóa, countdown 45 ngày, restore/delete actions
+  - `src/pages/trashPage.js` — page logic (fetch, restore, permanent delete, empty trash)
+  - `src/views/trashView.js` — UI component (cards, empty state, info banner, loading state)
+  - +250 dòng CSS cho trash page (cards, countdown, empty state, responsive)
+- ♻️ **Restore** — khôi phục item từ thùng rác về Dashboard (`is_active = true, deleted_at = null`)
+- 💀 **Permanent Delete** — xóa vĩnh viễn từ thùng rác (hard DELETE)
+- 🧹 **Empty Trash** — dọn sạch tất cả items trong thùng rác (bulk hard DELETE)
+- ⏰ **Auto-Purge Cron** — `api/cron/check-renewals.js`, tự động xóa items >45 ngày
+- 🔔 **3 Confirm Dialogs mới** — soft delete (warning), permanent delete (danger), empty trash (danger + count)
+- 📊 **5 Fetcher functions** — `fetchTrashedRenewals`, `restoreRenewal`, `hardDeleteRenewal`, `emptyTrash` + updated `deleteRenewal`
+- 🗄️ **Database**: `deleted_at TIMESTAMPTZ` column + partial index `idx_renewals_deleted`
+- 🧭 **Navigation**: "Thùng rác" item trong sidebar/bottom nav (4 items)
+- 📍 **Breadcrumb**: `'trash' → 'Thùng rác'` segment label
+
+### Changed
+
+- 🗑️ **Delete flow** — "Xóa" → "Chuyển vào thùng rác" (warning variant thay vì danger)
+- 💬 **Toast message** — "Đã chuyển vào thùng rác" thay vì "Đã xóa thành công"
+- 📝 **Audit log** — thêm action `'restore'` cho khôi phục từ thùng rác
+
+### Verified
+
+- ✅ Navigation 4 items hiển thị đúng (Desktop sidebar + Mobile bottom nav)
+- ✅ Trash page UI: empty state, info banner "45 ngày", breadcrumb
+- ✅ Confirm dialog soft delete: "Chuyển vào thùng rác" wording
+- ⚠️ Cần chạy migration `deleted_at` column trên Supabase
+
+---
+
 ## [0.6.0] — 2026-03-03 — Phase 5.3: Analytics YTD, Filter Fixes & Seed v2
 
 ### Added

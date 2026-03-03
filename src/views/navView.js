@@ -7,6 +7,7 @@ import { icon, icons } from '../icons.js';
 const NAV_ITEMS = [
     { path: '/', label: 'Dashboard', iconDef: icons.home },
     { path: '/analytics', label: 'Analytics', iconDef: icons.chart },
+    { path: '/trash', label: 'Thùng rác', iconDef: icons.trash },
     { path: '/settings', label: 'Cài đặt', iconDef: icons.settings },
 ];
 
@@ -19,10 +20,8 @@ export function createNavView(props) {
     const logo = document.createElement('div');
     logo.className = 'hidden lg:flex items-center gap-3 px-2 mb-6';
     logo.innerHTML = `
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: var(--color-primary)">
-            <span class="text-white font-bold text-sm">RR</span>
-        </div>
-        <span class="font-bold text-base" style="color: var(--color-text)">Renewal Reminder</span>
+        <img src="/icons/icon-192.png" alt="RR" class="w-9 h-9 rounded-xl" />
+        <span class="font-bold text-base" style="color: var(--color-text)">Renewal<br>Reminder</span>
     `;
     root.appendChild(logo);
 
@@ -34,11 +33,23 @@ export function createNavView(props) {
         btn.setAttribute('data-route', item.path);
         btn.setAttribute('aria-label', item.label);
 
-        const iconEl = icon(item.iconDef, 22);
+        const iconWrapper = document.createElement('span');
+        iconWrapper.className = 'nav-icon-wrapper';
+        iconWrapper.appendChild(icon(item.iconDef, 22));
+
+        // Badge for Dashboard
+        if (item.path === '/') {
+            const badge = document.createElement('span');
+            badge.className = 'nav-badge';
+            badge.id = 'nav-alert-badge';
+            badge.style.display = 'none';
+            iconWrapper.appendChild(badge);
+        }
+
         const label = document.createElement('span');
         label.textContent = item.label;
 
-        btn.appendChild(iconEl);
+        btn.appendChild(iconWrapper);
         btn.appendChild(label);
 
         btn.addEventListener('click', (e) => {
@@ -58,6 +69,17 @@ export function createNavView(props) {
                 (route === '/' && (currentRoute === '/' || currentRoute === ''));
             el.classList.toggle('active', isActive);
         });
+
+        // Update alert badge
+        const badge = root.querySelector('#nav-alert-badge');
+        if (badge && state?.alertCount !== undefined) {
+            if (state.alertCount > 0) {
+                badge.textContent = state.alertCount > 99 ? '99+' : state.alertCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
     };
 
     return { root, update };

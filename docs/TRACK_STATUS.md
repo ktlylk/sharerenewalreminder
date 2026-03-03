@@ -1,8 +1,8 @@
 # TRACK_STATUS — Trạng thái dự án
 
-> Cập nhật lần cuối: **03/03/2026 03:55** | Review lần gần nhất: **03/03/2026** (39/50 — Good)
+> Cập nhật lần cuối: **03/03/2026 16:30** | Review lần gần nhất: **03/03/2026** (39/50 — Good)
 
-## Phase hiện tại: 🚧 EXECUTION — Phase 6: Notifications
+## Phase hiện tại: 🚧 Phase 7: Polish & Deploy
 
 ---
 
@@ -142,21 +142,41 @@
 - [x] Fix stat cards — Dùng `filteredRenewals` để stat cards react với bộ lọc
 - [x] Fix time filter — Range-based `[cutoff, upperBound]` thay vì chỉ lower bound
 - [x] Seed Script v2 — Heavy hitters, dữ liệu 2026 Q1, audit log, ghi chú dài
+- [x] Trash Bin (Thùng rác) — Soft delete 45 ngày, restore, permanent delete, empty trash
+  - [x] Database: `deleted_at` column + partial index
+  - [x] API: trash listing, soft/hard delete, empty trash
+  - [x] Cron: auto-purge `/api/cron/check-renewals.js`
+  - [x] UI: `trashView.js` + `trashPage.js` + 250 dòng CSS
+  - [x] Navigation: "Thùng rác" trong sidebar/bottom nav
+  - [x] Confirm dialogs: soft delete, permanent delete, empty trash
+  - [ ] Migration: Chạy `deleted_at` column trên Supabase production
 
-### 🔄 Execution — Phase 6: Notifications (Đang thực hiện)
+### ✅ Execution — Phase 6: Notifications (Hoàn tất)
 
-- [ ] Web Push subscribe
-- [ ] Cron job check renewals
-- [ ] Telegram integration
-- [ ] Service Worker push handler
-- [ ] Notification dedup
+- [x] PWA Setup — `manifest.json`, `sw.js`, icons (192/512), favicon
+- [x] Web Push subscribe — `src/push.js` (Supabase client trực tiếp)
+- [x] Service Worker push handler — `public/sw.js`
+- [x] Cron job check renewals + gửi Push + Telegram — `api/cron/check-renewals.js`
+- [x] Telegram Bot integration — `api/lib/telegram.js` (retry + rate limit)
+- [x] Notification dedup — `notification_log` table + unique constraint
+- [x] Settings UI — push toggle, Telegram config, test button
+- [x] Dashboard badge — hiển thị count renewals ≤30 ngày trên nav
+- [x] RLS policy — `push_subscriptions` (anon insert/delete, service_role full)
+- [x] Notification log cleanup — auto dọn logs >90 ngày
+- [x] Testing scripts — `test-push.js`, `test-cron.js`
+- [x] Deployment guide — `docs/DEPLOY_VERCEL.md`
 
-### 🔍 Verification (Chưa bắt đầu)
+### 🔍 Verification — Phase 6 (Hoàn tất)
 
-- [ ] Test CRUD flows
-- [ ] Test Push notification
-- [ ] Test Telegram notification
-- [ ] Test PWA install (iOS + Android)
-- [ ] Lighthouse audit (PWA >= 90)
+- [x] Test Push notification — subscribe/unsubscribe, nhận notification thật
+- [x] Test Telegram notification — gửi thử + cron simulation
+- [x] Test cron dry-run — 12 dịch vụ detected, Push + Telegram sent
+
+### 🔲 Phase 7: Polish & Deploy (Chưa bắt đầu)
+
 - [ ] Responsive testing (375px, 768px, 1280px)
+- [ ] Lighthouse PWA audit (target ≥ 90)
+- [ ] Deploy Vercel + set env vars
+- [ ] Setup Supabase production
+- [ ] Test PWA install (iOS + Android)
 - [ ] Security checklist

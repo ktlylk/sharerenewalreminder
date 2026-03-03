@@ -50,3 +50,30 @@
 - **Lý do**: Hỗ trợ cả light và dark mode tăng accessibility, user preference. Dùng CSS custom properties (`:root` light + `.dark` override) thay vì Tailwind `dark:` variant để tránh duplicate.
 - **Implementation**: `src/lib/theme.js` quản lý toggle, lưu `localStorage`, sync Shoelace theme class
 - **Trade-off**: Semantic colors dùng `var(--color-*)` thay vì Tailwind utility trực tiếp cho bg/text/border
+
+## ADR-008: Soft Delete + Trash Bin (45-day Grace Period)
+
+- **Ngày**: 03/03/2026
+- **Trạng thái**: ✅ Accepted
+- **Lý do**: Tránh mất data do thao tác nhầm. Items soft delete vào thùng rác 45 ngày trước khi bị auto-purge. User có thể restore bất kỳ lúc nào trong grace period.
+- **Implementation**: Dual-column `is_active = false` + `deleted_at = NOW()`. Auto-purge qua Vercel Cron (`api/cron/check-renewals.js`) chạy hàng ngày.
+- **Alternatives**: Hard delete trực tiếp (đơn giản hơn nhưng mất data), undo pattern (phức tạp UX)
+- **Trade-off**: Thêm 1 column DB, cần migration, UI phức tạp hơn (trash page, 3 loại confirm dialog)
+
+## ADR-009: Push Subscription via Supabase Client (không qua API Route)
+
+- **Ngày**: 03/03/2026
+- **Trạng thái**: ✅ Accepted
+- **Lý do**: Vercel serverless functions không chạy được trong Vite dev server. Dùng Supabase client trực tiếp từ frontend nhất quán với pattern của các fetchers khác.
+- **Implementation**: `src/push.js` gọi `supabase.from('push_subscriptions').upsert()` thay vì `fetch('/api/push/subscribe')`
+- **Trade-off**: Frontend dùng `anon_key` thay vì `service_role_key` → cần RLS policy
+- **Mitigation**: RLS cho phép anon chỉ insert/delete, service_role full access
+
+## ADR-010: Telegram Retry + Rate Limit Handling
+
+- **Ngày**: 03/03/2026
+- **Trạng thái**: ✅ Accepted
+- **Lý do**: Telegram API có rate limit (30 msg/s). Cron job gửi many messages → cần retry khi bị 429.
+- **Implementation**: `api/lib/telegram.js` retry 1 lần + đọc `retry_after` từ 429 response
+- **Trade-off**: Tăng latency khi retry, nhưng đảm bảo không mất message
+

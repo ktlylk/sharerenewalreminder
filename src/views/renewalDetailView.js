@@ -137,6 +137,9 @@ export function createRenewalDetailView(props) {
         if (renewal.provider) {
             fields.push({ label: 'Nhà cung cấp', value: renewal.provider, iconDef: icons.server });
         }
+        if (renewal.registration_email) {
+            fields.push({ label: 'TK/Email ĐK', value: renewal.registration_email, iconDef: icons.mail || icons.user });
+        }
         if (renewal.purchase_date) {
             fields.push({ label: 'Ngày mua', value: formatDate(renewal.purchase_date), iconDef: icons.calendar });
         }
@@ -329,6 +332,7 @@ const FIELD_LABELS = {
     type: 'Loại',
     customer: 'Khách hàng',
     provider: 'Nhà cung cấp',
+    registration_email: 'TK/Email ĐK',
     expiry_date: 'Ngày hết hạn',
     cost: 'Chi phí',
     renewal_period: 'Thời hạn',

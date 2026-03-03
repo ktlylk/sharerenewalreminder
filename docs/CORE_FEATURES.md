@@ -45,7 +45,7 @@
 
 - **Thêm mới**: Modal overlay → validate → `INSERT renewals`
 - **Sửa**: Pre-fill form → validate → `UPDATE renewals`
-- **Xóa**: Shoelace Dialog xác nhận (icon thùng rác, nút Hủy/Xóa) → `UPDATE renewals SET is_active = FALSE` (soft delete)
+- **Xóa (Chuyển vào thùng rác)**: Shoelace Dialog xác nhận (icon thùng rác, nút Hủy/"Chuyển vào thùng rác", variant warning) → `UPDATE renewals SET is_active = FALSE, deleted_at = NOW()` → Dịch vụ vào thùng rác 45 ngày trước khi bị auto-purge
 
 ### Validation Messages
 
@@ -303,6 +303,8 @@ ORDER BY created_at DESC;
 | `create` | Thêm dịch vụ mới | `null` |
 | `renew` | Gia hạn | `{ expiry_date: { old, new }, cost: { old, new } }` |
 | `update` | Sửa bất kỳ field nào | `{ [field]: { old, new } }` |
+| `delete` | Chuyển vào thùng rác | `null` |
+| `restore` | Khôi phục từ thùng rác | `null` |
 
 ### UI (in Detail View)
 
@@ -340,3 +342,43 @@ npm run seed:clear     # Xóa tất cả + thêm 20 items
 - **Cost variation**: ±15% mỗi lần gia hạn (mô phỏng biến động giá)
 - **Audit log**: Tự sinh entries cho create, renew, update (3-6 edits cho heavy hitters)
 - **Ghi chú dài**: Một số items có ghi chú >100 ký tự để test tính năng truncate
+
+---
+
+## F13 — Thùng rác (Trash Bin) ✅
+
+**Mô tả**: Cơ chế Soft Delete với grace period 45 ngày. Items xóa từ Dashboard sẽ vào thùng rác thay vì bị xóa vĩnh viễn.
+
+### Luồng xử lý
+
+| Luồng | Mô tả | SQL |
+|---|---|---|
+| **Soft Delete** | User xóa từ Dashboard | `UPDATE SET is_active = false, deleted_at = NOW()` |
+| **Restore** | User khôi phục từ thùng rác | `UPDATE SET is_active = true, deleted_at = NULL` |
+| **Permanent Delete** | User xóa vĩnh viễn từ thùng rác | `DELETE FROM renewals WHERE id = $1` |
+| **Empty Trash** | User dọn sạch thùng rác | `DELETE FROM renewals WHERE is_active = false AND deleted_at IS NOT NULL` |
+| **Auto-Purge** | Vercel Cron hàng ngày | `DELETE FROM renewals WHERE deleted_at <= NOW() - 45 days` |
+
+### UI
+
+- **Nav**: "Thùng rác" với icon Trash2 trong sidebar/bottom nav
+- **Route**: `/trash` → `trashPage.js` + `trashView.js`
+- **Card**: Icon loại dịch vụ + tên + "Đã xóa X ngày trước" + "Còn Y ngày bị xóa vĩnh viễn"
+- **Actions**: Nút "Khôi phục" (success) + "Xóa vĩnh viễn" (danger)
+- **Header**: Title + nút "Dọn sạch" (khi có items)
+- **Info banner**: "Các mục sẽ tự động xóa vĩnh viễn sau 45 ngày"
+- **Empty state**: Icon thùng rác + "Thùng rác trống"
+
+### Confirm Dialogs
+
+| Dialog | Message | Button | Variant |
+|---|---|---|---|
+| Soft Delete | "Dịch vụ sẽ được chuyển vào thùng rác" | "Chuyển vào thùng rác" | `warning` |
+| Permanent Delete | "Hành động xóa vĩnh viễn không thể khôi phục" | "Xóa vĩnh viễn" | `danger` |
+| Empty Trash | "Bạn sắp xóa vĩnh viễn [N] mục" | "Dọn sạch" | `danger` |
+
+### Cron Auto-Purge
+
+- Endpoint: `/api/cron/check-renewals` (piggyback trên cron đã có)
+- Grace period: 45 ngày từ `deleted_at`
+- Schedule: Hàng ngày (01:00 UTC / 08:00 VN)

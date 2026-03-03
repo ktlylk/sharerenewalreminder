@@ -27,6 +27,22 @@ export async function fetchRenewals() {
 }
 
 /**
+ * Fetch all trashed renewals, sorted by deleted_at DESC (newest first)
+ * @returns {Promise<Array>}
+ */
+export async function fetchTrashedRenewals() {
+    const { data, error } = await supabase
+        .from('renewals')
+        .select('*')
+        .eq('is_active', false)
+        .not('deleted_at', 'is', null)
+        .order('deleted_at', { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+}
+
+/**
  * Fetch a single renewal by ID
  * @param {string} id - UUID
  * @returns {Promise<Object>}
@@ -94,20 +110,73 @@ export async function updateRenewal(id, updates) {
 }
 
 /**
- * Soft delete a renewal (set is_active = false)
+ * Soft delete a renewal (move to trash)
+ * Sets is_active = false and deleted_at = NOW()
  * @param {string} id - UUID
  * @returns {Promise<void>}
  */
 export async function deleteRenewal(id) {
     const { error } = await supabase
         .from('renewals')
-        .update({ is_active: false })
+        .update({ is_active: false, deleted_at: new Date().toISOString() })
         .eq('id', id);
 
     if (error) throw error;
 
     // Audit: log delete
     createAuditEntry(id, 'delete', null);
+}
+
+/**
+ * Restore a renewal from trash
+ * Sets is_active = true and deleted_at = null
+ * @param {string} id - UUID
+ * @returns {Promise<Object>}
+ */
+export async function restoreRenewal(id) {
+    const { data, error } = await supabase
+        .from('renewals')
+        .update({ is_active: true, deleted_at: null })
+        .eq('id', id)
+        .select()
+        .single();
+
+    if (error) throw error;
+
+    // Audit: log restore
+    createAuditEntry(id, 'restore', null);
+
+    return data;
+}
+
+/**
+ * Permanently delete a renewal (hard delete)
+ * @param {string} id - UUID
+ * @returns {Promise<void>}
+ */
+export async function hardDeleteRenewal(id) {
+    const { error } = await supabase
+        .from('renewals')
+        .delete()
+        .eq('id', id);
+
+    if (error) throw error;
+}
+
+/**
+ * Empty trash — permanently delete all trashed renewals
+ * @returns {Promise<number>} Number of purged items
+ */
+export async function emptyTrash() {
+    const { data, error } = await supabase
+        .from('renewals')
+        .delete()
+        .eq('is_active', false)
+        .not('deleted_at', 'is', null)
+        .select('id');
+
+    if (error) throw error;
+    return data?.length || 0;
 }
 
 /**

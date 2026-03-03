@@ -1,6 +1,6 @@
 # TRACK_BLUEPRINT — Roadmap thực thi dự án
 
-> Cập nhật: **03/03/2026** | Trạng thái: **Phase 5 🔄 — Analytics ✅, Router/Breadcrumb ✅, Settings/Export ⏳**
+> Cập nhật: **03/03/2026** | Trạng thái: **Phase 6 ✅ — Notifications hoàn tất**
 
 ---
 
@@ -64,8 +64,8 @@
 ## Phase 5: Advanced Features
 
 - [x] **5.1** Analytics Page — stat cards + Chart.js (doughnut, bar) + tables (customer, year/YoY)
-- [ ] **5.2** Settings Page — theme, app info, notification config placeholder
-- [ ] **5.3** Export/Import — JSON backup/restore
+- [x] **5.2** Settings Page — theme, app info, notification config
+- [x] **5.3** Export/Import — JSON backup/restore
 - [x] **5.4** Reminder level calculator (`src/reminder.js`) — đã hoàn thành từ Phase 3
 - [x] **5.5** Clear Filters button — nút xóa bộ lọc hiện khi filter/sort khác mặc định
 - [x] **5.6** Sort-aware grouping — chỉ gom nhóm urgency khi sort = "Gấp nhất"
@@ -83,6 +83,7 @@
 - [x] **5.18** Router migration — hash `#/` → History API `pushState` clean URLs
 - [x] **5.19** Breadcrumb component — dynamic breadcrumb trail trong topbar
 - [x] **5.20** Global topbar chuẩn hoá — breadcrumb + theme toggle + add button
+- [x] **5.21** Trash Bin (Thùng rác) — Soft delete 45 ngày, restore, permanent delete, empty trash, auto-purge cron
 
 **Output**: Thống kê chi phí, cấu hình app, backup data, UX polish.
 
@@ -90,14 +91,18 @@
 
 ## Phase 6: Notification System
 
-- [ ] **5.1** Web Push subscribe (`src/push.js`)
-- [ ] **5.2** Push subscription API (`api/push/subscribe.js`)
-- [ ] **5.3** Service Worker push handler (`public/sw.js`)
-- [ ] **5.4** Cron job — check renewals + send notifications
-- [ ] **5.5** Telegram Bot integration
-- [ ] **5.6** Notification dedup logic (`notification_log`)
+- [x] **6.1** PWA Setup — `manifest.json`, `sw.js`, icons (192/512), favicon
+- [x] **6.2** Web Push subscribe (`src/push.js`) — Supabase client trực tiếp
+- [x] **6.3** Service Worker push handler (`public/sw.js`) — notification click navigate
+- [x] **6.4** Cron job — check renewals + send Push + Telegram + dedup + log cleanup
+- [x] **6.5** Telegram Bot integration — `api/lib/telegram.js` (retry + rate limit)
+- [x] **6.6** Settings UI — push toggle, Telegram config, test button
+- [x] **6.7** Dashboard badge — nav alert count (renewals ≤30 ngày)
+- [x] **6.8** RLS policy — `push_subscriptions` security
+- [x] **6.9** Testing scripts — `test-push.js`, `test-cron.js`
+- [x] **6.10** Deployment guide — `docs/DEPLOY_VERCEL.md`
 
-**Output**: Push + Telegram gửi tự động mỗi sáng 8h.
+**Output**: Push + Telegram gửi tự động mỗi sáng 8h. Dashboard badge cảnh báo. ✅
 
 ---
 

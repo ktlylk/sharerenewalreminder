@@ -100,6 +100,42 @@ const NOTES_POOL = [
     null, null, null,
 ];
 
+const REGISTRATION_EMAILS = {
+    domain: [
+        'admin@allship.vn', 'it@abc-corp.com', 'domains@startup-xyz.io',
+        'webmaster@shopee-store.vn', 'tech@tiki-mall.com', 'info@lazada-shop.vn',
+        'contact@sendo-deals.vn', 'hostmaster@media-agency.vn',
+        'nguyen.van.a@gmail.com', 'tran.minh@outlook.com', 'le.hoang@yahoo.com',
+    ],
+    hosting: [
+        'admin@allship.vn', 'devops@abc-corp.com', 'server@startup-xyz.io',
+        'hosting@tech-solution.dev', 'cloud@fintech-app.vn', 'ops@logistics.vn',
+        'sysadmin@game-studio.io', 'infra@media-agency.vn',
+        'pham.duc@gmail.com', 'do.thanh@hotmail.com',
+    ],
+    ssl: [
+        'ssl@allship.vn', 'security@abc-corp.com', 'it-security@startup-xyz.io',
+        'admin@tech-solution.dev', 'certs@fintech-app.vn',
+        'hoang.anh@gmail.com', 'vu.minh@outlook.com',
+    ],
+    email: [
+        'admin@allship.vn', 'it@abc-corp.com', 'workspace@startup-xyz.io',
+        'office@media-agency.vn', 'admin@edu-center.vn',
+        'nguyen.thanh@gmail.com', 'tran.huong@yahoo.com',
+    ],
+    storage: [
+        'storage@allship.vn', 'backup@abc-corp.com', 'cloud@startup-xyz.io',
+        'data@tech-solution.dev', 'nas@logistics.vn',
+        'le.van.b@gmail.com', 'pham.hoa@outlook.com',
+    ],
+    other: [
+        'admin@allship.vn', 'devops@abc-corp.com', 'infra@startup-xyz.io',
+        'ops@tech-solution.dev', 'platform@fintech-app.vn',
+        'do.quang@gmail.com', 'vu.thi.c@outlook.com',
+        null, null,
+    ],
+};
+
 const RENEW_NOTES = [
     'Gia hạn đúng hạn', 'Gia hạn trước hạn 1 tuần', 'Upgrade gói mới',
     'Giảm giá renewal 10%', 'Gia hạn qua chuyển khoản', 'Gia hạn dùng hạn',
@@ -255,6 +291,7 @@ function generateRenewal(slotIndex, now, heavyHitter) {
         renewal_period: period,
         purchase_date: toISO(purchaseDate),
         notes: pick(NOTES_POOL),
+        registration_email: pick(REGISTRATION_EMAILS[type]),
         is_active: true,
         created_at: toTimestamp(createdAt),
         updated_at: toTimestamp(updatedAt),
@@ -350,6 +387,7 @@ function generateAuditLog(renewalId, renewal, historyRecords) {
         { field: 'customer', oldFn: () => pick(CUSTOMERS), newFn: () => pick(CUSTOMERS) },
         { field: 'provider', oldFn: () => pick(PROVIDERS[renewal.type]), newFn: () => pick(PROVIDERS[renewal.type]) },
         { field: 'name', oldFn: () => pick(NAMES[renewal.type]), newFn: () => renewal.name },
+        { field: 'registration_email', oldFn: () => pick(REGISTRATION_EMAILS[renewal.type]) || '(trống)', newFn: () => pick(REGISTRATION_EMAILS[renewal.type]) || 'new@example.com' },
     ];
     for (let i = 0; i < editCount; i++) {
         const editDate = new Date(now);
@@ -423,7 +461,7 @@ async function main() {
     const { data: inserted, error: insertErr } = await supabase
         .from('renewals')
         .insert(toInsert)
-        .select('id, name, type, cost, expiry_date, renewal_period, purchase_date, created_at');
+        .select('id, name, type, cost, expiry_date, renewal_period, purchase_date, registration_email, created_at');
 
     if (insertErr) {
         console.error('❌ Insert failed:', insertErr.message);

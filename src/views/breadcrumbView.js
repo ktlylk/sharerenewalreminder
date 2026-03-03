@@ -9,6 +9,7 @@ import { navigate } from '../lib/router.js';
 const SEGMENT_LABELS = {
     '': 'Dashboard',
     'analytics': 'Analytics',
+    'trash': 'Thùng rác',
     'settings': 'Cài đặt',
     'renewal': 'Dịch vụ',
     'customer': 'Khách hàng',

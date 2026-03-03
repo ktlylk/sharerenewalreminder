@@ -113,7 +113,7 @@ export function createDashboardPage() {
                 renewals: state.renewals.filter(r => r.id !== id),
             };
             applyFilters();
-            showToast('Đã xóa thành công', 'success');
+            showToast('Đã chuyển vào thùng rác', 'success');
         } catch (err) {
             console.error('Delete failed:', err);
             showToast('Xóa thất bại', 'danger');

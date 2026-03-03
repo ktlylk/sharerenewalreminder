@@ -42,8 +42,10 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 | Server lib | `web-push` npm |
 | Browser API | Push API + Notification API + Service Worker |
 | iOS support | ✅ iOS 16.4+ (PWA added to Home Screen) |
+| Save method | Supabase client trực tiếp (không qua API route) |
+| RLS | anon: insert/delete only, service_role: full |
 
-**Flow**: User cho phép → SW subscribe → save endpoint to DB → Cron gửi push
+**Flow**: User cho phép → SW subscribe → save endpoint to Supabase → Cron gửi push
 
 ---
 
@@ -56,11 +58,10 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 | Chat ID | getUpdates API hoặc chat với bot |
 | Format | Markdown (`parse_mode: 'Markdown'`) |
 | Rate limit | 30 msg/giây (1 chat), 20 msg/phút (group) |
+| Retry | 1 retry + xử lý 429 rate limit |
+| Config | Bot Token + Chat ID lưu trong DB (settings table) |
 
 ```js
-await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id, text, parse_mode: 'Markdown' })
-});
+// api/lib/telegram.js — retry + rate limit handling
+await sendTelegramMessage(botToken, chatId, message);
 ```

@@ -47,7 +47,7 @@ PWA quản lý gia hạn hosting/domain/SSL, gửi thông báo qua Web Push + Te
 1. **Không dùng framework** — chỉ Vanilla JS, DOM manipulation trực tiếp
 2. **Supabase client** — dùng `@supabase/supabase-js`, không viết raw SQL ở frontend
 3. **API routes** — đặt trong `/api`, mỗi file = 1 endpoint
-4. **Environment variables** — `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`, `VAPID_*`, `TELEGRAM_*`
+4. **Environment variables** — `.env` chứa `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`. Server-only: `SUPABASE_SERVICE_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 5. **Service Worker** — xử lý push events, cache static assets
 6. **Responsive** — mobile-first, test trên 375px viewport
 7. **Env vars** — `.env` chứa `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`, cần restart Vite sau khi thay đổi
@@ -60,6 +60,15 @@ PWA quản lý gia hạn hosting/domain/SSL, gửi thông báo qua Web Push + Te
 14. **Analytics pagination** — Bảng KH/NCC hiển thị 10 items/page, pagination controls bên dưới
 15. **Router** — History API (`pushState`/`popstate`), KHÔNG dùng hash routing. Navigation qua `navigate('/path')` từ `src/lib/router.js`
 16. **Breadcrumb** — `breadcrumbView.js` tự sinh từ URL path. Pages dispatch `breadcrumb:title` custom event để update label động (VD: UUID → tên dịch vụ)
+17. **Trash Bin** — Soft delete dùng `is_active = false` + `deleted_at = NOW()`. Items nằm trong thùng rác 45 ngày trước khi bị auto-purge bởi Vercel Cron
+18. **Delete dialogs** — 3 loại: `showDeleteConfirm()` (warning, "Chuyển vào thùng rác"), `showPermanentDeleteConfirm()` (danger), `showEmptyTrashConfirm(count)` (danger)
+19. **Trash page** — Route `/trash`, component `trashPage.js` + `trashView.js`. Fetcher: `fetchTrashedRenewals()`, `restoreRenewal()`, `hardDeleteRenewal()`, `emptyTrash()`
+20. **Cron auto-purge** — `/api/cron/check-renewals.js` chạy hàng ngày: gửi Push + Telegram, purge trash >45d, cleanup logs >90d
+21. **Push subscription** — Lưu trực tiếp qua Supabase client (`push.js`), KHÔNG dùng `/api/push/subscribe` route (Vite dev không hỗ trợ)
+22. **Telegram test** — Gọi trực tiếp Telegram API từ browser, KHÔNG qua Vercel function
+23. **Dashboard badge** — `app.js` fetch count renewals ≤30 ngày qua Supabase, truyền `alertCount` cho `navView`
+24. **VAPID env var** — Cron job dùng `VITE_VAPID_PUBLIC_KEY || VAPID_PUBLIC_KEY` (fallback)
+25. **RLS** — `push_subscriptions`: anon chỉ insert/delete, service_role full. Cron dùng service_role để đọc all subscriptions
 
 ## Docs navigation
 

@@ -1,11 +1,13 @@
 /**
  * Settings Page — Logic + State for settings
- * Manages: theme toggle, data export/import
+ * Manages: theme toggle, notifications (push + telegram), data export/import
  */
 import { createSettingsView } from '../views/settingsView.js';
 import { getTheme, setTheme } from '../lib/theme.js';
 import { fetchAllRenewals, importRenewals } from '../fetchers/renewalsFetcher.js';
 import { fetchAllHistory, importHistory } from '../fetchers/historyFetcher.js';
+import { fetchSettings, updateSetting } from '../fetchers/settingsFetcher.js';
+import { isPushSupported, getPushStatus, isSubscribed, subscribePush, unsubscribePush } from '../push.js';
 import { showToast } from '../lib/toast.js';
 import { showImportConfirm } from '../lib/confirmDialog.js';
 
@@ -13,22 +15,120 @@ export function createSettingsPage() {
     // === STATE ===
     let state = {
         theme: getTheme(),
+        pushStatus: 'checking',
+        pushSubscribed: false,
+        telegramSettings: { enabled: false, bot_token: '', chat_id: '' },
+        telegramStatus: null,
+        telegramStatusType: null,
         exporting: false,
         importing: false,
         statusMessage: null,
         statusType: null,
     };
 
-    // === EVENT HANDLERS ===
+    // === THEME HANDLER ===
     const onThemeChange = (theme) => {
         setTheme(theme);
         state = { ...state, theme };
         settingsView.update(state);
-
-        // Dispatch event so topbar icon updates
         window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme } }));
     };
 
+    // === PUSH NOTIFICATION HANDLERS ===
+    const checkPushStatus = async () => {
+        const pushStatus = await getPushStatus();
+        const pushSubscribed = await isSubscribed();
+        state = { ...state, pushStatus, pushSubscribed };
+        settingsView.update(state);
+    };
+
+    const onPushToggle = async () => {
+        try {
+            if (state.pushSubscribed) {
+                await unsubscribePush();
+                showToast('Đã tắt thông báo Push', 'success');
+            } else {
+                await subscribePush();
+                showToast('Đã bật thông báo Push!', 'success');
+            }
+            await checkPushStatus();
+        } catch (err) {
+            console.error('[Settings] Push toggle error:', err);
+            showToast(err.message, 'danger');
+            await checkPushStatus();
+        }
+    };
+
+    // === TELEGRAM HANDLERS ===
+    const onTelegramSave = async (telegramConfig) => {
+        try {
+            await updateSetting('telegram', telegramConfig);
+            state = {
+                ...state,
+                telegramSettings: telegramConfig,
+                telegramStatus: 'Đã lưu cài đặt Telegram!',
+                telegramStatusType: 'success',
+            };
+            settingsView.update(state);
+            showToast('Đã lưu cài đặt Telegram', 'success');
+        } catch (err) {
+            console.error('[Settings] Telegram save error:', err);
+            state = {
+                ...state,
+                telegramStatus: 'Lưu thất bại: ' + (err.message || 'Lỗi'),
+                telegramStatusType: 'error',
+            };
+            settingsView.update(state);
+            showToast('Lưu cài đặt Telegram thất bại', 'danger');
+        }
+    };
+
+    const onTelegramTest = async ({ bot_token, chat_id }) => {
+        try {
+            state = {
+                ...state,
+                telegramStatus: 'Đang gửi tin nhắn thử...',
+                telegramStatusType: 'info',
+            };
+            settingsView.update(state);
+
+            const telegramUrl = `https://api.telegram.org/bot${bot_token}/sendMessage`;
+            const response = await fetch(telegramUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chat_id,
+                    text: `✅ *Renewal Reminder — Test*\n\nKết nối Telegram Bot thành công!\n📅 ${new Date().toLocaleString('vi-VN')}`,
+                    parse_mode: 'Markdown',
+                }),
+            });
+
+            const result = await response.json();
+
+            if (!result.ok) {
+                throw new Error(result.description || 'Telegram API error');
+            }
+
+            state = {
+                ...state,
+                telegramStatus: '✅ Gửi thử thành công! Kiểm tra Telegram.',
+                telegramStatusType: 'success',
+            };
+            settingsView.update(state);
+            showToast('Gửi tin nhắn thử thành công!', 'success');
+        } catch (err) {
+            console.error('[Settings] Telegram test error:', err);
+            state = {
+                ...state,
+                telegramStatus: '❌ Gửi thất bại: ' + (err.message || 'Lỗi không xác định'),
+                telegramStatusType: 'error',
+            };
+            settingsView.update(state);
+            showToast('Gửi thử thất bại: ' + err.message, 'danger');
+        }
+    };
+
+    // === EXPORT/IMPORT HANDLERS ===
     const onExport = async () => {
         state = { ...state, exporting: true, statusMessage: null };
         settingsView.update(state);
@@ -142,9 +242,29 @@ export function createSettingsPage() {
     // === CREATE VIEW ===
     const settingsView = createSettingsView({
         onThemeChange,
+        onPushToggle,
+        onTelegramSave,
+        onTelegramTest,
         onExport,
         onImportFile,
     });
+
+    // === INIT: Load settings + check push ===
+    (async () => {
+        try {
+            // Check push status
+            await checkPushStatus();
+
+            // Load telegram settings from DB
+            const settings = await fetchSettings();
+            if (settings.telegram) {
+                state = { ...state, telegramSettings: settings.telegram };
+                settingsView.update(state);
+            }
+        } catch (err) {
+            console.error('[Settings] Init error:', err);
+        }
+    })();
 
     return { root: settingsView.root };
 }

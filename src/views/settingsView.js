@@ -1,7 +1,7 @@
 /**
  * Settings View — UI for app settings
- * Sections: Theme, Data (Export/Import), About
- * Props: { onThemeChange, onExport, onImportFile }
+ * Sections: Theme, Notifications (Web Push + Telegram), Data (Export/Import), About
+ * Props: { onThemeChange, onExport, onImportFile, onPushToggle, onTelegramSave, onTelegramTest }
  */
 import { icon, icons } from '../icons.js';
 import { getTheme } from '../lib/theme.js';
@@ -56,6 +56,86 @@ export function createSettingsView(props) {
                 </div>
             </div>
 
+            <!-- Notification Section -->
+            <div class="settings-section">
+                <div class="settings-section-header">
+                    <span id="icon-bell-section"></span>
+                    <h2 class="settings-section-title">Thông báo</h2>
+                </div>
+                <div class="settings-section-body">
+                    <!-- Web Push -->
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <span class="settings-item-label">Web Push</span>
+                            <span class="settings-item-desc">Nhận thông báo trực tiếp trên trình duyệt khi dịch vụ sắp hết hạn</span>
+                        </div>
+                        <div class="notification-push-controls">
+                            <div class="push-status" id="push-status">
+                                <span class="push-status-dot" id="push-status-dot"></span>
+                                <span class="push-status-text" id="push-status-text">Đang kiểm tra...</span>
+                            </div>
+                            <button class="settings-btn settings-btn-primary" id="btn-push-toggle">
+                                <span id="icon-push-toggle"></span>
+                                <span id="push-toggle-text">Bật thông báo</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-divider"></div>
+
+                    <!-- Telegram -->
+                    <div class="settings-item settings-item-column">
+                        <div class="settings-item-info">
+                            <span class="settings-item-label">
+                                <span id="icon-telegram-label"></span>
+                                Telegram Bot
+                            </span>
+                            <span class="settings-item-desc">Gửi cảnh báo gia hạn qua Telegram Bot mỗi sáng 8h</span>
+                        </div>
+
+                        <div class="telegram-form" id="telegram-form">
+                            <div class="telegram-toggle-row">
+                                <span class="telegram-toggle-label">Bật Telegram</span>
+                                <sl-switch id="telegram-enabled" size="small"></sl-switch>
+                            </div>
+
+                            <div class="telegram-fields" id="telegram-fields">
+                                <sl-input
+                                    id="telegram-bot-token"
+                                    label="Bot Token"
+                                    type="password"
+                                    placeholder="123456:ABC-DEF..."
+                                    size="small"
+                                    password-toggle
+                                    clearable
+                                ></sl-input>
+
+                                <sl-input
+                                    id="telegram-chat-id"
+                                    label="Chat ID"
+                                    placeholder="-1001234567890"
+                                    size="small"
+                                    clearable
+                                ></sl-input>
+
+                                <div class="telegram-actions">
+                                    <button class="settings-btn settings-btn-outline" id="btn-telegram-test" disabled>
+                                        <span id="icon-telegram-test"></span>
+                                        <span>Gửi thử</span>
+                                    </button>
+                                    <button class="settings-btn settings-btn-primary" id="btn-telegram-save" disabled>
+                                        <span id="icon-telegram-save"></span>
+                                        <span>Lưu cài đặt</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="telegram-status" id="telegram-status" style="display:none"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Data Section -->
             <div class="settings-section">
                 <div class="settings-section-header">
@@ -102,7 +182,7 @@ export function createSettingsView(props) {
                         </div>
                         <div class="about-item">
                             <span class="about-label">Phiên bản</span>
-                            <span class="about-value">1.0.0</span>
+                            <span class="about-value">1.1.0</span>
                         </div>
                         <div class="about-item">
                             <span class="about-label">Frontend</span>
@@ -138,6 +218,11 @@ export function createSettingsView(props) {
         set('#icon-palette', icons.palette);
         set('#icon-sun', icons.sun, 16);
         set('#icon-moon', icons.moon, 16);
+        set('#icon-bell-section', icons.bell);
+        set('#icon-push-toggle', icons.bellRing, 16);
+        set('#icon-telegram-label', icons.messageSquare, 16);
+        set('#icon-telegram-test', icons.send, 16);
+        set('#icon-telegram-save', icons.check, 16);
         set('#icon-data', icons.hardDrive);
         set('#icon-download', icons.download, 16);
         set('#icon-upload', icons.upload, 16);
@@ -152,6 +237,57 @@ export function createSettingsView(props) {
         const theme = btn.dataset.theme;
         if (theme && props.onThemeChange) {
             props.onThemeChange(theme);
+        }
+    });
+
+    // Push toggle button
+    root.querySelector('#btn-push-toggle').addEventListener('click', () => {
+        if (props.onPushToggle) props.onPushToggle();
+    });
+
+    // Telegram form controls
+    const telegramEnabled = root.querySelector('#telegram-enabled');
+    const telegramFields = root.querySelector('#telegram-fields');
+    const telegramBotToken = root.querySelector('#telegram-bot-token');
+    const telegramChatId = root.querySelector('#telegram-chat-id');
+    const btnTelegramTest = root.querySelector('#btn-telegram-test');
+    const btnTelegramSave = root.querySelector('#btn-telegram-save');
+
+    // Toggle telegram fields visibility
+    telegramEnabled.addEventListener('sl-change', () => {
+        const enabled = telegramEnabled.checked;
+        telegramFields.style.display = enabled ? 'flex' : 'none';
+    });
+
+    // Enable save/test buttons when inputs change
+    const enableTelegramButtons = () => {
+        const hasToken = telegramBotToken.value.trim().length > 0;
+        const hasChatId = telegramChatId.value.trim().length > 0;
+        btnTelegramTest.disabled = !(hasToken && hasChatId);
+        btnTelegramSave.disabled = false;
+    };
+
+    telegramBotToken.addEventListener('sl-input', enableTelegramButtons);
+    telegramChatId.addEventListener('sl-input', enableTelegramButtons);
+
+    // Telegram save
+    btnTelegramSave.addEventListener('click', () => {
+        if (props.onTelegramSave) {
+            props.onTelegramSave({
+                enabled: telegramEnabled.checked,
+                bot_token: telegramBotToken.value.trim(),
+                chat_id: telegramChatId.value.trim(),
+            });
+        }
+    });
+
+    // Telegram test
+    btnTelegramTest.addEventListener('click', () => {
+        if (props.onTelegramTest) {
+            props.onTelegramTest({
+                bot_token: telegramBotToken.value.trim(),
+                chat_id: telegramChatId.value.trim(),
+            });
         }
     });
 
@@ -179,6 +315,25 @@ export function createSettingsView(props) {
         root.querySelectorAll('.theme-option').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.theme === currentTheme);
         });
+
+        // Update push status
+        if (state?.pushStatus !== undefined) {
+            updatePushUI(state.pushStatus, state.pushSubscribed);
+        }
+
+        // Update telegram settings
+        if (state?.telegramSettings) {
+            updateTelegramUI(state.telegramSettings);
+        }
+
+        // Update telegram status message
+        if (state?.telegramStatus) {
+            const statusEl = root.querySelector('#telegram-status');
+            statusEl.style.display = 'flex';
+            statusEl.className = `telegram-status ${state.telegramStatusType || 'info'}`;
+            statusEl.textContent = state.telegramStatus;
+            setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+        }
 
         // Update export button state
         const exportBtn = root.querySelector('#btn-export');
@@ -219,6 +374,79 @@ export function createSettingsView(props) {
                 statusEl.style.display = 'none';
             }, 5000);
         }
+    }
+
+    /**
+     * Update push notification UI elements
+     */
+    function updatePushUI(status, subscribed) {
+        const dot = root.querySelector('#push-status-dot');
+        const text = root.querySelector('#push-status-text');
+        const btn = root.querySelector('#btn-push-toggle');
+        const toggleIcon = root.querySelector('#icon-push-toggle');
+        const toggleText = root.querySelector('#push-toggle-text');
+
+        // Clear existing icon
+        if (toggleIcon) toggleIcon.innerHTML = '';
+
+        switch (status) {
+            case 'unsupported':
+                dot.className = 'push-status-dot status-unsupported';
+                text.textContent = 'Không hỗ trợ';
+                btn.disabled = true;
+                btn.style.display = 'none';
+                break;
+            case 'denied':
+                dot.className = 'push-status-dot status-denied';
+                text.textContent = 'Đã bị chặn';
+                btn.disabled = true;
+                toggleText.textContent = 'Đã bị chặn';
+                break;
+            case 'granted':
+                if (subscribed) {
+                    dot.className = 'push-status-dot status-active';
+                    text.textContent = 'Đã bật';
+                    btn.className = 'settings-btn settings-btn-outline';
+                    if (toggleIcon) toggleIcon.appendChild(icon(icons.bellOff, 16));
+                    toggleText.textContent = 'Tắt thông báo';
+                } else {
+                    dot.className = 'push-status-dot status-inactive';
+                    text.textContent = 'Đã tắt';
+                    btn.className = 'settings-btn settings-btn-primary';
+                    if (toggleIcon) toggleIcon.appendChild(icon(icons.bellRing, 16));
+                    toggleText.textContent = 'Bật thông báo';
+                }
+                btn.disabled = false;
+                break;
+            case 'default':
+                dot.className = 'push-status-dot status-inactive';
+                text.textContent = 'Chưa bật';
+                btn.disabled = false;
+                btn.className = 'settings-btn settings-btn-primary';
+                if (toggleIcon) toggleIcon.appendChild(icon(icons.bellRing, 16));
+                toggleText.textContent = 'Bật thông báo';
+                break;
+            default:
+                dot.className = 'push-status-dot status-checking';
+                text.textContent = 'Đang kiểm tra...';
+                btn.disabled = true;
+                break;
+        }
+    }
+
+    /**
+     * Update Telegram form with saved settings
+     */
+    function updateTelegramUI(settings) {
+        telegramEnabled.checked = settings.enabled || false;
+        telegramBotToken.value = settings.bot_token || '';
+        telegramChatId.value = settings.chat_id || '';
+        telegramFields.style.display = settings.enabled ? 'flex' : 'none';
+
+        // Enable test button if both fields have values
+        const hasToken = (settings.bot_token || '').length > 0;
+        const hasChatId = (settings.chat_id || '').length > 0;
+        btnTelegramTest.disabled = !(hasToken && hasChatId);
     }
 
     // Initial render

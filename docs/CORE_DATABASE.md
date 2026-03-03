@@ -18,8 +18,11 @@ erDiagram
         date expiry_date
         int cost
         int renewal_period
+        date purchase_date
         text notes
+        text registration_email
         bool is_active
+        timestamptz deleted_at
         timestamptz created_at
         timestamptz updated_at
     }
@@ -72,8 +75,11 @@ CREATE TABLE renewals (
     expiry_date DATE NOT NULL,
     cost INTEGER DEFAULT 0,                   -- VND
     renewal_period INTEGER DEFAULT 12,        -- tháng
+    purchase_date DATE,                       -- ngày mua ban đầu
     notes TEXT,
+    registration_email TEXT,                  -- email/tài khoản đăng ký
     is_active BOOLEAN DEFAULT TRUE,
+    deleted_at TIMESTAMPTZ DEFAULT NULL,      -- soft delete timestamp (NULL = active)
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -81,6 +87,7 @@ CREATE TABLE renewals (
 CREATE INDEX idx_renewals_expiry ON renewals(expiry_date) WHERE is_active = TRUE;
 CREATE INDEX idx_renewals_type ON renewals(type) WHERE is_active = TRUE;
 CREATE INDEX idx_renewals_customer ON renewals(customer) WHERE is_active = TRUE;
+CREATE INDEX idx_renewals_deleted ON renewals(deleted_at) WHERE deleted_at IS NOT NULL;
 ```
 
 ### `renewal_history`
@@ -166,4 +173,13 @@ FROM renewals WHERE is_active = TRUE GROUP BY customer ORDER BY total_cost DESC;
 -- Analytics: chi phí theo năm
 SELECT EXTRACT(YEAR FROM renewed_date) AS year, SUM(cost) AS total_cost
 FROM renewal_history GROUP BY year ORDER BY year DESC;
+
+-- Trash: danh sách thùng rác
+SELECT * FROM renewals
+WHERE is_active = FALSE AND deleted_at IS NOT NULL
+ORDER BY deleted_at DESC;
+
+-- Trash: auto-purge (items > 45 ngày)
+DELETE FROM renewals
+WHERE deleted_at <= NOW() - INTERVAL '45 days';
 ```
