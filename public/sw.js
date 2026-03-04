@@ -158,16 +158,12 @@ self.addEventListener('notificationclick', (event) => {
                 for (const client of clientList) {
                     if (client.url.startsWith(self.location.origin)) {
                         await client.focus();
-                        // Navigate to the target URL
-                        if (client.navigate) {
-                            await client.navigate(targetUrl);
-                        } else {
-                            // Fallback: post message to the window
-                            client.postMessage({
-                                type: 'NOTIFICATION_CLICK',
-                                url: targetPath,
-                            });
-                        }
+                        // Use postMessage for SPA client-side navigation
+                        // (client.navigate causes full page reload, breaking SPA routing)
+                        client.postMessage({
+                            type: 'NOTIFICATION_CLICK',
+                            url: targetPath,
+                        });
                         return;
                     }
                 }
