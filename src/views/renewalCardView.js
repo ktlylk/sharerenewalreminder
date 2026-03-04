@@ -7,6 +7,7 @@ import { icons } from '../icons.js';
 import { formatDate, formatCountdown } from '../lib/formatDate.js';
 import { formatVND } from '../lib/formatCurrency.js';
 import { navigate } from '../lib/router.js';
+import { showToast } from '../lib/toast.js';
 
 /**
  * Create a single renewal card element
@@ -148,6 +149,56 @@ export function createRenewalCard(renewal, props) {
     // Actions
     const actions = document.createElement('div');
     actions.className = 'card-actions';
+
+    // Test notification button
+    const notifyBtn = document.createElement('sl-tooltip');
+    notifyBtn.setAttribute('content', 'Gửi thông báo test');
+    notifyBtn.innerHTML = `<sl-button size="small" variant="warning" outline id="btn-notify-${renewal.id}">
+        <span class="notify-icon"></span>
+    </sl-button>`;
+    notifyBtn.querySelector('.notify-icon')?.appendChild(icon(icons.bellRing, 16));
+    notifyBtn.querySelector('sl-button').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const btn = notifyBtn.querySelector('sl-button');
+        btn.loading = true;
+        try {
+            const res = await fetch('/api/notify/test', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    renewal: {
+                        id: renewal.id,
+                        name: renewal.name,
+                        type: renewal.type,
+                        customer: renewal.customer,
+                        provider: renewal.provider,
+                        expiry_date: renewal.expiry_date,
+                        cost: renewal.cost,
+                    },
+                }),
+            });
+            const json = await res.json();
+            if (json.error) {
+                showToast(`❌ ${json.error}`, 'danger');
+            } else {
+                const { push, telegram, errors } = json.data;
+                const parts = [];
+                if (push > 0) parts.push(`Push: ${push}`);
+                if (telegram > 0) parts.push('Telegram: ✓');
+                if (parts.length > 0) {
+                    showToast(`🔔 Đã gửi thông báo — ${parts.join(', ')}`, 'success');
+                } else {
+                    const errMsg = errors?.length > 0 ? errors.join('; ') : 'Không có kênh nào được cấu hình';
+                    showToast(`⚠️ ${errMsg}`, 'warning');
+                }
+            }
+        } catch (err) {
+            showToast(`❌ Lỗi: ${err.message}`, 'danger');
+        } finally {
+            btn.loading = false;
+        }
+    });
+    actions.appendChild(notifyBtn);
 
     // Renew button
     const renewBtn = document.createElement('sl-tooltip');
