@@ -126,6 +126,9 @@ export function createApp(appEl) {
         nav.update({ currentRoute: getCurrentRoute(), alertCount: count });
     });
 
+    // Fetch notification center data (bell badge)
+    topbar.refreshNotifications();
+
     // Sync topbar theme icon when theme changes from Settings page
     window.addEventListener('theme-changed', () => {
         topbar.updateThemeIcon();

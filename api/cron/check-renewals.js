@@ -293,6 +293,7 @@ async function sendWebPushNotifications(renewals, sentSet) {
                 renewal_id: renewal.id,
                 channel: 'webpush',
                 level: renewal.level,
+                is_read: false,
             });
         }
     }
@@ -340,6 +341,7 @@ async function sendTelegramNotification(renewals, sentSet, botToken, chatId) {
         renewal_id: r.id,
         channel: 'telegram',
         level: r.level,
+        is_read: false,
     }));
 
     if (logsToInsert.length > 0) {

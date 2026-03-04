@@ -1,11 +1,12 @@
 /**
  * Topbar View — Global top navigation bar
- * Contains breadcrumb navigation, dark mode toggle, user menu (mobile), and "Thêm mới" button
+ * Contains breadcrumb, notification bell, dark mode toggle, user menu (mobile), and "Thêm mới" button
  * Props: { onThemeToggle, onAddClick, onLogout, onNavigate }
  */
 import { icon, icons } from '../icons.js';
 import { getTheme } from '../lib/theme.js';
 import { createBreadcrumbView } from './breadcrumbView.js';
+import { createNotificationDropdown } from './notificationDropdown.js';
 
 export function createTopbarView(props) {
     const root = document.createElement('header');
@@ -23,7 +24,51 @@ export function createTopbarView(props) {
     const actions = document.createElement('div');
     actions.className = 'topbar-actions';
 
-    // Theme toggle button
+    // ─── Notification Bell ───
+    const notifWrapper = document.createElement('div');
+    notifWrapper.className = 'topbar-notif-wrapper';
+
+    const notifBtn = document.createElement('button');
+    notifBtn.className = 'topbar-btn topbar-btn-icon topbar-notif-btn';
+    notifBtn.setAttribute('aria-label', 'Thông báo');
+    notifBtn.setAttribute('title', 'Thông báo');
+
+    const badge = document.createElement('span');
+    badge.className = 'topbar-notif-badge';
+    badge.style.display = 'none';
+    notifBtn.appendChild(badge);
+
+    notifWrapper.appendChild(notifBtn);
+
+    // Notification dropdown panel
+    const notifDropdown = createNotificationDropdown({
+        onNavigate: (path) => {
+            notifDropdown.root.classList.remove('open');
+            props.onNavigate?.(path);
+        },
+        onBadgeUpdate: (count) => updateBadge(count),
+    });
+    notifWrapper.appendChild(notifDropdown.root);
+
+    // Toggle dropdown on bell click
+    notifBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = notifDropdown.root.classList.toggle('open');
+        if (isOpen) {
+            notifDropdown.refresh().then((count) => updateBadge(count));
+        }
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!notifWrapper.contains(e.target)) {
+            notifDropdown.root.classList.remove('open');
+        }
+    });
+
+    actions.appendChild(notifWrapper);
+
+    // ─── Theme toggle button ───
     const themeBtn = document.createElement('button');
     themeBtn.className = 'topbar-btn topbar-btn-icon';
     themeBtn.setAttribute('aria-label', 'Toggle theme');
@@ -34,7 +79,7 @@ export function createTopbarView(props) {
     });
     actions.appendChild(themeBtn);
 
-    // User menu button (mobile/tablet only — hidden on desktop via CSS)
+    // ─── User menu button (mobile/tablet only) ───
     const userDropdown = document.createElement('sl-dropdown');
     userDropdown.className = 'topbar-user-dropdown';
     userDropdown.setAttribute('placement', 'bottom-end');
@@ -76,7 +121,7 @@ export function createTopbarView(props) {
         }
     });
 
-    // Add new button
+    // ─── Add new button ───
     const addBtn = document.createElement('button');
     addBtn.className = 'topbar-btn topbar-btn-primary';
     addBtn.setAttribute('aria-label', 'Thêm mới dịch vụ');
@@ -89,6 +134,8 @@ export function createTopbarView(props) {
     // Inject icons after DOM ready
     requestAnimationFrame(() => {
         updateThemeIcon();
+        // Notification bell icon
+        notifBtn.insertBefore(icon(icons.bell, 20), notifBtn.firstChild);
         // User button icon
         userBtn.replaceChildren(icon(icons.user, 20));
         // Menu item icons
@@ -119,5 +166,25 @@ export function createTopbarView(props) {
         }
     }
 
-    return { root, updateTitle, updateThemeIcon, updateUser };
+    /** Update the notification badge count */
+    function updateBadge(count) {
+        if (count > 0) {
+            badge.textContent = count > 99 ? '99+' : String(count);
+            badge.style.display = '';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    /** Refresh notification data and badge */
+    async function refreshNotifications() {
+        try {
+            const count = await notifDropdown.refresh();
+            updateBadge(count);
+        } catch {
+            // Silently fail
+        }
+    }
+
+    return { root, updateTitle, updateThemeIcon, updateUser, updateBadge, refreshNotifications };
 }
