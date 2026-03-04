@@ -330,8 +330,8 @@ function renderLoginHistory(container, logs) {
 
         const badge = document.createElement('span');
         badge.className = 'login-history-badge';
-        badge.style.color = statusColor;
-        badge.style.background = statusColor.replace(')', ', 0.1)');
+        badge.style.color = '#FFFFFF';
+        badge.style.background = statusColor;
         badge.textContent = statusText;
 
         if (log.is_new_device) {
