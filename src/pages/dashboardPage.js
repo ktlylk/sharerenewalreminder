@@ -14,6 +14,7 @@ import { daysRemaining } from '../lib/formatDate.js';
 import { showToast } from '../lib/toast.js';
 import { showDeleteConfirm } from '../lib/confirmDialog.js';
 import { loadPersistedState, persistState } from '../lib/filterPersistence.js';
+import { fetchSettings } from '../fetchers/settingsFetcher.js';
 
 export function createDashboardPage() {
     // === STATE ===
@@ -40,6 +41,8 @@ export function createDashboardPage() {
         // Renew modal
         showRenew: false,
         renewalToRenew: null,
+        // Test notify
+        showTestNotify: false,
     };
 
     // === EVENT HANDLERS ===
@@ -356,14 +359,29 @@ export function createDashboardPage() {
     dashboardView.root.appendChild(renewView.root);
 
     // === INITIAL LOAD ===
-    fetchRenewals().then(renewals => {
-        state = { ...state, renewals, loading: false };
+    // Load renewals + settings in parallel
+    Promise.all([
+        fetchRenewals(),
+        fetchSettings().catch(() => ({})),
+    ]).then(([renewals, settings]) => {
+        state = {
+            ...state,
+            renewals,
+            loading: false,
+            showTestNotify: settings.show_test_notify === true,
+        };
         applyFilters();
     }).catch(err => {
         console.error('Failed to fetch renewals:', err);
         state = { ...state, loading: false };
         applyFilters();
         showToast('Không thể tải dữ liệu từ server', 'danger');
+    });
+
+    // Listen for test-notify setting change from Settings page
+    window.addEventListener('test-notify-changed', (e) => {
+        state = { ...state, showTestNotify: e.detail.enabled };
+        applyFilters();
     });
 
     return { root: dashboardView.root };

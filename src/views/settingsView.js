@@ -135,6 +135,20 @@ export function createSettingsView(props) {
                             <div class="telegram-status" id="telegram-status" style="display:none"></div>
                         </div>
                     </div>
+
+                    <div class="settings-divider"></div>
+
+                    <!-- Test Notify Toggle -->
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <span class="settings-item-label">
+                                <span id="icon-test-notify-label"></span>
+                                Test thông báo trên card
+                            </span>
+                            <span class="settings-item-desc">Hiện nút gửi thông báo thử trên mỗi thẻ dịch vụ ở Dashboard</span>
+                        </div>
+                        <sl-switch id="test-notify-toggle" size="small"></sl-switch>
+                    </div>
                 </div>
             </div>
 
@@ -227,6 +241,7 @@ export function createSettingsView(props) {
         set('#icon-telegram-label', icons.messageSquare, 16);
         set('#icon-telegram-test', icons.send, 16);
         set('#icon-telegram-save', icons.check, 16);
+        set('#icon-test-notify-label', icons.bellRing, 16);
         set('#icon-data', icons.hardDrive);
         set('#icon-download', icons.download, 16);
         set('#icon-upload', icons.upload, 16);
@@ -327,6 +342,14 @@ export function createSettingsView(props) {
     root.querySelector('#btn-import').addEventListener('click', () => {
         fileInput.click();
     });
+    // Test notify toggle
+    const testNotifyToggle = root.querySelector('#test-notify-toggle');
+    testNotifyToggle.addEventListener('sl-change', () => {
+        if (props.onTestNotifyToggle) {
+            props.onTestNotifyToggle(testNotifyToggle.checked);
+        }
+    });
+
     fileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -360,6 +383,11 @@ export function createSettingsView(props) {
             statusEl.className = `telegram-status ${state.telegramStatusType || 'info'}`;
             statusEl.textContent = state.telegramStatus;
             setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+        }
+
+        // Update test notify toggle
+        if (state?.showTestNotify !== undefined) {
+            testNotifyToggle.checked = state.showTestNotify;
         }
 
         // Update export button state

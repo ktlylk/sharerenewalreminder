@@ -160,7 +160,9 @@ export function createDashboardView(props) {
         onRenew: props.onRenew,
         onEdit: props.onEdit,
         onDelete: props.onDelete,
+        get showTestNotify() { return _showTestNotify; },
     });
+    let _showTestNotify = false;
     root.appendChild(listView.root);
 
     // === PAGINATION ===
@@ -253,6 +255,7 @@ export function createDashboardView(props) {
         clearBtn.style.display = hasActiveFilter ? '' : 'none';
 
         // Update list (pass all items + pagination state — listView handles pagination after grouping)
+        _showTestNotify = state.showTestNotify || false;
         listView.update(state);
 
         // Update pagination

@@ -20,6 +20,7 @@ export function createSettingsPage() {
         telegramSettings: { enabled: false, bot_token: '', chat_id: '' },
         telegramStatus: null,
         telegramStatusType: null,
+        showTestNotify: false,
         exporting: false,
         importing: false,
         statusMessage: null,
@@ -80,6 +81,20 @@ export function createSettingsPage() {
             };
             settingsView.update(state);
             showToast('Lưu cài đặt Telegram thất bại', 'danger');
+        }
+    };
+
+    // === TEST NOTIFY TOGGLE HANDLER ===
+    const onTestNotifyToggle = async (enabled) => {
+        try {
+            await updateSetting('show_test_notify', enabled);
+            state = { ...state, showTestNotify: enabled };
+            settingsView.update(state);
+            window.dispatchEvent(new CustomEvent('test-notify-changed', { detail: { enabled } }));
+            showToast(enabled ? 'Đã bật test thông báo trên card' : 'Đã tắt test thông báo trên card', 'success');
+        } catch (err) {
+            console.error('[Settings] Test notify toggle error:', err);
+            showToast('Lưu cài đặt thất bại', 'danger');
         }
     };
 
@@ -245,6 +260,7 @@ export function createSettingsPage() {
         onPushToggle,
         onTelegramSave,
         onTelegramTest,
+        onTestNotifyToggle,
         onExport,
         onImportFile,
     });
@@ -259,8 +275,10 @@ export function createSettingsPage() {
             const settings = await fetchSettings();
             if (settings.telegram) {
                 state = { ...state, telegramSettings: settings.telegram };
-                settingsView.update(state);
             }
+            // Load test notify setting
+            state = { ...state, showTestNotify: settings.show_test_notify === true };
+            settingsView.update(state);
         } catch (err) {
             console.error('[Settings] Init error:', err);
         }

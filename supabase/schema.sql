@@ -59,10 +59,13 @@ CREATE TABLE IF NOT EXISTS notification_log (
     renewal_id UUID NOT NULL REFERENCES renewals(id) ON DELETE CASCADE,
     channel TEXT NOT NULL DEFAULT 'webpush',     -- webpush | telegram
     level TEXT NOT NULL,                         -- 1month | 2weeks | 1week | 3days | 1day | overdue
+    is_read BOOLEAN DEFAULT FALSE,              -- in-app notification read state
+    read_at TIMESTAMPTZ,                        -- when marked as read
     sent_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_notif_renewal_level ON notification_log(renewal_id, level);
+CREATE INDEX IF NOT EXISTS idx_notification_log_is_read ON notification_log(is_read) WHERE is_read = false;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_notif_unique ON notification_log(renewal_id, channel, level)
     WHERE level != 'overdue';
 
