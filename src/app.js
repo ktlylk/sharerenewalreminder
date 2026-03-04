@@ -68,10 +68,9 @@ export function createApp(appEl) {
     appEl.appendChild(contentArea);
 
     // Floating Help Button (bottom-right corner)
-    const helpFab = document.createElement('a');
-    helpFab.href = '/docs/USER_GUIDE.html';
-    helpFab.target = '_blank';
-    helpFab.rel = 'noopener';
+    // Use button + window.open() to force opening in system browser (bypass PWA scope)
+    const helpFab = document.createElement('button');
+    helpFab.type = 'button';
     helpFab.className = 'help-fab';
     helpFab.title = 'Hướng dẫn sử dụng';
     helpFab.setAttribute('aria-label', 'Mở hướng dẫn sử dụng');
@@ -82,6 +81,9 @@ export function createApp(appEl) {
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
     `;
+    helpFab.addEventListener('click', () => {
+        window.open(`${window.location.origin}/docs/USER_GUIDE.html`, '_blank', 'noopener,noreferrer');
+    });
     appEl.appendChild(helpFab);
 
     // Register routes
