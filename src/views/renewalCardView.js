@@ -152,99 +152,126 @@ export function createRenewalCard(renewal, props) {
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
-    // Test notification button (only show when enabled in settings)
-    if (props.showTestNotify) {
-        const notifyBtn = document.createElement('sl-tooltip');
-        notifyBtn.setAttribute('content', 'Gửi thông báo test');
-        notifyBtn.innerHTML = `<sl-button size="small" variant="warning" outline id="btn-notify-${renewal.id}">
+    const isArchived = renewal.archived_at != null;
+
+    if (isArchived) {
+        // Archived card: show Unarchive + Delete only
+        const unarchiveBtn = document.createElement('sl-tooltip');
+        unarchiveBtn.setAttribute('content', 'Khôi phục');
+        unarchiveBtn.innerHTML = `<sl-button size="small" variant="success" outline id="btn-unarchive-${renewal.id}"><span class="unarchive-icon"></span></sl-button>`;
+        unarchiveBtn.querySelector('.unarchive-icon')?.appendChild(icon(icons.refresh, 16));
+        unarchiveBtn.querySelector('sl-button').addEventListener('click', (e) => { e.stopPropagation(); props.onUnarchive?.(renewal.id); });
+        actions.appendChild(unarchiveBtn);
+
+        const delBtn = document.createElement('sl-tooltip');
+        delBtn.setAttribute('content', 'Xóa');
+        delBtn.innerHTML = `<sl-button size="small" variant="danger" outline id="btn-delete-${renewal.id}"><span class="delete-icon"></span></sl-button>`;
+        delBtn.querySelector('.delete-icon')?.appendChild(icon(icons.trash, 16));
+        delBtn.querySelector('sl-button').addEventListener('click', (e) => { e.stopPropagation(); props.onDelete(renewal.id); });
+        actions.appendChild(delBtn);
+    } else {
+        // Test notification button (only show when enabled in settings)
+        if (props.showTestNotify) {
+            const notifyBtn = document.createElement('sl-tooltip');
+            notifyBtn.setAttribute('content', 'Gửi thông báo test');
+            notifyBtn.innerHTML = `<sl-button size="small" variant="warning" outline id="btn-notify-${renewal.id}">
             <span class="notify-icon"></span>
         </sl-button>`;
-        notifyBtn.querySelector('.notify-icon')?.appendChild(icon(icons.bellRing, 16));
-        notifyBtn.querySelector('sl-button').addEventListener('click', async (e) => {
-            e.stopPropagation();
-            const btn = notifyBtn.querySelector('sl-button');
-            btn.loading = true;
-            try {
-                const res = await fetch('/api/notify/test', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${getAccessToken()}`,
-                    },
-                    body: JSON.stringify({
-                        renewal: {
-                            id: renewal.id,
-                            name: renewal.name,
-                            type: renewal.type,
-                            customer: renewal.customer,
-                            provider: renewal.provider,
-                            expiry_date: renewal.expiry_date,
-                            cost: renewal.cost,
+            notifyBtn.querySelector('.notify-icon')?.appendChild(icon(icons.bellRing, 16));
+            notifyBtn.querySelector('sl-button').addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const btn = notifyBtn.querySelector('sl-button');
+                btn.loading = true;
+                try {
+                    const res = await fetch('/api/notify/test', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${getAccessToken()}`,
                         },
-                    }),
-                });
-                const json = await res.json();
-                if (json.error) {
-                    showToast(`❌ ${json.error}`, 'danger');
-                } else {
-                    const { push, telegram, errors } = json.data;
-                    const parts = [];
-                    if (push > 0) parts.push(`Push: ${push}`);
-                    if (telegram > 0) parts.push('Telegram: ✓');
-                    if (parts.length > 0) {
-                        showToast(`🔔 Đã gửi thông báo — ${parts.join(', ')}`, 'success');
+                        body: JSON.stringify({
+                            renewal: {
+                                id: renewal.id,
+                                name: renewal.name,
+                                type: renewal.type,
+                                customer: renewal.customer,
+                                provider: renewal.provider,
+                                expiry_date: renewal.expiry_date,
+                                cost: renewal.cost,
+                            },
+                        }),
+                    });
+                    const json = await res.json();
+                    if (json.error) {
+                        showToast(`❌ ${json.error}`, 'danger');
                     } else {
-                        const errMsg = errors?.length > 0 ? errors.join('; ') : 'Không có kênh nào được cấu hình';
-                        showToast(`⚠️ ${errMsg}`, 'warning');
+                        const { push, telegram, errors } = json.data;
+                        const parts = [];
+                        if (push > 0) parts.push(`Push: ${push}`);
+                        if (telegram > 0) parts.push('Telegram: ✓');
+                        if (parts.length > 0) {
+                            showToast(`🔔 Đã gửi thông báo — ${parts.join(', ')}`, 'success');
+                        } else {
+                            const errMsg = errors?.length > 0 ? errors.join('; ') : 'Không có kênh nào được cấu hình';
+                            showToast(`⚠️ ${errMsg}`, 'warning');
+                        }
                     }
+                } catch (err) {
+                    showToast(`❌ Lỗi: ${err.message}`, 'danger');
+                } finally {
+                    btn.loading = false;
                 }
-            } catch (err) {
-                showToast(`❌ Lỗi: ${err.message}`, 'danger');
-            } finally {
-                btn.loading = false;
-            }
-        });
-        actions.appendChild(notifyBtn);
-    }
+            });
+            actions.appendChild(notifyBtn);
+        }
 
-    // Renew button
-    const renewBtn = document.createElement('sl-tooltip');
-    renewBtn.setAttribute('content', 'Gia hạn');
-    renewBtn.innerHTML = `<sl-button size="small" variant="success" outline id="btn-renew-${renewal.id}">
+        // Renew button
+        const renewBtn = document.createElement('sl-tooltip');
+        renewBtn.setAttribute('content', 'Gia hạn');
+        renewBtn.innerHTML = `<sl-button size="small" variant="success" outline id="btn-renew-${renewal.id}">
         <span class="flex items-center gap-1"><span class="renew-icon"></span></span>
     </sl-button>`;
-    renewBtn.querySelector('.renew-icon')?.appendChild(icon(icons.refresh, 16));
-    renewBtn.querySelector('sl-button').addEventListener('click', (e) => {
-        e.stopPropagation();
-        props.onRenew(renewal.id);
-    });
-    actions.appendChild(renewBtn);
+        renewBtn.querySelector('.renew-icon')?.appendChild(icon(icons.refresh, 16));
+        renewBtn.querySelector('sl-button').addEventListener('click', (e) => {
+            e.stopPropagation();
+            props.onRenew(renewal.id);
+        });
+        actions.appendChild(renewBtn);
 
-    // Edit button
-    const editBtn = document.createElement('sl-tooltip');
-    editBtn.setAttribute('content', 'Sửa');
-    editBtn.innerHTML = `<sl-button size="small" variant="default" outline id="btn-edit-${renewal.id}">
+        // Edit button
+        const editBtn = document.createElement('sl-tooltip');
+        editBtn.setAttribute('content', 'Sửa');
+        editBtn.innerHTML = `<sl-button size="small" variant="default" outline id="btn-edit-${renewal.id}">
         <span class="edit-icon"></span>
     </sl-button>`;
-    editBtn.querySelector('.edit-icon')?.appendChild(icon(icons.edit, 16));
-    editBtn.querySelector('sl-button').addEventListener('click', (e) => {
-        e.stopPropagation();
-        props.onEdit(renewal.id);
-    });
-    actions.appendChild(editBtn);
+        editBtn.querySelector('.edit-icon')?.appendChild(icon(icons.edit, 16));
+        editBtn.querySelector('sl-button').addEventListener('click', (e) => {
+            e.stopPropagation();
+            props.onEdit(renewal.id);
+        });
+        actions.appendChild(editBtn);
 
-    // Delete button
-    const deleteBtn = document.createElement('sl-tooltip');
-    deleteBtn.setAttribute('content', 'Xóa');
-    deleteBtn.innerHTML = `<sl-button size="small" variant="danger" outline id="btn-delete-${renewal.id}">
+        // Delete button
+        const deleteBtn = document.createElement('sl-tooltip');
+        deleteBtn.setAttribute('content', 'Xóa');
+        deleteBtn.innerHTML = `<sl-button size="small" variant="danger" outline id="btn-delete-${renewal.id}">
         <span class="delete-icon"></span>
     </sl-button>`;
-    deleteBtn.querySelector('.delete-icon')?.appendChild(icon(icons.trash, 16));
-    deleteBtn.querySelector('sl-button').addEventListener('click', (e) => {
-        e.stopPropagation();
-        props.onDelete(renewal.id);
-    });
-    actions.appendChild(deleteBtn);
+        deleteBtn.querySelector('.delete-icon')?.appendChild(icon(icons.trash, 16));
+        deleteBtn.querySelector('sl-button').addEventListener('click', (e) => {
+            e.stopPropagation();
+            props.onDelete(renewal.id);
+        });
+        actions.appendChild(deleteBtn);
+
+        // Archive button
+        const archiveBtn = document.createElement('sl-tooltip');
+        archiveBtn.setAttribute('content', 'Lưu trữ');
+        archiveBtn.innerHTML = `<sl-button size="small" variant="neutral" outline id="btn-archive-${renewal.id}"><span class="archive-icon"></span></sl-button>`;
+        archiveBtn.querySelector('.archive-icon')?.appendChild(icon(icons.package, 16));
+        archiveBtn.querySelector('sl-button').addEventListener('click', (e) => { e.stopPropagation(); props.onArchive?.(renewal.id); });
+        actions.appendChild(archiveBtn);
+    } // end else (active card)
 
     card.appendChild(accent);
     card.appendChild(cardIcon);

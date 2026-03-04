@@ -103,6 +103,7 @@ async function sendRenewalNotifications() {
         .select('id, name, type, customer, provider, expiry_date, cost')
         .eq('is_active', true)
         .is('deleted_at', null)
+        .is('archived_at', null)
         .lte('expiry_date', new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
 
     if (fetchErr) {

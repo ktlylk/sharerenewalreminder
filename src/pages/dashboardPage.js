@@ -5,7 +5,7 @@
 import { createDashboardView } from '../views/dashboardView.js';
 import { createRenewalFormView } from '../views/renewalFormView.js';
 import { createRenewFormView } from '../views/renewFormView.js';
-import { fetchRenewals, createRenewal, updateRenewal, deleteRenewal, fetchRenewalById } from '../fetchers/renewalsFetcher.js';
+import { fetchRenewals, createRenewal, updateRenewal, deleteRenewal, fetchRenewalById, archiveRenewal, unarchiveRenewal } from '../fetchers/renewalsFetcher.js';
 import { createRenewRecord } from '../fetchers/historyFetcher.js';
 import { getReminderLevel } from '../reminder.js';
 import { toggleTheme } from '../lib/theme.js';
@@ -120,6 +120,30 @@ export function createDashboardPage() {
         } catch (err) {
             console.error('Delete failed:', err);
             showToast('Xóa thất bại', 'danger');
+        }
+    };
+
+    const onArchive = async (id) => {
+        try {
+            await archiveRenewal(id);
+            state = { ...state, renewals: state.renewals.map(r => r.id === id ? { ...r, archived_at: new Date().toISOString() } : r) };
+            applyFilters();
+            showToast('Đã lưu trữ dịch vụ', 'success');
+        } catch (err) {
+            console.error('Archive failed:', err);
+            showToast('Lưu trữ thất bại', 'danger');
+        }
+    };
+
+    const onUnarchive = async (id) => {
+        try {
+            await unarchiveRenewal(id);
+            state = { ...state, renewals: state.renewals.map(r => r.id === id ? { ...r, archived_at: null } : r) };
+            applyFilters();
+            showToast('Đã khôi phục dịch vụ', 'success');
+        } catch (err) {
+            console.error('Unarchive failed:', err);
+            showToast('Khôi phục thất bại', 'danger');
         }
     };
 
@@ -283,15 +307,24 @@ export function createDashboardPage() {
 
         // Status filter
         if (state.statusFilter && state.statusFilter !== 'all') {
-            items = items.filter(r => {
-                const level = r.reminder.level;
-                switch (state.statusFilter) {
-                    case 'overdue': return level === 'overdue';
-                    case 'expiring': return level !== 'overdue' && level !== 'safe';
-                    case 'safe': return level === 'safe';
-                    default: return true;
-                }
-            });
+            if (state.statusFilter === 'archived') {
+                items = items.filter(r => r.archived_at != null);
+            } else {
+                // Exclude archived from urgency filters
+                items = items.filter(r => r.archived_at == null);
+                items = items.filter(r => {
+                    const level = r.reminder.level;
+                    switch (state.statusFilter) {
+                        case 'overdue': return level === 'overdue';
+                        case 'expiring': return level !== 'overdue' && level !== 'safe';
+                        case 'safe': return level === 'safe';
+                        default: return true;
+                    }
+                });
+            }
+        } else {
+            // Default 'all': exclude archived
+            items = items.filter(r => r.archived_at == null);
         }
 
         // Sort
@@ -342,6 +375,8 @@ export function createDashboardPage() {
         onRenew,
         onEdit,
         onDelete,
+        onArchive,
+        onUnarchive,
     });
 
     const formView = createRenewalFormView({
@@ -361,7 +396,7 @@ export function createDashboardPage() {
     // === INITIAL LOAD ===
     // Load renewals + settings in parallel
     Promise.all([
-        fetchRenewals(),
+        fetchRenewals({ includeArchived: true }),
         fetchSettings().catch(() => ({})),
     ]).then(([renewals, settings]) => {
         state = {

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS renewals (
     registration_email TEXT,                -- email/tài khoản đăng ký dịch vụ
     is_active BOOLEAN DEFAULT TRUE,
     deleted_at TIMESTAMPTZ DEFAULT NULL,     -- soft delete timestamp (NULL = active)
+    archived_at TIMESTAMPTZ DEFAULT NULL,    -- archive timestamp (NULL = not archived)
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -27,6 +28,7 @@ CREATE INDEX IF NOT EXISTS idx_renewals_expiry ON renewals(expiry_date) WHERE is
 CREATE INDEX IF NOT EXISTS idx_renewals_type ON renewals(type) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_renewals_customer ON renewals(customer) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_renewals_deleted ON renewals(deleted_at) WHERE deleted_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_renewals_archived ON renewals(archived_at) WHERE archived_at IS NOT NULL;
 
 -- 2. renewal_history — one record per renewal action
 CREATE TABLE IF NOT EXISTS renewal_history (

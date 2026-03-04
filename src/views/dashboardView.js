@@ -1,6 +1,6 @@
 /**
  * Dashboard View — Stat cards + search/filter + time filter + renewal list + pagination
- * Props: { onSearch, onFilterType, onFilterStatus, onSort, onTimeFilter, onPageChange, onRenew, onEdit, onDelete }
+ * Props: { onSearch, onFilterType, onFilterStatus, onSort, onTimeFilter, onPageChange, onRenew, onEdit, onDelete, onArchive, onUnarchive }
  */
 import { icon, icons } from '../icons.js';
 import { formatVND, formatVNDCompact } from '../lib/formatCurrency.js';
@@ -23,6 +23,7 @@ const STATUS_FILTERS = [
     { value: 'overdue', label: 'Quá hạn', color: 'var(--color-overdue)' },
     { value: 'expiring', label: 'Sắp hết hạn', color: 'var(--color-warning)' },
     { value: 'safe', label: 'An toàn', color: 'var(--color-safe)' },
+    { value: 'archived', label: 'Lưu trữ', color: 'var(--color-info)' },
 ];
 
 const SORT_OPTIONS = [
@@ -160,6 +161,8 @@ export function createDashboardView(props) {
         onRenew: props.onRenew,
         onEdit: props.onEdit,
         onDelete: props.onDelete,
+        onArchive: props.onArchive,
+        onUnarchive: props.onUnarchive,
         get showTestNotify() { return _showTestNotify; },
     });
     let _showTestNotify = false;

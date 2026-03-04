@@ -149,6 +149,7 @@ async function fetchAlertCount() {
             .select('id', { count: 'exact', head: true })
             .eq('is_active', true)
             .is('deleted_at', null)
+            .is('archived_at', null)
             .lte('expiry_date', cutoff);
 
         if (error) throw error;

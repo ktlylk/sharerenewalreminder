@@ -10,12 +10,18 @@ const AUDIT_FIELDS = ['name', 'type', 'customer', 'provider', 'expiry_date', 'co
  * Fetch all active renewals, sorted by expiry_date ASC
  * @returns {Promise<Array>}
  */
-export async function fetchRenewals() {
-    const { data, error } = await supabase
+export async function fetchRenewals({ includeArchived = false } = {}) {
+    let query = supabase
         .from('renewals')
         .select('*, renewal_history(count)')
         .eq('is_active', true)
-        .order('expiry_date', { ascending: true });
+        .is('deleted_at', null);
+
+    if (!includeArchived) {
+        query = query.is('archived_at', null);
+    }
+
+    const { data, error } = await query.order('expiry_date', { ascending: true });
 
     if (error) throw error;
 
@@ -125,6 +131,38 @@ export async function deleteRenewal(id) {
 
     // Audit: log delete
     createAuditEntry(id, 'delete', null);
+}
+
+/**
+ * Archive a renewal
+ * Sets archived_at = NOW()
+ * @param {string} id - UUID
+ * @returns {Promise<void>}
+ */
+export async function archiveRenewal(id) {
+    const { error } = await supabase
+        .from('renewals')
+        .update({ archived_at: new Date().toISOString() })
+        .eq('id', id);
+
+    if (error) throw error;
+    createAuditEntry(id, 'archive', null);
+}
+
+/**
+ * Unarchive a renewal
+ * Sets archived_at = NULL
+ * @param {string} id - UUID
+ * @returns {Promise<void>}
+ */
+export async function unarchiveRenewal(id) {
+    const { error } = await supabase
+        .from('renewals')
+        .update({ archived_at: null })
+        .eq('id', id);
+
+    if (error) throw error;
+    createAuditEntry(id, 'unarchive', null);
 }
 
 /**
