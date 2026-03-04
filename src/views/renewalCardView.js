@@ -1,3 +1,5 @@
+import { getAccessToken } from '../lib/authState.js';
+
 /**
  * Renewal Card View — Individual renewal item card
  * Props: { onRenew(id), onEdit(id), onDelete(id) }
@@ -165,7 +167,10 @@ export function createRenewalCard(renewal, props) {
             try {
                 const res = await fetch('/api/notify/test', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getAccessToken()}`,
+                    },
                     body: JSON.stringify({
                         renewal: {
                             id: renewal.id,

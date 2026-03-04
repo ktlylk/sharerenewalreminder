@@ -1,8 +1,21 @@
 /**
  * Notification fetcher — API calls for in-app notification center
+ * All calls include Authorization header for requireAuth middleware
  */
+import { getAccessToken } from '../lib/authState.js';
 
 const API_BASE = '/api/notifications';
+
+/**
+ * Get auth headers for API calls
+ */
+function authHeaders() {
+    const token = getAccessToken();
+    return {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    };
+}
 
 /**
  * Fetch notifications list + unread count
@@ -10,7 +23,9 @@ const API_BASE = '/api/notifications';
  * @returns {Promise<{ notifications: Array, unreadCount: number }>}
  */
 export async function fetchNotifications(limit = 50) {
-    const res = await fetch(`${API_BASE}?limit=${limit}`);
+    const res = await fetch(`${API_BASE}?limit=${limit}`, {
+        headers: authHeaders(),
+    });
     if (!res.ok) throw new Error('Failed to fetch notifications');
     return res.json();
 }
@@ -36,7 +51,7 @@ export async function fetchUnreadCount() {
 export async function markAsRead(id) {
     const res = await fetch(API_BASE, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ id }),
     });
     if (!res.ok) throw new Error('Failed to mark notification as read');
@@ -49,7 +64,7 @@ export async function markAsRead(id) {
 export async function markAllAsRead() {
     const res = await fetch(API_BASE, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ all: true }),
     });
     if (!res.ok) throw new Error('Failed to mark all as read');
