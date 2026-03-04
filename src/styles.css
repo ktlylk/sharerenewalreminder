@@ -87,8 +87,8 @@ body {
 .app-main {
   flex: 1;
   overflow-y: auto;
-  padding-bottom: 80px;
-  /* space for bottom nav */
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  /* space for bottom nav + iOS safe area */
 }
 
 @media (min-width: 1024px) {
@@ -118,6 +118,7 @@ body {
   justify-content: space-between;
   height: 56px;
   padding: 0 20px;
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   backdrop-filter: blur(12px);
@@ -429,7 +430,7 @@ a.breadcrumb-item:hover {
 @media (max-width: 768px) {
   .notif-dropdown {
     position: fixed;
-    top: 60px;
+    top: calc(60px + env(safe-area-inset-top, 0px));
     left: 10px;
     right: 10px;
     width: auto;
@@ -449,7 +450,8 @@ a.breadcrumb-item:hover {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  height: 64px;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   backdrop-filter: blur(12px);
