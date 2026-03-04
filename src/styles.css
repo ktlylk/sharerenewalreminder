@@ -581,6 +581,49 @@ a.breadcrumb-item:hover {
 }
 
 /* ============================================
+   Floating Help Button (Bottom-Right)
+   ============================================ */
+.help-fab {
+  position: fixed;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  /* Above bottom nav on mobile */
+  right: 20px;
+  z-index: 49;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+  transition: all 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.help-fab:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+  background: var(--color-primary-hover);
+}
+
+.help-fab:active {
+  transform: scale(0.95);
+}
+
+@media (min-width: 1024px) {
+  .help-fab {
+    bottom: 28px;
+    /* Desktop: no bottom nav, sit at true bottom-right */
+    right: 28px;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* ============================================
    Stat Cards
    ============================================ */
 .stat-cards {

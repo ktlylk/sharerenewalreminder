@@ -7,7 +7,7 @@ import { formatVND, formatVNDCompact } from '../lib/formatCurrency.js';
 import { getReminderLevel } from '../reminder.js';
 import { navigate } from '../lib/router.js';
 
-const TYPE_LABELS = { domain: 'Domain', hosting: 'Hosting', ssl: 'SSL', email: 'Email', storage: 'Lưu trữ', other: 'Khác' };
+const TYPE_LABELS = { domain: 'Domain', hosting: 'Hosting', ssl: 'SSL', email: 'Email', storage: 'Storage', other: 'Khác' };
 const TYPE_COLORS = {
     domain: { bg: 'rgba(99,102,241,0.1)', color: '#6366F1' },
     hosting: { bg: 'rgba(16,185,129,0.1)', color: '#10B981' },

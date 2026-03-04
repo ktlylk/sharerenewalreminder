@@ -93,6 +93,8 @@ npm install
    - `push_subscriptions` — Push notification subscriptions
    - `notification_log` — Log thông báo đã gửi
    - `settings` — Cấu hình ứng dụng
+   - `audit_log` — Nhật ký thay đổi
+   - `login_logs` — Log đăng nhập & phát hiện thiết bị mới
 3. Copy **Project URL** và **Anon Key** từ **Settings > API**
 
 ### Bước 5: Cấu hình Environment Variables
@@ -122,6 +124,10 @@ VAPID_SUBJECT=mailto:you@example.com
 # Telegram Bot (optional)
 TELEGRAM_BOT_TOKEN=your-bot-token
 TELEGRAM_CHAT_ID=your-chat-id
+
+# Gmail SMTP — Login Alert Email (optional)
+SMTP_USER=your-gmail@gmail.com
+SMTP_PASS=xxxx-xxxx-xxxx-xxxx
 ```
 
 > **Tạo VAPID Keys**: `npx web-push generate-vapid-keys`
@@ -154,6 +160,7 @@ Supabase free plan giới hạn **2 emails/giờ** qua built-in SMTP. Để bỏ
 > **Gmail App Password**: Google Account → Security → 2-Step Verification → App Passwords → Generate
 
 **Test SMTP** (optional):
+
 ```bash
 node test-smtp.js   # Sửa email/password trong file trước khi chạy
 ```
@@ -254,41 +261,7 @@ src/
 
 ## 📂 Cấu trúc dự án
 
-```
-renewreminder/
-├── .agent/                   # AI Agent configuration
-│   ├── README.md             # Agent entry point
-│   ├── rules/                # 8 coding rules
-│   ├── workflows/            # 5 workflows (project-init, code-review, fixbug, update-docs, project-review)
-│   └── skills/               # 23 AI skills (00_ui-ux-pro-max → 22_workflow-patterns)
-├── docs/                     # Documentation (20+ files)
-│   ├── CORE_*.md             # Project, Architecture, Database, Features, State Machine
-│   ├── ARCH_*.md             # Integrations, Technical Specs
-│   ├── MODULE_*.md           # Notification, Renewal
-│   ├── GOV_*.md              # Coding Standards, UX Guidelines
-│   ├── OPS_*.md              # Deployment, Testing
-│   ├── REF_*.md              # Database Comparison, AI Handover
-│   ├── TRACK_*.md            # Status, Changelog, Decisions, Blueprint
-│   └── Trash Bin/            # Feature: Soft delete & 45-day auto-purge
-├── src/                      # Source code
-│   ├── pages/                # dashboardPage, renewalFormPage, renewalDetailPage, ...
-│   ├── views/                # dashboardView, renewalCardView, navView, ...
-│   ├── fetchers/             # renewalsFetcher, historyFetcher, ...
-│   ├── lib/                  # router, formatDate, formatCurrency, theme
-│   ├── main.js               # App entry point
-│   ├── app.js                # App shell + router setup
-│   └── styles.css            # Design system (dark/light theme)
-├── scripts/
-│   └── seed.js               # 🌱 Seed script (tạo data mẫu ngẫu nhiên)
-├── api/                      # Vercel serverless functions
-├── supabase/
-│   └── schema.sql            # Database schema + seed data
-├── index.html                # SPA entry HTML
-├── vite.config.js            # Vite configuration
-├── vercel.json               # Vercel deployment config
-├── package.json              # Dependencies
-└── README.md                 # ← Bạn đang đọc file này
-```
+> Chi tiết đầy đủ xem tại [`STRUCTURE.md`](STRUCTURE.md)
 
 ---
 
@@ -304,7 +277,7 @@ renewreminder/
 | 4 | 🔄 Gia hạn | Modal gia hạn với auto-calculate ngày mới, lưu lịch sử |
 | 5 | 📜 History | Bảng lịch sử gia hạn chi tiết cho từng item |
 
-### Advanced (Phase 4–6 — ✅ Done)
+### Advanced (Phase 4–8 — ✅ Done)
 
 | # | Tính năng | Mô tả |
 | --- | --- | --- |
@@ -316,6 +289,16 @@ renewreminder/
 | 11 | ⚙️ Settings | Cấu hình kênh thông báo Push/Telegram |
 | 12 | 🔐 Authentication | Login 2FA (Password + OTP email), session tự động |
 | 13 | 👤 Account | Đổi mật khẩu, đổi email, quản lý tài khoản |
+
+### Phase 9 — ✅ Done
+
+| # | Tính năng | Mô tả |
+| --- | --- | --- |
+| 14 | 📲 PWA Install Banner | Custom install prompt cho Android/PC |
+| 15 | 🔢 Badge API | Số thông báo trên app icon |
+| 16 | 🔐 Login Audit | Ghi log đăng nhập, phát hiện thiết bị mới |
+| 17 | ✉️ Email Alert | Gmail SMTP cảnh báo khi login từ thiết bị lạ |
+| 18 | 📦 Archive | Lưu trữ dịch vụ, bộ lọc, confirm dialog |
 
 ---
 
@@ -354,6 +337,8 @@ Xem chi tiết tại [`docs/TRACK_BLUEPRINT.md`](docs/TRACK_BLUEPRINT.md)
 | Phase 5 | Auth + Trash + Account | ✅ Hoàn tất |
 | Phase 6 | Notifications (Push + Telegram + Cron) | ✅ Hoàn tất |
 | Phase 7 | Polish & Deploy | ✅ Hoàn tất |
+| Phase 8 | User Authentication & Account | ✅ Hoàn tất |
+| Phase 9 | PWA, Login Audit, Archive, Bug Fixes | ✅ Hoàn tất |
 
 ---
 

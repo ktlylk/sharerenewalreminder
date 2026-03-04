@@ -1,8 +1,8 @@
 # TRACK_STATUS — Trạng thái dự án
 
-> Cập nhật lần cuối: **03/03/2026 18:24** | Review lần gần nhất: **03/03/2026** (39/50 — Good)
+> Cập nhật lần cuối: **05/03/2026** | Review lần gần nhất: **05/03/2026** (48/50 — Excellent)
 
-## Phase hiện tại: ✅ Phase 8: User Authentication & Account — Hoàn tất
+## Phase hiện tại: ✅ Phase 10: Documentation & UX Enhancements — Hoàn tất
 
 ---
 
@@ -201,4 +201,72 @@
 - [x] Navigation: thêm "Tài khoản" (5 items)
 - [x] Auth state late-subscriber fix (`onAuthChange` fire ngay khi đăng ký)
 - [x] Breadcrumb: `'account' → 'Tài khoản'`
+- [x] Phase 1: Foundation (Vite, Tailwind, Shoelace, Lucide)
+- [x] Phase 2: Database + API (Supabase, Vercel serverless)
+- [x] Phase 3: Core UI (Dashboard, CRUD, Detail, Search/Filter)
+- [x] Phase 4: Pagination & Advanced UI
+- [x] Phase 5: Advanced Features (Analytics, Audit Log, Trash Bin)
+- [x] Phase 6: Notifications (Push + Telegram)
+- [x] Phase 7: Polish & Deploy (Responsive, PWA, Security)
+- [x] Phase 8: User Authentication & Account
 
+### ✅ Phase 9: PWA Enhancements, Login Audit & Bug Fixes (Hoàn tất)
+
+- [x] PWA Install Banner — custom `beforeinstallprompt` cho Android/PC
+- [x] Badge API — `setAppBadge()`/`clearAppBadge()` cho app icon
+- [x] Login Audit System
+  - [x] Database: `login_logs` table (email, IP, user_agent, device_info, is_new_device)
+  - [x] API: `api/auth/login-log.js` (POST log + GET history)
+  - [x] Frontend: `logLoginAttempt()` trong `authState.js`
+  - [x] Email alert: Gmail SMTP (`nodemailer`) khi thiết bị mới
+  - [x] Account page: "Lịch sử đăng nhập" timeline UI
+- [x] Archive improvements
+  - [x] Confirm dialog (`showArchiveConfirm`) trên Dashboard + Detail
+  - [x] Archive button trên Detail Page
+  - [x] Custom empty state cho bộ lọc "Lưu trữ"
+  - [x] Audit log labels cho archive/unarchive
+- [x] Bug fixes
+  - [x] XSS vulnerability trong auto-suggest (BUG-01)
+  - [x] API analytics input validation (IMP-02)
+
+### ✅ Phase 1-8 (Hoàn tất — xem changelog)
+
+- [x] Phase 1: Foundation (Vite, Tailwind, Shoelace, Lucide)
+- [x] Phase 2: Database + API (Supabase, Vercel serverless)
+- [x] Phase 3: Core UI (Dashboard, CRUD, Detail, Search/Filter)
+- [x] Phase 4: Pagination & Advanced UI
+- [x] Phase 5: Advanced Features (Analytics, Audit Log, Trash Bin)
+- [x] Phase 6: Notifications (Push + Telegram)
+- [x] Phase 7: Polish & Deploy (Responsive, PWA, Security)
+- [x] Phase 8: User Authentication & Account
+
+### ✅ Phase 9: PWA Enhancements, Login Audit & Bug Fixes (Hoàn tất)
+
+- [x] PWA Install Banner — custom `beforeinstallprompt` cho Android/PC
+- [x] Badge API — `setAppBadge()`/`clearAppBadge()` cho app icon
+- [x] Login Audit System
+  - [x] Database: `login_logs` table (email, IP, user_agent, device_info, is_new_device)
+  - [x] API: `api/auth/login-log.js` (POST log + GET history)
+  - [x] Frontend: `logLoginAttempt()` trong `authState.js`
+  - [x] Email alert: Gmail SMTP (`nodemailer`) khi thiết bị mới
+  - [x] Account page: "Lịch sử đăng nhập" timeline UI
+- [x] Archive improvements
+  - [x] Confirm dialog (`showArchiveConfirm`) trên Dashboard + Detail
+  - [x] Archive button trên Detail Page
+  - [x] Custom empty state cho bộ lọc "Lưu trữ"
+  - [x] Audit log labels cho archive/unarchive
+- [x] Bug fixes
+  - [x] XSS vulnerability trong auto-suggest (BUG-01)
+  - [x] API analytics input validation (IMP-02)
+
+### ✅ Phase 10: Documentation & UX Enhancements (Hoàn tất)
+
+- [x] User Guide
+  - [x] Viết lại toàn bộ `docs/USER_GUIDE.html` (9 phần, 1360+ dòng)
+  - [x] Scrollspy navigation — sidebar auto-highlight theo vị trí cuộn
+  - [x] Responsive layout, dark/light mode, code blocks, callout boxes
+- [x] Floating Help FAB
+  - [x] Nút tròn ❓ góc phải dưới (`app.js` + `styles.css`)
+  - [x] Mobile: trên bottom-nav | Desktop: góc phải dưới
+  - [x] Ẩn trên trang Login
+- [x] Bug fix: White screen do Vite cache cũ (`node_modules/.vite`)

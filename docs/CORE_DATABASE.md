@@ -59,6 +59,17 @@ erDiagram
         text key PK
         jsonb value
     }
+
+    login_logs {
+        uuid id PK
+        text email
+        text status
+        text ip_address
+        text user_agent
+        text device_info
+        bool is_new_device
+        timestamptz created_at
+    }
 ```
 
 ## Tables
@@ -182,4 +193,30 @@ ORDER BY deleted_at DESC;
 -- Trash: auto-purge (items > 45 ngày)
 DELETE FROM renewals
 WHERE deleted_at <= NOW() - INTERVAL '45 days';
+
+-- Login audit: recent logins
+SELECT * FROM login_logs
+WHERE email = $1
+ORDER BY created_at DESC
+LIMIT 20;
+```
+
+### `login_logs`
+
+Ghi log mọi lần đăng nhập (thành công/thất bại), phát hiện thiết bị mới.
+
+```sql
+CREATE TABLE IF NOT EXISTS login_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'success',     -- 'success' | 'failed'
+    ip_address TEXT,
+    user_agent TEXT,
+    device_info TEXT,                           -- parsed browser/OS summary
+    is_new_device BOOLEAN DEFAULT FALSE,        -- anomaly flag
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_login_logs_email ON login_logs(email);
+CREATE INDEX IF NOT EXISTS idx_login_logs_created ON login_logs(created_at DESC);
 ```

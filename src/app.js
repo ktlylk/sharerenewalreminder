@@ -67,6 +67,23 @@ export function createApp(appEl) {
     appEl.appendChild(nav.root);
     appEl.appendChild(contentArea);
 
+    // Floating Help Button (bottom-right corner)
+    const helpFab = document.createElement('a');
+    helpFab.href = '/docs/USER_GUIDE.html';
+    helpFab.target = '_blank';
+    helpFab.rel = 'noopener';
+    helpFab.className = 'help-fab';
+    helpFab.title = 'Hướng dẫn sử dụng';
+    helpFab.setAttribute('aria-label', 'Mở hướng dẫn sử dụng');
+    helpFab.innerHTML = `
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+    `;
+    appEl.appendChild(helpFab);
+
     // Register routes
     addRoute('/', () => createDashboardPage());
     addRoute('/login', () => createLoginPage());
@@ -91,6 +108,7 @@ export function createApp(appEl) {
         nav.root.style.display = onLoginPage ? 'none' : '';
         topbar.root.style.display = onLoginPage ? 'none' : '';
         contentArea.style.marginLeft = onLoginPage ? '0' : '';
+        helpFab.style.display = onLoginPage ? 'none' : '';
     }
 
     // Listen for auth state changes — always update nav user section

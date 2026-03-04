@@ -48,7 +48,7 @@ git push origin feature/settings-export-import
 | Output Directory | `dist` |
 | Install Command | `npm install` |
 
-4. **Chưa vội nhấn Deploy** — cần thêm Environment Variables trước (Bước 3)
+1. **Chưa vội nhấn Deploy** — cần thêm Environment Variables trước (Bước 3)
 
 ### Cách 2: Qua CLI
 
@@ -121,12 +121,15 @@ VAPID_SUBJECT         = mailto:admin@allship.vn
 ## Bước 5: Deploy
 
 ### Lần đầu (nếu dùng Dashboard)
+
 Nhấn **Deploy** sau khi đã thêm đủ env vars.
 
 ### Các lần sau
+
 ```bash
 git push origin main
 ```
+
 Vercel sẽ tự động build và deploy khi có push mới.
 
 ---
@@ -180,3 +183,5 @@ Value: cname.vercel-dns.com
 | `VITE_VAPID_PUBLIC_KEY` | Tự tạo (đã có) | Frontend + Build |
 | `VAPID_PRIVATE_KEY` | Tự tạo (đã có) | Backend only |
 | `VAPID_SUBJECT` | Tự tạo (đã có) | Backend only |
+| `SMTP_USER` | Gmail address | Backend only |
+| `SMTP_PASS` | Gmail App Password | Backend only |

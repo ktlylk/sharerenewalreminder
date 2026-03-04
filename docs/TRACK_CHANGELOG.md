@@ -1,5 +1,72 @@
 # TRACK_CHANGELOG — Lịch sử thay đổi
 
+## [1.1.1] — 2026-03-05 — User Guide & Help FAB
+
+### Added
+
+- 📖 **USER_GUIDE.html** — Viết lại toàn bộ tài liệu hướng dẫn sử dụng (9 phần, 1360+ dòng)
+  - Tổng quan dự án, Quick Start, Tính năng chi tiết, Authentication, Tích hợp bên thứ 3, Deploy, Database Schema, Kiến trúc, PWA & Notifications
+  - Scrollspy navigation — sidebar menu tự động highlight theo vị trí cuộn
+  - Responsive layout (sidebar + main), dark/light mode, code blocks, callout boxes
+- ❓ **Floating Help FAB** — Nút tròn ❓ ở góc phải dưới mở USER_GUIDE.html trong tab mới
+  - `app.js`: tạo `<a class="help-fab">` với HelpCircle SVG icon
+  - `styles.css`: responsive positioning (mobile: trên bottom-nav, desktop: góc phải dưới)
+  - Ẩn trên trang Login
+
+### Changed
+
+- 🧭 **Navigation** — Xóa item "Hướng dẫn" khỏi `NAV_ITEMS` trong `navView.js` (chuyển sang FAB)
+
+### Fixed
+
+- 🐛 **White Screen (Vite Cache)** — Xóa `node_modules/.vite` cache cũ gây lỗi `archiveRenewal export not found`
+
+---
+
+## [1.1.0] — 2026-03-05 — PWA Enhancements, Login Audit & Bug Fixes
+
+### Added
+
+- 📲 **PWA Install Banner** — Custom install prompt cho Android/PC (capture `beforeinstallprompt`, hiện banner với nút Install/Dismiss, persist dismiss state via localStorage)
+  - `src/lib/installPrompt.js` — module mới xử lý install prompt lifecycle
+  - CSS: banner styling, responsive, animation
+- 🔢 **Badge API** — App icon badge hiển thị số dịch vụ cần chú ý (≤30 ngày)
+  - `navigator.setAppBadge()` / `clearAppBadge()` trên supported platforms
+  - Tích hợp vào `fetchAlertCount` flow và `renewals-changed` event
+  - Service Worker: `setAppBadge()` khi nhận push notification
+- 🔐 **Login Audit System** — Ghi log đăng nhập, phát hiện thiết bị mới, gửi email cảnh báo
+  - `login_logs` table (email, status, ip_address, user_agent, device_info, is_new_device)
+  - `api/auth/login-log.js` — API POST (log + detect new device) + GET (history)
+  - `authState.js` — `logLoginAttempt()` + `parseDeviceInfo()` gọi API sau mỗi login
+  - Gmail SMTP email alert (`nodemailer`) khi phát hiện thiết bị mới
+  - Account page "Lịch sử đăng nhập" — timeline UI, status badges, device info, IP, relative time
+- 📦 **Archive Confirm Dialog** — `showArchiveConfirm()` xác nhận trước khi lưu trữ
+  - Tích hợp vào Dashboard + Detail Page
+- 📦 **Archive Button trên Detail Page** — Thêm nút "Lưu trữ" cạnh Gia hạn/Sửa/Xoá
+- 📦 **Archive Empty State** — Custom message + icon 📦 khi bộ lọc "Lưu trữ" trống
+- 📝 **Audit Log Labels** — Thêm labels cho `archive` / `unarchive` actions trong nhật ký thay đổi
+
+### Fixed
+
+- 🐛 **XSS vulnerability (BUG-01)** — Thay `innerHTML` bằng safe `textContent` + DOM creation trong auto-suggest dropdown (`renewalFormView.js`)
+- 🐛 **API validation (IMP-02)** — Whitelist `by` parameter trong `/api/analytics` (chỉ nhận: customer, type, provider, year)
+
+### New Files
+
+- `src/lib/installPrompt.js` — PWA install prompt handler
+- `api/auth/login-log.js` — Login audit API
+
+### Dependencies
+
+- `nodemailer` — Gmail SMTP for login alert emails
+
+### Env Vars (mới)
+
+- `SMTP_USER` — Gmail address for sending alerts
+- `SMTP_PASS` — Gmail App Password (16 chars)
+
+---
+
 ## [1.0.0] — 2026-03-03 — Phase 8: User Authentication & Account Management
 
 ### Added

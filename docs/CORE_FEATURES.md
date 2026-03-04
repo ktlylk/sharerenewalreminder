@@ -305,6 +305,8 @@ ORDER BY created_at DESC;
 | `update` | Sửa bất kỳ field nào | `{ [field]: { old, new } }` |
 | `delete` | Chuyển vào thùng rác | `null` |
 | `restore` | Khôi phục từ thùng rác | `null` |
+| `archive` | Lưu trữ dịch vụ | `null` |
+| `unarchive` | Bỏ lưu trữ | `null` |
 
 ### UI (in Detail View)
 
@@ -449,6 +451,7 @@ npm run seed:clear     # Xóa tất cả + thêm 20 items
 | **Thông tin tài khoản** | Hiển thị email đang đăng nhập |
 | **Đổi mật khẩu** | 2-step: verify current → enter new + confirm |
 | **Đổi email** | Nhập email mới → gửi link xác minh |
+| **Lịch sử đăng nhập** | Timeline 20 lần login gần nhất, device info, IP, badges |
 | **Đăng xuất** | Button đăng xuất → redirect `/login` |
 
 ### Change Password — 2 Step Flow
@@ -465,3 +468,93 @@ npm run seed:clear     # Xóa tất cả + thêm 20 items
 | **Collapsible sections** | Settings sections có chevron toggle, click to expand/collapse |
 | **Section mặc định** | Theme = mở, Notifications = đóng, Data = đóng, About = đóng |
 
+---
+
+## F16 — Login Audit & Alert ✅
+
+**Mô tả**: Ghi log mọi lần đăng nhập, phát hiện thiết bị mới, gửi email cảnh báo.
+
+### Database — `login_logs`
+
+| Column | Type | Mô tả |
+|---|---|---|
+| `id` | UUID PK | Auto-generated |
+| `email` | TEXT | Email đăng nhập |
+| `status` | TEXT | `'success'` hoặc `'failed'` |
+| `ip_address` | TEXT | IP từ request headers |
+| `user_agent` | TEXT | Raw user agent string |
+| `device_info` | TEXT | Parsed: "Chrome / Windows" |
+| `is_new_device` | BOOLEAN | True nếu IP + UA chưa từng thấy |
+| `created_at` | TIMESTAMPTZ | Thời gian đăng nhập |
+
+### API — `api/auth/login-log.js`
+
+| Method | Auth? | Mô tả |
+|---|---|---|
+| `POST` | Không | Ghi log (gọi từ frontend sau login) |
+| `GET` | JWT | Lấy login history cho user hiện tại |
+
+### New Device Detection
+
+- So sánh `(email + ip_address + user_agent)` với các records `status = 'success'` trước đó
+- Nếu không match → `is_new_device = true`
+- Gửi email cảnh báo qua **Gmail SMTP** (`nodemailer`)
+
+### Email Alert
+
+- Template HTML: icon ⚠️, bảng chi tiết (email, thiết bị, IP, thời gian)
+- Hướng dẫn user đổi mật khẩu nếu không phải họ
+- Env vars: `SMTP_USER`, `SMTP_PASS`
+
+### Login History UI (Account Page)
+
+- Section "Lịch sử đăng nhập" — `loadLoginHistory(accessToken)`
+- Timeline items: status dot (✓/✕), badge (Thành công/Thất bại), "⚠ Thiết bị mới"
+- Device info + IP + relative time (vừa xong, 5 phút trước, 2 ngày trước...)
+- Max 20 items, hover tooltip full timestamp
+
+---
+
+## F17 — Archive Management ✅
+
+**Mô tả**: Lưu trữ dịch vụ không cần gia hạn. Khác với Trash (xóa, 45 ngày grace period).
+
+### Actions
+
+| Action | Trigger | Mô tả |
+|---|---|---|
+| **Archive** | Nút 📦 trên card (Dashboard) + Detail Page | `UPDATE SET archived_at = NOW()` |
+| **Unarchive** | Trong bộ lọc "Lưu trữ" | `UPDATE SET archived_at = NULL` |
+
+### UI
+
+- **Confirm dialog**: `showArchiveConfirm()` trước khi archive
+- **Filter**: Chip "Lưu trữ" trong bộ lọc trạng thái
+- **Empty state**: Custom message + icon 📦 khi không có items lưu trữ
+- **Detail Page**: Nút "Lưu trữ" trong header actions
+
+### Audit Log
+
+- Actions tracked: `archive`, `unarchive`
+- Labels + colors + icons trong `ACTION_LABELS`
+
+---
+
+## F18 — User Guide & Help FAB ✅
+
+**Mô tả**: Tài liệu hướng dẫn sử dụng tích hợp trực tiếp trong app với nút truy cập nhanh.
+
+### USER_GUIDE.html
+
+- File HTML tĩnh tại `docs/USER_GUIDE.html` (9 phần, 1360+ dòng)
+- Nội dung: Tổng quan, Quick Start, Tính năng, Authentication, Tích hợp bên thứ 3, Deploy, DB Schema, Kiến trúc, PWA
+- Scrollspy navigation — sidebar menu auto-highlight theo vị trí cuộn
+- Responsive 2-column layout (sidebar + main), dual theme, code blocks, callout boxes
+
+### Floating Help FAB
+
+- Nút tròn ❓ (HelpCircle SVG) tại góc phải dưới
+- Click → mở `USER_GUIDE.html` trong tab mới (`target="_blank"`)
+- Mobile: `bottom: 80px` (trên bottom-nav) | Desktop: `bottom: 28px`
+- Ẩn trên trang Login (`updateShellVisibility`)
+- CSS: `.help-fab` — `position: fixed`, `z-index: 49`, hover scale + shadow animation

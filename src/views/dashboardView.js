@@ -14,7 +14,7 @@ const SERVICE_TYPES = [
     { value: 'hosting', label: 'Hosting' },
     { value: 'ssl', label: 'SSL' },
     { value: 'email', label: 'Email' },
-    { value: 'storage', label: 'Lưu trữ' },
+    { value: 'storage', label: 'Storage' },
     { value: 'other', label: 'Khác' },
 ];
 

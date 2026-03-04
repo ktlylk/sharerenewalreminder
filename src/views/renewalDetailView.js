@@ -124,7 +124,7 @@ export function createRenewalDetailView(props) {
         infoGrid.className = 'detail-info-grid';
 
         const typeIcon = typeIcons[renewal.type] || typeIcons.other;
-        const typeLabel = { domain: 'Domain', hosting: 'Hosting', ssl: 'SSL', email: 'Email', storage: 'Lưu trữ', other: 'Khác' }[renewal.type] || renewal.type;
+        const typeLabel = { domain: 'Domain', hosting: 'Hosting', ssl: 'SSL', email: 'Email', storage: 'Storage', other: 'Khác' }[renewal.type] || renewal.type;
 
         const fields = [
             { label: 'Loại dịch vụ', value: typeLabel, iconDef: typeIcon },
