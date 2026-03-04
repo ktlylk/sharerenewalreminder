@@ -110,12 +110,16 @@ Cập nhật các giá trị:
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 
-# Web Push — VAPID Keys (Phase 5)
-VAPID_PUBLIC_KEY=your-public-key
-VAPID_PRIVATE_KEY=your-private-key
-VAPID_EMAIL=mailto:you@example.com
+# Backend only (cho Vercel env vars)
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_KEY=your-service-role-key
 
-# Telegram Bot (Phase 5)
+# Web Push — VAPID Keys
+VITE_VAPID_PUBLIC_KEY=your-public-key
+VAPID_PRIVATE_KEY=your-private-key
+VAPID_SUBJECT=mailto:you@example.com
+
+# Telegram Bot (optional)
 TELEGRAM_BOT_TOKEN=your-bot-token
 TELEGRAM_CHAT_ID=your-chat-id
 ```
@@ -130,7 +134,31 @@ npm run dev
 
 App sẽ chạy tại `http://localhost:5173`
 
-### Bước 7: Deploy lên Vercel (Optional)
+### Bước 7: Cấu hình Custom SMTP (Khuyến nghị cho Production)
+
+Supabase free plan giới hạn **2 emails/giờ** qua built-in SMTP. Để bỏ giới hạn này (cần cho login OTP 2FA), cấu hình SMTP riêng:
+
+1. Vào **Supabase Dashboard** → **Authentication** → **SMTP Settings**
+2. Bật **Enable Custom SMTP**
+3. Điền thông tin (ví dụ Gmail):
+
+| Field | Giá trị |
+| --- | --- |
+| Host | `smtp.gmail.com` |
+| Port | `465` |
+| Username | email Gmail |
+| Password | App Password (16 ký tự) |
+| Sender email | email Gmail |
+| Sender name | `Renewal Reminder` |
+
+> **Gmail App Password**: Google Account → Security → 2-Step Verification → App Passwords → Generate
+
+**Test SMTP** (optional):
+```bash
+node test-smtp.js   # Sửa email/password trong file trước khi chạy
+```
+
+### Bước 8: Deploy lên Vercel (Optional)
 
 ```bash
 # Cài Vercel CLI
@@ -266,7 +294,7 @@ renewreminder/
 
 ## ✨ Tính năng
 
-### Core (Phase 3 — ✅ Done)
+### Core (Phase 1–3 — ✅ Done)
 
 | # | Tính năng | Mô tả |
 | --- | --- | --- |
@@ -276,7 +304,7 @@ renewreminder/
 | 4 | 🔄 Gia hạn | Modal gia hạn với auto-calculate ngày mới, lưu lịch sử |
 | 5 | 📜 History | Bảng lịch sử gia hạn chi tiết cho từng item |
 
-### Advanced (Phase 4–6 — Planned)
+### Advanced (Phase 4–6 — ✅ Done)
 
 | # | Tính năng | Mô tả |
 | --- | --- | --- |
@@ -286,6 +314,8 @@ renewreminder/
 | 9 | 📊 Cost Analytics | Thống kê chi phí theo tháng/năm/khách |
 | 10 | 💾 Export/Import | Backup và khôi phục dữ liệu JSON |
 | 11 | ⚙️ Settings | Cấu hình kênh thông báo Push/Telegram |
+| 12 | 🔐 Authentication | Login 2FA (Password + OTP email), session tự động |
+| 13 | 👤 Account | Đổi mật khẩu, đổi email, quản lý tài khoản |
 
 ---
 
@@ -320,9 +350,10 @@ Xem chi tiết tại [`docs/TRACK_BLUEPRINT.md`](docs/TRACK_BLUEPRINT.md)
 | Phase 1 | Foundation (Vite + Tailwind + Router) | ✅ Hoàn tất |
 | Phase 2 | Database + API | ✅ Hoàn tất |
 | Phase 3 | Core UI (Dashboard, CRUD, Search) | ✅ Hoàn tất |
-| Phase 4 | Advanced (Analytics, Export, Settings) | ⏳ Chưa bắt đầu |
-| Phase 5 | Notifications (Push + Telegram + Cron) | ⏳ Chưa bắt đầu |
-| Phase 6 | Polish & Deploy | ⏳ Chưa bắt đầu |
+| Phase 4 | Advanced (Analytics, Export, Settings) | ✅ Hoàn tất |
+| Phase 5 | Auth + Trash + Account | ✅ Hoàn tất |
+| Phase 6 | Notifications (Push + Telegram + Cron) | ✅ Hoàn tất |
+| Phase 7 | Polish & Deploy | ✅ Hoàn tất |
 
 ---
 
@@ -336,6 +367,8 @@ Xem chi tiết tại [`docs/TRACK_BLUEPRINT.md`](docs/TRACK_BLUEPRINT.md)
 | ADR-004 | Dual Notification | Push + Telegram cho đa kênh |
 | ADR-005 | Vanilla JS | Nhẹ, nhanh, không framework overhead |
 | ADR-006 | Tailwind v4 + Lucide + Shoelace | Modern CSS, SVG icons, Web Components |
+| ADR-007 | 2FA (Password + OTP) | Bảo mật cao, chống truy cập trái phép |
+| ADR-008 | Custom SMTP (Gmail) | Bỏ giới hạn 2 emails/giờ của Supabase free plan |
 
 ---
 
