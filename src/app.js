@@ -104,6 +104,11 @@ export function createApp(appEl) {
         });
         topbar.updateUser(state.user);
         updateShellVisibility();
+
+        // Refresh notification badge only when authenticated
+        if (state.step === 'authenticated') {
+            topbar.refreshNotifications();
+        }
     });
 
     // Initialize router
@@ -125,9 +130,6 @@ export function createApp(appEl) {
     fetchAlertCount().then(count => {
         nav.update({ currentRoute: getCurrentRoute(), alertCount: count });
     });
-
-    // Fetch notification center data (bell badge)
-    topbar.refreshNotifications();
 
     // Sync topbar theme icon when theme changes from Settings page
     window.addEventListener('theme-changed', () => {
