@@ -3,7 +3,7 @@
  * Manages: password change (2-step verify), email change, logout
  */
 import { createAccountView } from '../views/accountView.js';
-import { changePassword, changeEmail, verifyPassword, getUser, signOut } from '../lib/authState.js';
+import { changePassword, changeEmail, verifyPassword, getUser, getAccessToken, signOut } from '../lib/authState.js';
 import { navigate } from '../lib/router.js';
 import { showToast } from '../lib/toast.js';
 
@@ -47,6 +47,12 @@ export function createAccountPage() {
     const user = getUser();
     if (user) {
         accountView.setUserEmail(user.email);
+    }
+
+    // Load login history
+    const token = getAccessToken();
+    if (token) {
+        accountView.loadLoginHistory(token);
     }
 
     return { root: accountView.root };

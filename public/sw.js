@@ -136,7 +136,12 @@ self.addEventListener('push', (event) => {
     };
 
     event.waitUntil(
-        self.registration.showNotification(payload.title, options)
+        self.registration.showNotification(payload.title, options).then(() => {
+            // Set app badge for platforms that support it (Windows/macOS/iOS)
+            if ('setAppBadge' in navigator) {
+                navigator.setAppBadge().catch(() => { });
+            }
+        })
     );
 });
 

@@ -1,6 +1,6 @@
 /**
  * Account View — UI for account management
- * Sections: Profile info, Change Password (2-step), Change Email, Logout
+ * Sections: Profile info, Change Password (2-step), Change Email, Login History, Logout
  * Props: { onVerifyPassword, onChangePassword, onChangeEmail, onLogout }
  */
 import { icon, icons } from '../icons.js';
@@ -99,6 +99,19 @@ export function createAccountView(props) {
                 </div>
             </div>
 
+            <!-- Login History Section -->
+            <div class="settings-section">
+                <div class="settings-section-header">
+                    <span id="icon-login-history"></span>
+                    <h2 class="settings-section-title">Lịch sử đăng nhập</h2>
+                </div>
+                <div class="settings-section-body" id="login-history-container">
+                    <div class="loading-state" style="padding: 24px">
+                        <sl-spinner style="font-size: 1.5rem"></sl-spinner>
+                    </div>
+                </div>
+            </div>
+
             <!-- Logout Section -->
             <div class="settings-section">
                 <div class="settings-section-body" style="padding: 16px 20px;">
@@ -119,6 +132,8 @@ export function createAccountView(props) {
     requestAnimationFrame(() => {
         const el = root.querySelector('#icon-account-user');
         if (el) el.appendChild(icon(icons.user, 20));
+        const historyIcon = root.querySelector('#icon-login-history');
+        if (historyIcon) historyIcon.appendChild(icon(icons.history, 20));
     });
 
     // Password toggle buttons
@@ -255,5 +270,121 @@ export function createAccountView(props) {
         if (el) el.textContent = email;
     }
 
-    return { root, setUserEmail };
+    async function loadLoginHistory(accessToken) {
+        const container = root.querySelector('#login-history-container');
+        if (!container) return;
+        try {
+            const response = await fetch('/api/auth/login-log?limit=20', {
+                headers: { 'Authorization': `Bearer ${accessToken}` },
+            });
+            const { data } = await response.json();
+            renderLoginHistory(container, data || []);
+        } catch {
+            container.innerHTML = '<div style="text-align:center;padding:16px;color:var(--color-text-muted);font-size:13px">Không thể tải lịch sử đăng nhập</div>';
+        }
+    }
+
+    return { root, setUserEmail, loadLoginHistory };
+}
+
+/**
+ * Load and render login history into the container
+ * Called from accountPage.js after view creation
+ */
+function renderLoginHistory(container, logs) {
+    container.innerHTML = '';
+
+    if (!logs || logs.length === 0) {
+        container.innerHTML = `
+            <div style="text-align: center; padding: 24px; color: var(--color-text-muted); font-size: 13px">
+                Chưa có lịch sử đăng nhập
+            </div>
+        `;
+        return;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'login-history-list';
+
+    logs.forEach(log => {
+        const item = document.createElement('div');
+        item.className = 'login-history-item';
+        if (log.is_new_device) item.classList.add('new-device');
+
+        const statusColor = log.status === 'success' ? 'var(--color-safe)' : 'var(--color-overdue)';
+        const statusText = log.status === 'success' ? 'Thành công' : 'Thất bại';
+        const statusIcon = log.status === 'success' ? '✓' : '✕';
+
+        // Status dot
+        const dot = document.createElement('div');
+        dot.className = 'login-history-dot';
+        dot.style.background = statusColor;
+        dot.textContent = statusIcon;
+
+        // Content
+        const content = document.createElement('div');
+        content.className = 'login-history-content';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'login-history-top';
+
+        const badge = document.createElement('span');
+        badge.className = 'login-history-badge';
+        badge.style.color = statusColor;
+        badge.style.background = statusColor.replace(')', ', 0.1)');
+        badge.textContent = statusText;
+
+        if (log.is_new_device) {
+            const newBadge = document.createElement('span');
+            newBadge.className = 'login-history-badge';
+            newBadge.style.color = '#F59E0B';
+            newBadge.style.background = 'rgba(245,158,11,0.1)';
+            newBadge.textContent = '⚠ Thiết bị mới';
+            topRow.appendChild(newBadge);
+        }
+
+        topRow.appendChild(badge);
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'login-history-time';
+        timeEl.textContent = formatTimeAgo(log.created_at);
+        timeEl.title = new Date(log.created_at).toLocaleString('vi-VN');
+        topRow.appendChild(timeEl);
+
+        const meta = document.createElement('div');
+        meta.className = 'login-history-meta';
+
+        const parts = [];
+        if (log.device_info) parts.push(log.device_info);
+        if (log.ip_address && log.ip_address !== 'unknown') parts.push(`IP: ${log.ip_address}`);
+        meta.textContent = parts.join(' • ');
+
+        content.appendChild(topRow);
+        content.appendChild(meta);
+
+        item.appendChild(dot);
+        item.appendChild(content);
+        list.appendChild(item);
+    });
+
+    container.appendChild(list);
+}
+
+/**
+ * Format timestamp as relative time (Vietnamese)
+ */
+function formatTimeAgo(dateStr) {
+    const now = Date.now();
+    const date = new Date(dateStr).getTime();
+    const diff = Math.floor((now - date) / 1000);
+
+    if (diff < 60) return 'Vừa xong';
+    if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
+    if (diff < 604800) return `${Math.floor(diff / 86400)} ngày trước`;
+
+    return new Date(dateStr).toLocaleDateString('vi-VN', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+    });
 }

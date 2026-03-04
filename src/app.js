@@ -17,6 +17,7 @@ import { createLoginPage } from './pages/loginPage.js';
 import { toggleTheme } from './lib/theme.js';
 import { checkAuth } from './lib/authGuard.js';
 import { onAuthChange, isAuthenticated, getUser, signOut as authSignOut } from './lib/authState.js';
+import { initInstallPrompt } from './lib/installPrompt.js';
 import { supabase } from './api.js';
 
 /**
@@ -129,7 +130,19 @@ export function createApp(appEl) {
     // Fetch alert count for nav badge
     fetchAlertCount().then(count => {
         nav.update({ currentRoute: getCurrentRoute(), alertCount: count });
+        updateAppBadge(count);
     });
+
+    // Re-fetch badge when renewals change (archive/unarchive/delete)
+    window.addEventListener('renewals-changed', () => {
+        fetchAlertCount().then(count => {
+            nav.update({ currentRoute: getCurrentRoute(), alertCount: count });
+            updateAppBadge(count);
+        });
+    });
+
+    // Initialize PWA install prompt (Android/PC)
+    initInstallPrompt();
 
     // Sync topbar theme icon when theme changes from Settings page
     window.addEventListener('theme-changed', () => {
@@ -156,5 +169,20 @@ async function fetchAlertCount() {
         return count || 0;
     } catch {
         return 0;
+    }
+}
+
+/**
+ * Update the app icon badge (Windows/macOS/iOS)
+ * Uses the Badging API — no-op if not supported
+ * @param {number} count
+ */
+function updateAppBadge(count) {
+    if ('setAppBadge' in navigator) {
+        if (count > 0) {
+            navigator.setAppBadge(count).catch(() => { });
+        } else {
+            navigator.clearAppBadge().catch(() => { });
+        }
     }
 }

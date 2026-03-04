@@ -6,12 +6,12 @@
 import { createRenewalDetailView } from '../views/renewalDetailView.js';
 import { createRenewFormView } from '../views/renewFormView.js';
 import { createRenewalFormView } from '../views/renewalFormView.js';
-import { fetchRenewalById, updateRenewal, deleteRenewal } from '../fetchers/renewalsFetcher.js';
+import { fetchRenewalById, updateRenewal, deleteRenewal, archiveRenewal, unarchiveRenewal } from '../fetchers/renewalsFetcher.js';
 import { fetchHistory, createRenewRecord } from '../fetchers/historyFetcher.js';
 import { fetchAuditLog } from '../fetchers/auditFetcher.js';
 import { navigate } from '../lib/router.js';
 import { showToast } from '../lib/toast.js';
-import { showDeleteConfirm } from '../lib/confirmDialog.js';
+import { showDeleteConfirm, showArchiveConfirm } from '../lib/confirmDialog.js';
 
 export function createRenewalDetailPage({ id }) {
     // === STATE ===
@@ -47,6 +47,20 @@ export function createRenewalDetailPage({ id }) {
         } catch (err) {
             console.error('Delete failed:', err);
             showToast('Xóa thất bại', 'danger');
+        }
+    };
+
+    const onArchive = async (renewalId) => {
+        const confirmed = await showArchiveConfirm();
+        if (!confirmed) return;
+        try {
+            await archiveRenewal(renewalId);
+            showToast('Đã lưu trữ dịch vụ', 'success');
+            window.dispatchEvent(new CustomEvent('renewals-changed'));
+            navigate('/');
+        } catch (err) {
+            console.error('Archive failed:', err);
+            showToast('Lưu trữ thất bại', 'danger');
         }
     };
 
@@ -97,6 +111,7 @@ export function createRenewalDetailPage({ id }) {
         onRenew,
         onEdit,
         onDelete,
+        onArchive,
     });
 
     const renewView = createRenewFormView({

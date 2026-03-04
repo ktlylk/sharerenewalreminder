@@ -1,7 +1,7 @@
 /**
  * Renewal Detail View — Full detail view for a single renewal
  * Shows: summary card, action buttons, history section
- * Props: { onRenew(id), onEdit(id), onDelete(id), onBack(), onViewHistory(id) }
+ * Props: { onRenew(id), onEdit(id), onDelete(id), onArchive(id), onBack(), onViewHistory(id) }
  */
 import { icon, icons, typeIcons } from '../icons.js';
 import { formatDate, formatCountdown, formatDateTime } from '../lib/formatDate.js';
@@ -92,9 +92,11 @@ export function createRenewalDetailView(props) {
 
         const renewBtn = createActionButton('Gia hạn', 'success', icons.refresh, () => props.onRenew(renewal.id));
         const editBtn = createActionButton('Sửa', 'default', icons.edit, () => props.onEdit(renewal.id));
+        const archiveBtn = createActionButton('Lưu trữ', 'neutral', icons.package, () => props.onArchive?.(renewal.id));
         const deleteBtn = createActionButton('Xóa', 'danger', icons.trash, () => props.onDelete(renewal.id));
         headerActions.appendChild(renewBtn);
         headerActions.appendChild(editBtn);
+        headerActions.appendChild(archiveBtn);
         headerActions.appendChild(deleteBtn);
 
         // Detail card
@@ -345,6 +347,8 @@ const ACTION_LABELS = {
     update: { text: 'Chỉnh sửa', color: 'var(--color-notice)', icon: '✎' },
     renew: { text: 'Gia hạn', color: 'var(--color-primary)', icon: '↻' },
     delete: { text: 'Xóa', color: 'var(--color-overdue)', icon: '✕' },
+    archive: { text: 'Lưu trữ', color: 'var(--color-info)', icon: '📦' },
+    unarchive: { text: 'Khôi phục', color: 'var(--color-safe)', icon: '↩' },
 };
 
 /**

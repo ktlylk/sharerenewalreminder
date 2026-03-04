@@ -12,7 +12,7 @@ import { toggleTheme } from '../lib/theme.js';
 import { navigate } from '../lib/router.js';
 import { daysRemaining } from '../lib/formatDate.js';
 import { showToast } from '../lib/toast.js';
-import { showDeleteConfirm } from '../lib/confirmDialog.js';
+import { showDeleteConfirm, showArchiveConfirm } from '../lib/confirmDialog.js';
 import { loadPersistedState, persistState } from '../lib/filterPersistence.js';
 import { fetchSettings } from '../fetchers/settingsFetcher.js';
 
@@ -117,6 +117,7 @@ export function createDashboardPage() {
             };
             applyFilters();
             showToast('Đã chuyển vào thùng rác', 'success');
+            window.dispatchEvent(new CustomEvent('renewals-changed'));
         } catch (err) {
             console.error('Delete failed:', err);
             showToast('Xóa thất bại', 'danger');
@@ -124,11 +125,14 @@ export function createDashboardPage() {
     };
 
     const onArchive = async (id) => {
+        const confirmed = await showArchiveConfirm();
+        if (!confirmed) return;
         try {
             await archiveRenewal(id);
             state = { ...state, renewals: state.renewals.map(r => r.id === id ? { ...r, archived_at: new Date().toISOString() } : r) };
             applyFilters();
             showToast('Đã lưu trữ dịch vụ', 'success');
+            window.dispatchEvent(new CustomEvent('renewals-changed'));
         } catch (err) {
             console.error('Archive failed:', err);
             showToast('Lưu trữ thất bại', 'danger');
@@ -141,6 +145,7 @@ export function createDashboardPage() {
             state = { ...state, renewals: state.renewals.map(r => r.id === id ? { ...r, archived_at: null } : r) };
             applyFilters();
             showToast('Đã khôi phục dịch vụ', 'success');
+            window.dispatchEvent(new CustomEvent('renewals-changed'));
         } catch (err) {
             console.error('Unarchive failed:', err);
             showToast('Khôi phục thất bại', 'danger');

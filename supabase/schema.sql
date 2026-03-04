@@ -133,6 +133,21 @@ CREATE POLICY "Service role full access push subscriptions"
     USING (true)
     WITH CHECK (true);
 
+-- 7. login_logs — tracks login attempts
+CREATE TABLE IF NOT EXISTS login_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'success',     -- 'success' | 'failed'
+    ip_address TEXT,
+    user_agent TEXT,
+    device_info TEXT,                           -- parsed browser/OS summary
+    is_new_device BOOLEAN DEFAULT FALSE,        -- anomaly flag
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_login_logs_email ON login_logs(email);
+CREATE INDEX IF NOT EXISTS idx_login_logs_created ON login_logs(created_at DESC);
+
 -- ============================================
 -- Seed data
 -- ============================================

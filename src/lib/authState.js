@@ -102,6 +102,7 @@ export async function signIn(email, password) {
             if (error) {
                 authState = { ...authState, loading: false, error: translateError(error.message) };
                 notify();
+                logLoginAttempt(email, 'failed');
                 return { error: authState.error };
             }
 
@@ -115,6 +116,7 @@ export async function signIn(email, password) {
                 session: data.session,
             };
             notify();
+            logLoginAttempt(email, 'success');
             return { error: null };
         }
 
@@ -129,6 +131,7 @@ export async function signIn(email, password) {
             _suppressEvents = false;
             authState = { ...authState, loading: false, error: translateError(error.message) };
             notify();
+            logLoginAttempt(email, 'failed');
             return { error: authState.error };
         }
 
@@ -208,6 +211,7 @@ export async function verifyOtp(token) {
             session: data.session,
         };
         notify();
+        logLoginAttempt(data.user?.email || authState.pendingEmail, 'success');
         return { error: null };
     } catch (err) {
         authState = { ...authState, loading: false, error: 'Mã OTP không hợp lệ' };
@@ -340,6 +344,58 @@ export const getSession = () => authState.session;
 export const isAuthenticated = () => !!authState.session;
 export const getAuthState = () => ({ ...authState });
 export const getAccessToken = () => authState.session?.access_token || null;
+
+// ============================================
+// Login Audit
+// ============================================
+
+/**
+ * Parse user agent into readable device info
+ */
+function parseDeviceInfo() {
+    const ua = navigator.userAgent;
+    let browser = 'Unknown';
+    let os = 'Unknown';
+
+    // Detect browser
+    if (ua.includes('Chrome') && !ua.includes('Edg')) browser = 'Chrome';
+    else if (ua.includes('Edg')) browser = 'Edge';
+    else if (ua.includes('Firefox')) browser = 'Firefox';
+    else if (ua.includes('Safari') && !ua.includes('Chrome')) browser = 'Safari';
+    else if (ua.includes('Opera') || ua.includes('OPR')) browser = 'Opera';
+
+    // Detect OS
+    if (ua.includes('Windows')) os = 'Windows';
+    else if (ua.includes('Mac OS')) os = 'macOS';
+    else if (ua.includes('Android')) os = 'Android';
+    else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
+    else if (ua.includes('Linux')) os = 'Linux';
+
+    return `${browser} / ${os}`;
+}
+
+/**
+ * Log a login attempt to the server
+ * Non-blocking — errors are silently caught
+ * @param {string} email
+ * @param {'success'|'failed'} status
+ */
+async function logLoginAttempt(email, status) {
+    try {
+        await fetch('/api/auth/login-log', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email,
+                status,
+                user_agent: navigator.userAgent,
+                device_info: parseDeviceInfo(),
+            }),
+        });
+    } catch {
+        // Non-critical — don't block auth flow
+    }
+}
 
 // ============================================
 // Helpers

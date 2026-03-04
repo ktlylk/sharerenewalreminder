@@ -24,6 +24,23 @@ export function showDeleteConfirm() {
 }
 
 /**
+ * Show archive confirmation dialog
+ * @returns {Promise<boolean>}
+ */
+export function showArchiveConfirm() {
+    return showConfirmDialog({
+        label: 'Lưu trữ dịch vụ',
+        iconColor: '#6366F1',
+        iconBg: 'rgba(99,102,241,0.1)',
+        iconSvg: '<rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><path d="M4 10v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10"/><line x1="10" y1="16" x2="14" y2="16"/>',
+        message: 'Dịch vụ sẽ được lưu trữ.',
+        subMessage: 'Dịch vụ sẽ không hiển thị trong danh sách và không nhận thông báo. Bạn có thể khôi phục bất cứ lúc nào.',
+        confirmText: 'Lưu trữ',
+        confirmVariant: 'primary',
+    });
+}
+
+/**
  * Show permanent delete confirmation dialog (from trash)
  * @returns {Promise<boolean>}
  */

@@ -23,7 +23,8 @@ export function createRenewalListView(props) {
         // Empty state
         if (!filteredRenewals || filteredRenewals.length === 0) {
             const hasActiveFilter = state.searchQuery || (state.typeFilter && state.typeFilter !== 'all') || (state.statusFilter && state.statusFilter !== 'all');
-            root.appendChild(createEmptyState(hasActiveFilter));
+            const isArchiveFilter = state.statusFilter === 'archived';
+            root.appendChild(createEmptyState(hasActiveFilter, isArchiveFilter));
             return;
         }
 
@@ -80,25 +81,29 @@ export function createRenewalListView(props) {
     return { root, update };
 }
 
-function createEmptyState(hasFilter) {
+function createEmptyState(hasFilter, isArchiveFilter = false) {
     const el = document.createElement('div');
     el.className = 'empty-state';
 
     const emptyIcon = document.createElement('div');
     emptyIcon.className = 'empty-icon';
-    emptyIcon.appendChild(icon(icons.file, 36));
+    emptyIcon.appendChild(icon(isArchiveFilter ? icons.package : icons.file, 36));
     el.appendChild(emptyIcon);
 
     const title = document.createElement('div');
     title.className = 'empty-title';
-    title.textContent = hasFilter ? 'Không tìm thấy kết quả' : 'Chưa có mục nào';
+    title.textContent = isArchiveFilter
+        ? 'Chưa có dịch vụ nào được lưu trữ'
+        : hasFilter ? 'Không tìm thấy kết quả' : 'Chưa có mục nào';
     el.appendChild(title);
 
     const desc = document.createElement('div');
     desc.className = 'empty-description';
-    desc.textContent = hasFilter
-        ? 'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm'
-        : 'Bắt đầu bằng cách thêm domain, hosting, hoặc SSL cần theo dõi';
+    desc.textContent = isArchiveFilter
+        ? 'Bạn có thể lưu trữ các dịch vụ không muốn gia hạn bằng nút 📦 trên mỗi thẻ'
+        : hasFilter
+            ? 'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm'
+            : 'Bắt đầu bằng cách thêm domain, hosting, hoặc SSL cần theo dõi';
     el.appendChild(desc);
 
     return el;

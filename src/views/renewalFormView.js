@@ -72,6 +72,22 @@ export function createRenewalFormView(props) {
     let suggestCustomers = [];
     let suggestProviders = [];
 
+    function renderSuggestItems(dropdown, items, input) {
+        dropdown.innerHTML = '';
+        items.forEach(m => {
+            const item = document.createElement('div');
+            item.className = 'suggest-item';
+            item.textContent = m;
+            item.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                input.value = item.textContent;
+                dropdown.style.display = 'none';
+            });
+            dropdown.appendChild(item);
+        });
+        dropdown.style.display = 'block';
+    }
+
     function setupAutoSuggest(inputId, dropdownId, getList) {
         const input = root.querySelector(inputId);
         const dropdown = root.querySelector(dropdownId);
@@ -83,15 +99,7 @@ export function createRenewalFormView(props) {
             if (!val || list.length === 0) { dropdown.style.display = 'none'; return; }
             const matches = list.filter(s => s.toLowerCase().includes(val) && s.toLowerCase() !== val);
             if (matches.length === 0) { dropdown.style.display = 'none'; return; }
-            dropdown.innerHTML = matches.map(m => `<div class="suggest-item">${m}</div>`).join('');
-            dropdown.style.display = 'block';
-            dropdown.querySelectorAll('.suggest-item').forEach(item => {
-                item.addEventListener('mousedown', (e) => {
-                    e.preventDefault();
-                    input.value = item.textContent;
-                    dropdown.style.display = 'none';
-                });
-            });
+            renderSuggestItems(dropdown, matches, input);
         });
 
         input.addEventListener('sl-focus', () => {
@@ -99,15 +107,7 @@ export function createRenewalFormView(props) {
             const list = getList();
             const show = val ? list.filter(s => s.toLowerCase().includes(val)) : list;
             if (show.length > 0) {
-                dropdown.innerHTML = show.map(m => `<div class="suggest-item">${m}</div>`).join('');
-                dropdown.style.display = 'block';
-                dropdown.querySelectorAll('.suggest-item').forEach(item => {
-                    item.addEventListener('mousedown', (e) => {
-                        e.preventDefault();
-                        input.value = item.textContent;
-                        dropdown.style.display = 'none';
-                    });
-                });
+                renderSuggestItems(dropdown, show, input);
             }
         });
 

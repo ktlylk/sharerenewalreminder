@@ -14,6 +14,10 @@ async function handler(req, res) {
     }
 
     const { by } = req.query;
+    const VALID_BY = ['customer', 'type', 'provider', 'year'];
+    if (by && !VALID_BY.includes(by)) {
+        return res.status(400).json({ data: null, error: `Invalid 'by' param. Must be one of: ${VALID_BY.join(', ')}` });
+    }
 
     try {
         let data;
