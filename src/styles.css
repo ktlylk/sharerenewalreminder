@@ -293,6 +293,16 @@ a.breadcrumb-item:hover {
   display: inline-flex;
 }
 
+/* Hide desktop-only nav items on mobile/tablet */
+.nav-item-desktop-only {
+  display: none;
+}
+
+/* Hide nav user section on mobile/tablet */
+.nav-user {
+  display: none;
+}
+
 .nav-badge {
   position: absolute;
   top: -6px;
@@ -351,6 +361,21 @@ a.breadcrumb-item:hover {
     padding: 12px 16px;
     font-size: 14px;
     width: 100%;
+  }
+
+  /* Show desktop-only nav items on desktop */
+  .nav-item-desktop-only {
+    display: flex;
+  }
+
+  /* Show nav user section on desktop */
+  .nav-user {
+    display: flex;
+  }
+
+  /* Hide topbar user dropdown on desktop (sidebar handles it) */
+  .topbar-user-dropdown {
+    display: none;
   }
 }
 
@@ -3224,12 +3249,11 @@ sl-dialog::part(footer) {
   cursor: not-allowed;
 }
 
-/* Nav user section (sidebar) */
+/* Nav user section (sidebar — visibility controlled by responsive rules) */
 .nav-user {
   margin-top: auto;
   padding: 16px;
   border-top: 1px solid var(--color-border);
-  display: flex;
   flex-direction: column;
   gap: 8px;
 }
@@ -3274,4 +3298,27 @@ sl-dialog::part(footer) {
 .topbar-btn-logout:hover {
   color: #EF4444;
   background: rgba(239, 68, 68, 0.08);
+}
+
+/* Topbar user dropdown menu */
+.topbar-user-dropdown sl-menu {
+  min-width: 200px;
+}
+
+.topbar-menu-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.topbar-user-email-text {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+
+#topbar-menu-logout::part(base):hover {
+  color: #EF4444;
 }

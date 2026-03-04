@@ -42,7 +42,7 @@ export function createApp(appEl) {
         },
     });
 
-    // Top bar (global: theme toggle + add button)
+    // Top bar (global: theme toggle + user menu + add button)
     const topbar = createTopbarView({
         onThemeToggle: () => {
             toggleTheme();
@@ -50,6 +50,11 @@ export function createApp(appEl) {
         onAddClick: () => {
             navigate('/renewal/new');
         },
+        onLogout: async () => {
+            await authSignOut();
+            navigate('/login');
+        },
+        onNavigate: (path) => navigate(path),
     });
 
     // Content wrapper (topbar + main)
@@ -97,6 +102,7 @@ export function createApp(appEl) {
             currentRoute: getCurrentRoute(),
             user: state.user,
         });
+        topbar.updateUser(state.user);
         updateShellVisibility();
     });
 
@@ -106,8 +112,10 @@ export function createApp(appEl) {
     // Update nav active state + topbar title on route change
     const updateNav = () => {
         const route = getCurrentRoute();
-        nav.update({ currentRoute: route, user: getUser() });
+        const user = getUser();
+        nav.update({ currentRoute: route, user });
         topbar.updateTitle(route);
+        topbar.updateUser(user);
         updateShellVisibility();
     };
     window.addEventListener('popstate', updateNav);

@@ -9,7 +9,7 @@ const NAV_ITEMS = [
     { path: '/analytics', label: 'Analytics', iconDef: icons.chart },
     { path: '/trash', label: 'Thùng rác', iconDef: icons.trash },
     { path: '/settings', label: 'Cài đặt', iconDef: icons.settings },
-    { path: '/account', label: 'Tài khoản', iconDef: icons.user },
+    { path: '/account', label: 'Tài khoản', iconDef: icons.user, desktopOnly: true },
 ];
 
 export function createNavView(props) {
@@ -29,7 +29,7 @@ export function createNavView(props) {
     // Nav items
     NAV_ITEMS.forEach(item => {
         const btn = document.createElement('a');
-        btn.className = 'nav-item';
+        btn.className = 'nav-item' + (item.desktopOnly ? ' nav-item-desktop-only' : '');
         btn.href = item.path;
         btn.setAttribute('data-route', item.path);
         btn.setAttribute('aria-label', item.label);
