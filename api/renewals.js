@@ -3,7 +3,7 @@
  * Methods: GET, POST, PUT, DELETE
  * Protected by JWT auth middleware
  */
-import { supabase } from './lib/supabaseAdmin.js';
+import { supabase } from './_lib/supabaseAdmin.js';
 import { requireAuth } from './_middleware/auth.js';
 
 // UUID format: 8-4-4-4-12 hex chars

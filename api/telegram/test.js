@@ -7,9 +7,9 @@
  * SEC-03: bot_token is read from DB settings, NOT from client body.
  * Client only needs to be authenticated — no sensitive data in request.
  */
-import { supabase } from '../lib/supabaseAdmin.js';
+import { supabase } from '../_lib/supabaseAdmin.js';
 import { requireAuth } from '../_middleware/auth.js';
-import { sendTestMessage } from '../lib/telegram.js';
+import { sendTestMessage } from '../_lib/telegram.js';
 
 async function handler(req, res) {
     if (req.method !== 'POST') {

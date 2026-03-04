@@ -4,7 +4,7 @@
  * PATCH — Mark notification(s) as read
  * Protected by JWT auth middleware
  */
-import { supabase } from './lib/supabaseAdmin.js';
+import { supabase } from './_lib/supabaseAdmin.js';
 import { requireAuth } from './_middleware/auth.js';
 
 async function handler(req, res) {

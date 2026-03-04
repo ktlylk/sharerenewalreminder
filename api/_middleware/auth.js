@@ -2,7 +2,7 @@
  * Auth Middleware — JWT verification and CORS for API routes
  * Used by all protected API routes
  */
-import { supabase } from '../lib/supabaseAdmin.js';
+import { supabase } from '../_lib/supabaseAdmin.js';
 
 // ============================================
 // Allowed Origins

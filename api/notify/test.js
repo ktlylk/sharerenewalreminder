@@ -5,10 +5,10 @@
  * Body: { renewal: { id, name, type, customer, provider, expiry_date, cost } }
  * Protected by JWT auth middleware
  */
-import { supabase } from '../lib/supabaseAdmin.js';
+import { supabase } from '../_lib/supabaseAdmin.js';
 import { requireAuth } from '../_middleware/auth.js';
 import webpush from 'web-push';
-import { sendTelegramMessage } from '../lib/telegram.js';
+import { sendTelegramMessage } from '../_lib/telegram.js';
 
 async function handler(req, res) {
     if (req.method !== 'POST') {

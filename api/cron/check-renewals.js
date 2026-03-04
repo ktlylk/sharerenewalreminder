@@ -6,9 +6,9 @@
  * 1. Check renewals ≤30 days and send notifications (Web Push + Telegram)
  * 2. Auto-purge trashed items older than 45 days
  */
-import { supabase } from '../lib/supabaseAdmin.js';
+import { supabase } from '../_lib/supabaseAdmin.js';
 import webpush from 'web-push';
-import { sendTelegramMessage, buildRenewalMessage, buildRenewalButtons } from '../lib/telegram.js';
+import { sendTelegramMessage, buildRenewalMessage, buildRenewalButtons } from '../_lib/telegram.js';
 
 const TRASH_GRACE_PERIOD_DAYS = 45;
 

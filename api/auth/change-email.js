@@ -7,7 +7,7 @@
  * Supabase sends verification email to the NEW address.
  * Email only changes after user clicks the verification link.
  */
-import { supabase } from '../lib/supabaseAdmin.js';
+import { supabase } from '../_lib/supabaseAdmin.js';
 import { requireAuth } from '../_middleware/auth.js';
 
 // SEC-07: Proper email validation
