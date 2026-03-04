@@ -755,6 +755,13 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                     </li>
                 </ol>
                 <div class="info">
+                    <p class="callout-title">💡 Lưu ý về độ dài mã OTP</p>
+                    Mặc định Supabase gửi mã <strong>6 số</strong>. Tuy nhiên, nếu bạn đã cấu hình Email OTP trong
+                    Supabase Dashboard là <strong>8 số</strong> thì mã gửi về sẽ dài 8 số. Giao diện frontend hiện tại
+                    đang hiển thị label là "Mã OTP (8 số)". Nếu thực tế backend Supabase của bạn đang gửi 6 số, bạn có
+                    thể chỉnh sửa lại text này trong file <code>src/views/loginView.js</code> cho trùng khớp.
+                </div>
+                <div class="info">
                     <p class="callout-title">💡 Supabase + Custom SMTP</p>Supabase gửi OTP qua Custom SMTP (Gmail) đã
                     được cấu hình tại Supabase Dashboard → Settings → Auth → SMTP. Điều này đảm bảo email OTP đến Inbox
                     (không vào Spam) và bạn kiểm soát được sender address.
