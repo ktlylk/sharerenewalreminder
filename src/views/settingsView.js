@@ -57,6 +57,27 @@ export function createSettingsView(props) {
                 </div>
             </div>
 
+            <!-- Security Section [OPEN by default] -->
+            <div class="settings-section">
+                <div class="settings-section-header settings-collapsible" data-section="security">
+                    <span id="icon-security"></span>
+                    <h2 class="settings-section-title">Bảo mật</h2>
+                    <svg class="settings-collapse-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="settings-section-body">
+                    <div class="settings-item">
+                        <div class="settings-item-info">
+                            <span class="settings-item-label">
+                                <span id="icon-2fa-label"></span>
+                                Xác minh 2 bước (OTP)
+                            </span>
+                            <span class="settings-item-desc">Yêu cầu mã OTP gửi qua email mỗi lần đăng nhập để tăng cường bảo mật</span>
+                        </div>
+                        <sl-switch id="two-factor-toggle" size="small"></sl-switch>
+                    </div>
+                </div>
+            </div>
+
             <!-- Notification Section [OPEN by default] -->
             <div class="settings-section">
                 <div class="settings-section-header settings-collapsible" data-section="notifications">
@@ -236,6 +257,8 @@ export function createSettingsView(props) {
         set('#icon-palette', icons.palette);
         set('#icon-sun', icons.sun, 16);
         set('#icon-moon', icons.moon, 16);
+        set('#icon-security', icons.shield);
+        set('#icon-2fa-label', icons.shield, 16);
         set('#icon-bell-section', icons.bell);
         set('#icon-push-toggle', icons.bellRing, 16);
         set('#icon-telegram-label', icons.messageSquare, 16);
@@ -339,6 +362,14 @@ export function createSettingsView(props) {
     root.querySelector('#btn-import').addEventListener('click', () => {
         fileInput.click();
     });
+    // 2FA toggle
+    const twoFactorToggle = root.querySelector('#two-factor-toggle');
+    twoFactorToggle.addEventListener('sl-change', () => {
+        if (props.onTwoFactorToggle) {
+            props.onTwoFactorToggle(twoFactorToggle.checked);
+        }
+    });
+
     // Test notify toggle
     const testNotifyToggle = root.querySelector('#test-notify-toggle');
     testNotifyToggle.addEventListener('sl-change', () => {
@@ -380,6 +411,11 @@ export function createSettingsView(props) {
             statusEl.className = `telegram-status ${state.telegramStatusType || 'info'}`;
             statusEl.textContent = state.telegramStatus;
             setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+        }
+
+        // Update 2FA toggle
+        if (state?.twoFactorEnabled !== undefined) {
+            twoFactorToggle.checked = state.twoFactorEnabled;
         }
 
         // Update test notify toggle

@@ -87,6 +87,38 @@ export async function signIn(email, password) {
     notify();
 
     try {
+        // Check if 2FA is enabled from DB settings
+        const { data: settingRows } = await supabase
+            .from('settings')
+            .select('value')
+            .eq('key', 'two_factor_enabled')
+            .maybeSingle();
+
+        const twoFactorEnabled = settingRows?.value !== false;
+
+        if (!twoFactorEnabled) {
+            // === Password-only login (2FA disabled) ===
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) {
+                authState = { ...authState, loading: false, error: translateError(error.message) };
+                notify();
+                return { error: authState.error };
+            }
+
+            authState = {
+                ...authState,
+                loading: false,
+                error: null,
+                pendingEmail: null,
+                step: 'authenticated',
+                user: data.user,
+                session: data.session,
+            };
+            notify();
+            return { error: null };
+        }
+
+        // === 2FA flow (default) ===
         // Suppress auth events during the login flow
         // (signInWithPassword triggers SIGNED_IN, signOut triggers SIGNED_OUT)
         _suppressEvents = true;

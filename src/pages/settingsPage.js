@@ -22,6 +22,7 @@ export function createSettingsPage() {
         telegramStatus: null,
         telegramStatusType: null,
         showTestNotify: false,
+        twoFactorEnabled: true, // Default: ON for security
         exporting: false,
         importing: false,
         statusMessage: null,
@@ -95,6 +96,19 @@ export function createSettingsPage() {
             showToast(enabled ? 'Đã bật test thông báo trên card' : 'Đã tắt test thông báo trên card', 'success');
         } catch (err) {
             console.error('[Settings] Test notify toggle error:', err);
+            showToast('Lưu cài đặt thất bại', 'danger');
+        }
+    };
+
+    // === 2FA TOGGLE HANDLER ===
+    const onTwoFactorToggle = async (enabled) => {
+        try {
+            await updateSetting('two_factor_enabled', enabled);
+            state = { ...state, twoFactorEnabled: enabled };
+            settingsView.update(state);
+            showToast(enabled ? 'Đã bật xác minh 2 bước' : 'Đã tắt xác minh 2 bước', 'success');
+        } catch (err) {
+            console.error('[Settings] 2FA toggle error:', err);
             showToast('Lưu cài đặt thất bại', 'danger');
         }
     };
@@ -262,6 +276,7 @@ export function createSettingsPage() {
         onTelegramSave,
         onTelegramTest,
         onTestNotifyToggle,
+        onTwoFactorToggle,
         onExport,
         onImportFile,
     });
@@ -279,6 +294,8 @@ export function createSettingsPage() {
             }
             // Load test notify setting
             state = { ...state, showTestNotify: settings.show_test_notify === true };
+            // Load 2FA setting (default: true for security)
+            state = { ...state, twoFactorEnabled: settings.two_factor_enabled !== false };
             settingsView.update(state);
         } catch (err) {
             console.error('[Settings] Init error:', err);
