@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renewal Reminder — Sách Hướng Dẫn Toàn Diện</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c-primary: #6366f1;
+            --c-primary-soft: rgba(99, 102, 241, 0.08);
+            --c-success: #10b981;
+            --c-warning: #f59e0b;
+            --c-danger: #ef4444;
+            --c-text: #1e293b;
+            --c-text-2: #64748b;
+            --c-bg: #f8fafc;
+            --c-surface: #ffffff;
+            --c-border: #e2e8f0;
+            --c-code-bg: #1e1e2e;
+            --c-code-text: #cdd6f4;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --c-text: #e2e8f0;
+                --c-text-2: #94a3b8;
+                --c-bg: #0f172a;
+                --c-surface: #1e293b;
+                --c-border: #334155;
+            }
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--c-text);
+            background: var(--c-bg);
+            line-height: 1.7;
+        }
+
+        /* --- Layout --- */
+        .page {
+            display: flex;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+            gap: 32px;
+        }
+
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 24px;
+            height: calc(100vh - 48px);
+            overflow-y: auto;
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--c-border);
+            border-radius: 4px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* --- Sidebar Nav --- */
+        .sidebar h4 {
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--c-text-2);
+            margin-bottom: 12px;
+        }
+
+        .nav {
+            list-style: none;
+        }
+
+        .nav li {
+            margin-bottom: 2px;
+        }
+
+        .nav a {
+            display: block;
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: var(--c-text);
+            text-decoration: none;
+            font-size: .875rem;
+            transition: all .15s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: var(--c-primary-soft);
+            color: var(--c-primary);
+            font-weight: 500;
+        }
+
+        .nav .sub {
+            margin-left: 14px;
+            padding-left: 10px;
+            border-left: 1px solid var(--c-border);
+        }
+
+        .nav .sub a {
+            font-size: .8125rem;
+            color: var(--c-text-2);
+        }
+
+        /* --- Content Sections --- */
+        .card {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius);
+            padding: 32px 36px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--c-text-2);
+            margin-bottom: 24px;
+            font-size: .95rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--c-primary);
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-top: 28px;
+            margin-bottom: 10px;
+        }
+
+        h4.section {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            color: var(--c-primary);
+        }
+
+        p {
+            margin-bottom: 1em;
+        }
+
+        ul,
+        ol {
+            margin-bottom: 1em;
+            padding-left: 1.5em;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        a {
+            color: var(--c-primary);
+        }
+
+        /* --- Tables --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1em 0;
+            font-size: .9rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        th {
+            background: var(--c-bg);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* --- Code --- */
+        code {
+            font-family: 'Fira Code', Consolas, monospace;
+            font-size: .85em;
+            background: var(--c-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--c-primary);
+            border: 1px solid var(--c-border);
+        }
+
+        pre {
+            background: var(--c-code-bg);
+            color: var(--c-code-text);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1em 0;
+            font-size: .85rem;
+            line-height: 1.6;
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+            border: none;
+        }
+
+        /* --- Callouts --- */
+        .info,
+        .warn,
+        .tip,
+        .danger {
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin: 1em 0;
+            border-left: 4px solid;
+            font-size: .9rem;
+        }
+
+        .info {
+            border-color: var(--c-primary);
+            background: var(--c-primary-soft);
+        }
+
+        .warn {
+            border-color: var(--c-warning);
+            background: rgba(245, 158, 11, .06);
+        }
+
+        .tip {
+            border-color: var(--c-success);
+            background: rgba(16, 185, 129, .06);
+        }
+
+        .danger {
+            border-color: var(--c-danger);
+            background: rgba(239, 68, 68, .06);
+        }
+
+        .callout-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        /* --- Badge --- */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: .75rem;
+            font-weight: 600;
+        }
+
+        .badge-free {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* --- Responsive --- */
+        @media(max-width:860px) {
+            .page {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar">
+            <h4>Mục lục</h4>
+            <ul class="nav">
+                <li><a href="#s1">1. Tổng quan</a></li>
+                <li><a href="#s2">2. Quick Start</a></li>
+                <li>
+                    <a href="#s3">3. Tính năng chi tiết</a>
+                    <ul class="nav sub">
+                        <li><a href="#s3-1">Dashboard & Bộ lọc</a></li>
+                        <li><a href="#s3-2">CRUD & Gia hạn</a></li>
+                        <li><a href="#s3-3">Thùng rác</a></li>
+                        <li><a href="#s3-4">Lưu trữ (Archive)</a></li>
+                        <li><a href="#s3-5">Audit Log</a></li>
+                        <li><a href="#s3-6">Analytics</a></li>
+                        <li><a href="#s3-7">Cài đặt & Data</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#s4">4. Authentication</a>
+                    <ul class="nav sub">
+                        <li><a href="#s4-1">Login OTP 2 bước</a></li>
+                        <li><a href="#s4-2">Login Audit & Alert</a></li>
+                        <li><a href="#s4-3">Account Management</a></li>
+                        <li><a href="#s4-4">Bảo mật 3 lớp</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#s5">5. Tích hợp Bên thứ 3</a>
+                    <ul class="nav sub">
+                        <li><a href="#s5-1">Supabase (Database)</a></li>
+                        <li><a href="#s5-2">Vercel (Hosting & Cron)</a></li>
+                        <li><a href="#s5-3">Web Push (VAPID)</a></li>
+                        <li><a href="#s5-4">Telegram Bot</a></li>
+                        <li><a href="#s5-5">Gmail SMTP</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#s6">6. Hướng dẫn Deploy</a>
+                    <ul class="nav sub">
+                        <li><a href="#s6-1">Bước 1: Supabase</a></li>
+                        <li><a href="#s6-2">Bước 2: VAPID Keys</a></li>
+                        <li><a href="#s6-3">Bước 3: Gmail SMTP</a></li>
+                        <li><a href="#s6-4">Bước 4: Vercel Deploy</a></li>
+                        <li><a href="#s6-5">Bước 5: Env Vars</a></li>
+                        <li><a href="#s6-6">Bước 6: Verify</a></li>
+                    </ul>
+                </li>
+                <li><a href="#s7">7. Database Schema</a></li>
+                <li><a href="#s8">8. Kiến trúc kỹ thuật</a></li>
+                <li><a href="#s9">9. PWA & Cài đặt</a></li>
+            </ul>
+        </aside>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main">
+
+            <!-- Header -->
+            <div class="card">
+                <h1>Renewal Reminder</h1>
+                <p class="subtitle">Sách Hướng Dẫn Toàn Diện — User Guide & Technical Reference</p>
+                <p>Tài liệu hướng dẫn sử dụng, triển khai, và kết nối dịch vụ bên thứ 3 cho ứng dụng quản lý gia hạn
+                    Domain / Hosting / SSL. Phiên bản <strong>Phase 9</strong> — cập nhật 05/03/2026.</p>
+            </div>
+
+            <!-- ==================== SECTION 1 ==================== -->
+            <div class="card" id="s1">
+                <h2>1. Tổng quan dự án</h2>
+                <p><strong>Renewal Reminder</strong> là một Progressive Web App (PWA) giúp quản lý vòng đời gia hạn của
+                    các dịch vụ kỹ thuật số — Domain, Hosting, SSL, Email, Storage — phục vụ cho doanh nghiệp hoặc cá
+                    nhân đang quản lý hạ tầng IT cho nhiều khách hàng.</p>
+
+                <h3>Vấn đề giải quyết</h3>
+                <ul>
+                    <li>Quên gia hạn Hosting/Domain → website khách hàng bị down, mất uy tín.</li>
+                    <li>Không kiểm soát được chi phí gia hạn hàng năm.</li>
+                    <li>Quản lý thủ công trên Excel không có khả năng cảnh báo tự động.</li>
+                </ul>
+
+                <h3>Giải pháp</h3>
+                <ul>
+                    <li><strong>Cảnh báo đa kênh:</strong> Web Push + Telegram Bot mỗi sáng lúc 8h (VN).</li>
+                    <li><strong>Dashboard trực quan:</strong> Thống kê quá hạn, sắp hết hạn, chi phí.</li>
+                    <li><strong>Phân tích chi phí:</strong> Biểu đồ Doughnut, Line, Bar Chart qua Chart.js.</li>
+                    <li><strong>Bảo mật 2 lớp:</strong> Email/Password + OTP qua Supabase Auth.</li>
+                </ul>
+
+                <h3>Tech Stack <span class="badge badge-free">Free $0/tháng</span></h3>
+                <table>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Công nghệ</th>
+                        <th>Chi phí</th>
+                    </tr>
+                    <tr>
+                        <td>Frontend</td>
+                        <td>Vite + Vanilla JS (PWA)</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>CSS</td>
+                        <td>Tailwind CSS v4 + Dark/Light Mode</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>UI Components</td>
+                        <td>Shoelace (Web Components)</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>Icons</td>
+                        <td>Lucide (SVG inline)</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>Backend</td>
+                        <td>Vercel Serverless Functions</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>Database</td>
+                        <td>Supabase PostgreSQL (Singapore)</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>Push</td>
+                        <td>Web Push (VAPID)</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>Chat</td>
+                        <td>Telegram Bot API</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>Cron</td>
+                        <td>Vercel Cron Jobs (daily 8h VN)</td>
+                        <td>$0</td>
+                    </tr>
+                    <tr>
+                        <td>Email</td>
+                        <td>Gmail SMTP (Nodemailer)</td>
+                        <td>$0</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- ==================== SECTION 2 ==================== -->
+            <div class="card" id="s2">
+                <h2>2. Quick Start — Chạy trong &lt;5 phút</h2>
+                <ol>
+                    <li>Clone repo: <code>git clone https://github.com/websiteallship/renewreminder.git</code></li>
+                    <li>Cài dependencies: <code>npm install</code></li>
+                    <li>Tạo file <code>.env</code> từ mẫu:
+                        <pre><code>VITE_SUPABASE_URL=https://xxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
+SUPABASE_SERVICE_KEY=eyJhbGciOiJIUzI1NiIs...
+VITE_VAPID_PUBLIC_KEY=BNJXZ0sUkUVNJkQq228GWf...
+VAPID_PRIVATE_KEY=Zi2f-xmom3TT7exATQ...
+VAPID_SUBJECT=mailto:admin@allship.vn
+SMTP_USER=admin@gmail.com
+SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
+                    </li>
+                    <li>Chạy dev server: <code>npm run dev</code></li>
+                    <li>Seed dữ liệu mẫu (tùy chọn): <code>npm run seed</code> — tạo 20 items ngẫu nhiên với lịch sử gia
+                        hạn và audit logs.</li>
+                </ol>
+            </div>
+
+            <!-- ==================== SECTION 3 ==================== -->
+            <div class="card" id="s3">
+                <h2>3. Tính năng chi tiết</h2>
+
+                <h3 id="s3-1">3.1 Dashboard & Bộ lọc</h3>
+                <p>Trang chính hiển thị tổng quan toàn bộ dịch vụ đang quản lý, sắp xếp theo mức độ khẩn cấp.</p>
+
+                <h4 class="section">Stat Cards (4 thẻ)</h4>
+                <table>
+                    <tr>
+                        <th>Card</th>
+                        <th>Giá trị</th>
+                        <th>Màu</th>
+                        <th>Click</th>
+                    </tr>
+                    <tr>
+                        <td>Tổng quản lý</td>
+                        <td>COUNT(renewals)</td>
+                        <td>Neutral</td>
+                        <td>Reset bộ lọc</td>
+                    </tr>
+                    <tr>
+                        <td>Quá hạn</td>
+                        <td>COUNT(overdue)</td>
+                        <td>🔴 Red</td>
+                        <td>Lọc quá hạn</td>
+                    </tr>
+                    <tr>
+                        <td>Sắp hết hạn</td>
+                        <td>COUNT(≤30 ngày)</td>
+                        <td>🟡 Yellow</td>
+                        <td>Lọc sắp hết hạn</td>
+                    </tr>
+                    <tr>
+                        <td>Chi phí tháng</td>
+                        <td>SUM(cost / period)</td>
+                        <td>🔵 Blue</td>
+                        <td>Mở Analytics</td>
+                    </tr>
+                </table>
+
+                <h4 class="section">Bộ lọc & Tìm kiếm</h4>
+                <ul>
+                    <li><strong>Search:</strong> Tìm trong tên, khách hàng, nhà cung cấp. Debounce 300ms,
+                        case-insensitive.</li>
+                    <li><strong>Loại dịch vụ:</strong> Multi-select chips: Domain, Hosting, SSL, Email, Storage, Other.
+                    </li>
+                    <li><strong>Trạng thái:</strong> Tất cả / Quá hạn / Sắp hết hạn / An toàn / Lưu trữ.</li>
+                    <li><strong>Thời gian:</strong> Range-based <code>[cutoff, upperBound]</code>: 1 tháng / 3 tháng / 6
+                        tháng / Năm nay / Tùy chỉnh.</li>
+                    <li><strong>Sắp xếp:</strong> Gấp nhất / Mới nhất / Cập nhật / Tên A-Z / Chi phí cao nhất.</li>
+                </ul>
+
+                <h4 class="section">Phân trang</h4>
+                <p>10 items/trang. Gom nhóm theo urgency (Quá hạn → 1 ngày → An toàn) <em>trước khi phân trang</em>.
+                    Group headers chỉ xuất hiện khi đổi nhóm. Reset trang 1 mỗi khi thay đổi filter.</p>
+
+                <!-- CRUD -->
+                <h3 id="s3-2">3.2 Quản lý Dịch vụ (CRUD & Gia hạn)</h3>
+
+                <h4 class="section">Form Thêm/Sửa</h4>
+                <table>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Bắt buộc</th>
+                        <th>Validation</th>
+                    </tr>
+                    <tr>
+                        <td>Tên dịch vụ</td>
+                        <td>Text</td>
+                        <td>✅</td>
+                        <td>Max 200 ký tự</td>
+                    </tr>
+                    <tr>
+                        <td>Loại</td>
+                        <td>Select</td>
+                        <td>✅</td>
+                        <td>domain / hosting / ssl / email / storage / other</td>
+                    </tr>
+                    <tr>
+                        <td>Khách hàng</td>
+                        <td>Text</td>
+                        <td>❌</td>
+                        <td>Max 100</td>
+                    </tr>
+                    <tr>
+                        <td>Nhà cung cấp</td>
+                        <td>Text</td>
+                        <td>❌</td>
+                        <td>Max 100</td>
+                    </tr>
+                    <tr>
+                        <td>Ngày hết hạn</td>
+                        <td>Date</td>
+                        <td>✅</td>
+                        <td>Không quá khứ (khi Thêm mới)</td>
+                    </tr>
+                    <tr>
+                        <td>Chi phí (VND)</td>
+                        <td>Number</td>
+                        <td>❌</td>
+                        <td>≥ 0, integer</td>
+                    </tr>
+                    <tr>
+                        <td>Thời hạn (tháng)</td>
+                        <td>Number</td>
+                        <td>❌</td>
+                        <td>1–120</td>
+                    </tr>
+                    <tr>
+                        <td>Ghi chú</td>
+                        <td>Textarea</td>
+                        <td>❌</td>
+                        <td>Max 500</td>
+                    </tr>
+                </table>
+
+                <h4 class="section">Gia hạn (Renew)</h4>
+                <p>Nhấn nút "Gia hạn" trên card hoặc trang chi tiết → Modal overlay điền: Ngày gia hạn, Chi phí lần này,
+                    Số tháng, Ghi chú. Sau khi submit:</p>
+                <ol>
+                    <li><code>INSERT renewal_history</code> (old_expiry, new_expiry, cost, period).</li>
+                    <li><code>UPDATE renewals SET expiry_date = new_expiry, cost = new_cost</code>.</li>
+                    <li><code>DELETE notification_log WHERE renewal_id = $1</code> — reset chu kỳ cảnh báo.</li>
+                    <li>Refresh Dashboard.</li>
+                </ol>
+
+                <!-- Trash -->
+                <h3 id="s3-3">3.3 Thùng rác (Trash Bin) — Soft Delete</h3>
+                <p>Khi xóa dịch vụ, hệ thống <strong>không xóa vĩnh viễn</strong> mà chuyển vào thùng rác bằng cơ chế
+                    Soft Delete:</p>
+                <table>
+                    <tr>
+                        <th>Luồng</th>
+                        <th>Hành động</th>
+                        <th>SQL Logic</th>
+                    </tr>
+                    <tr>
+                        <td>Xóa (Soft Delete)</td>
+                        <td>User nhấn Xóa từ Dashboard</td>
+                        <td><code>UPDATE SET is_active=false, deleted_at=NOW()</code></td>
+                    </tr>
+                    <tr>
+                        <td>Khôi phục</td>
+                        <td>User khôi phục từ Thùng rác</td>
+                        <td><code>UPDATE SET is_active=true, deleted_at=NULL</code></td>
+                    </tr>
+                    <tr>
+                        <td>Xóa Vĩnh Viễn</td>
+                        <td>User chủ động xóa hẳn</td>
+                        <td><code>DELETE FROM renewals WHERE id=$1</code></td>
+                    </tr>
+                    <tr>
+                        <td>Dọn Sạch</td>
+                        <td>User dọn toàn bộ thùng rác</td>
+                        <td><code>DELETE WHERE is_active=false AND deleted_at IS NOT NULL</code></td>
+                    </tr>
+                    <tr>
+                        <td>Auto-Purge</td>
+                        <td>Vercel Cron hàng ngày 8h VN</td>
+                        <td><code>DELETE WHERE deleted_at ≤ NOW() - 45 days</code></td>
+                    </tr>
+                </table>
+                <div class="info">
+                    <p class="callout-title">📌 Grace Period 45 ngày</p>Các mục xóa được giữ 45 ngày trong thùng rác.
+                    Sau đó, CronJob tự động dọn dẹp (Auto-Purge) để tiết kiệm DB. UI hiển thị "Đã xóa X ngày trước" và
+                    "Còn Y ngày bị xóa vĩnh viễn" trên mỗi item.
+                </div>
+
+                <!-- Archive -->
+                <h3 id="s3-4">3.4 Lưu trữ (Archive)</h3>
+                <p>Khác với Thùng rác (xóa), tính năng Lưu trữ giúp đóng băng dịch vụ <em>không cần gia hạn nữa</em>
+                    nhưng bạn vẫn muốn giữ dữ liệu cho mục đích thống kê. Nhấn nút 📦 trên card hoặc trang chi tiết →
+                    <code>UPDATE SET archived_at = NOW()</code>. Xem lại trong bộ lọc trạng thái "Lưu trữ".
+                </p>
+
+                <!-- Audit -->
+                <h3 id="s3-5">3.5 Audit Log (Nhật ký thay đổi)</h3>
+                <p>Mọi thao tác trên dịch vụ đều được ghi vào bảng <code>audit_log</code> dạng JSONB diff:</p>
+                <table>
+                    <tr>
+                        <th>Action</th>
+                        <th>Trigger</th>
+                        <th>Changes lưu</th>
+                    </tr>
+                    <tr>
+                        <td><code>create</code></td>
+                        <td>Thêm dịch vụ mới</td>
+                        <td>null</td>
+                    </tr>
+                    <tr>
+                        <td><code>renew</code></td>
+                        <td>Gia hạn</td>
+                        <td>expiry_date: {old, new}, cost: {old, new}</td>
+                    </tr>
+                    <tr>
+                        <td><code>update</code></td>
+                        <td>Sửa bất kỳ field</td>
+                        <td>{[field]: {old, new}}</td>
+                    </tr>
+                    <tr>
+                        <td><code>delete</code></td>
+                        <td>Chuyển thùng rác</td>
+                        <td>null</td>
+                    </tr>
+                    <tr>
+                        <td><code>restore</code></td>
+                        <td>Khôi phục từ thùng rác</td>
+                        <td>null</td>
+                    </tr>
+                    <tr>
+                        <td><code>archive</code> / <code>unarchive</code></td>
+                        <td>Lưu trữ / Bỏ lưu trữ</td>
+                        <td>null</td>
+                    </tr>
+                </table>
+
+                <!-- Analytics -->
+                <h3 id="s3-6">3.6 Cost Analytics (Thống kê Chi phí)</h3>
+                <p>Route <code>/analytics</code>. Sử dụng Chart.js (tree-shaken). Bao gồm:</p>
+                <ul>
+                    <li><strong>4 Stat Cards:</strong> Chi phí/tháng, Chi phí/năm, Tổng đang quản lý, Sắp tới 30 ngày.
+                        Animated counters.</li>
+                    <li><strong>Doughnut Chart:</strong> Phân bổ chi phí theo loại dịch vụ (Domain, Hosting, SSL...).
+                    </li>
+                    <li><strong>Bar Chart:</strong> Chi phí gia hạn theo năm (từ <code>renewal_history</code>).</li>
+                    <li><strong>Line Chart:</strong> Xu hướng 12 tháng gần nhất, fill area.</li>
+                    <li><strong>Bảng YoY:</strong> So sánh chi phí năm trước vs năm nay, badge ↑↓%.</li>
+                    <li><strong>Bảng Quarterly YTD:</strong> So sánh cùng kỳ Quý (Q1–Q4) qua các năm. Title tự thay đổi
+                        theo quý hiện tại.</li>
+                    <li><strong>Drilldown:</strong> Click vào Khách hàng / Nhà cung cấp → trang chi tiết.</li>
+                </ul>
+
+                <!-- Settings -->
+                <h3 id="s3-7">3.7 Cài đặt & Quản lý Dữ liệu</h3>
+                <ul>
+                    <li><strong>Theme:</strong> Chuyển đổi Dark / Light Mode.</li>
+                    <li><strong>Web Push:</strong> Bật/tắt, re-subscribe khi hết hạn.</li>
+                    <li><strong>Telegram:</strong> Nhập Bot Token + Chat ID, Test gửi thử.</li>
+                    <li><strong>Export:</strong> Xuất JSON backup (<code>renewal-backup-YYYY-MM-DD.json</code>) gồm
+                        renewals, renewal_history, settings.</li>
+                    <li><strong>Import:</strong> Upload JSON, validate schema, chọn Merge (nối) hoặc Replace (ghi đè).
+                    </li>
+                </ul>
+            </div>
+
+            <!-- ==================== SECTION 4 ==================== -->
+            <div class="card" id="s4">
+                <h2>4. User Authentication</h2>
+                <p>Hệ thống sử dụng <strong>Supabase Auth (built-in)</strong> — không cần thêm dependency. JWT
+                    auto-managed, 50,000 MAU free.</p>
+
+                <h3 id="s4-1">4.1 Luồng Đăng nhập OTP 2 Bước</h3>
+                <p>Hệ thống sử dụng cơ chế xác thực 2 lớp qua <strong>Supabase Auth</strong> kết hợp <strong>Gmail SMTP
+                        (Custom)</strong> để gửi mã OTP:</p>
+                <ol>
+                    <li><strong>Step 1 — Credentials:</strong> Nhập Email + Password → gọi
+                        <code>supabase.auth.signInWithPassword()</code> xác minh mật khẩu. Nếu đúng, hệ thống
+                        <em>suppress auth events</em> (không redirect vội), sau đó gửi OTP 8 chữ số qua email bằng
+                        <code>supabase.auth.signInWithOtp()</code>.
+                    </li>
+                    <li><strong>Step 2 — OTP Verify:</strong> User mở email, nhập mã OTP → gọi
+                        <code>supabase.auth.verifyOtp({ type: 'email' })</code>. Nếu đúng → Supabase sinh JWT Access
+                        Token + Refresh Token, lưu vào localStorage tự động.
+                    </li>
+                </ol>
+                <div class="info">
+                    <p class="callout-title">💡 Lưu ý về độ dài mã OTP</p>
+                    Mặc định Supabase gửi mã <strong>6 số</strong>. Tuy nhiên, nếu bạn đã cấu hình Email OTP trong
+                    Supabase Dashboard là <strong>8 số</strong> thì mã gửi về sẽ dài 8 số. Giao diện frontend hiện tại
+                    đang hiển thị label là "Mã OTP (8 số)". Nếu thực tế backend Supabase của bạn đang gửi 6 số, bạn có
+                    thể chỉnh sửa lại text này trong file <code>src/views/loginView.js</code> cho trùng khớp.
+                </div>
+                <div class="info">
+                    <p class="callout-title">💡 Supabase + Custom SMTP</p>Supabase gửi OTP qua Custom SMTP (Gmail) đã
+                    được cấu hình tại Supabase Dashboard → Settings → Auth → SMTP. Điều này đảm bảo email OTP đến Inbox
+                    (không vào Spam) và bạn kiểm soát được sender address.
+                </div>
+                <div class="warn">
+                    <p class="callout-title">⚠ Suppress Events</p>Flag <code>_suppressEvents</code> trong
+                    <code>authState.js</code> ngăn listener <code>onAuthStateChange</code> gây redirect sai giữa
+                    multi-step flow: signIn → signOut → sendOtp → verifyOtp.
+                </div>
+
+                <h3 id="s4-2">4.2 Login Audit & Alert (Cảnh báo thiết bị lạ)</h3>
+                <p>Mỗi lần đăng nhập thành công, frontend gọi <code>POST /api/auth/login-log</code>:</p>
+                <ol>
+                    <li>API ghi log: email, IP address, User-Agent, device info (parsed: "Chrome / Windows").</li>
+                    <li>So sánh tổ hợp <code>(email + ip_address + user_agent)</code> với các bản ghi
+                        <code>status='success'</code> trước đó.
+                    </li>
+                    <li>Nếu <strong>không match</strong> → Thiết bị mới → <code>is_new_device = true</code>.</li>
+                    <li>Gửi <strong>Email cảnh báo</strong> qua Gmail SMTP (Nodemailer): Template HTML bảng chi tiết IP,
+                        thiết bị, thời gian + hướng dẫn đổi mật khẩu.</li>
+                </ol>
+
+                <h3 id="s4-3">4.3 Trang Tài khoản (Account Management)</h3>
+                <p>Route <code>/account</code>. Các section:</p>
+                <ul>
+                    <li><strong>Thông tin tài khoản:</strong> Hiển thị email đang đăng nhập.</li>
+                    <li><strong>Đổi mật khẩu (2-step):</strong> Verify mật khẩu hiện tại → Nhập mật khẩu mới + xác nhận.
+                    </li>
+                    <li><strong>Đổi email:</strong> Gửi magic link xác minh tới email mới.</li>
+                    <li><strong>Lịch sử đăng nhập:</strong> Timeline 20 lần gần nhất — success/failed badges, "⚠ Thiết
+                        bị mới", IP, Device info.</li>
+                    <li><strong>Đăng xuất:</strong> Redirect về <code>/login</code>.</li>
+                </ul>
+
+                <h3 id="s4-4">4.4 Bảo mật 3 Lớp (Defense-in-Depth)</h3>
+                <table>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Vị trí</th>
+                        <th>Cơ chế</th>
+                    </tr>
+                    <tr>
+                        <td>Layer 1</td>
+                        <td>Frontend — <code>authGuard.js</code></td>
+                        <td>Kiểm tra session, redirect <code>/login</code> nếu chưa đăng nhập.</td>
+                    </tr>
+                    <tr>
+                        <td>Layer 2</td>
+                        <td>API — <code>api/lib/auth.js</code></td>
+                        <td>Verify JWT từ header <code>Authorization: Bearer &lt;token&gt;</code>, trả 401 nếu sai.</td>
+                    </tr>
+                    <tr>
+                        <td>Layer 3</td>
+                        <td>Database — Supabase RLS</td>
+                        <td>Row-Level Security, <code>auth.uid()</code> trong policy. Reject nếu bypass.</td>
+                    </tr>
+                </table>
+                <p>Mỗi layer hoạt động <strong>độc lập</strong> — nếu 1 layer bị bypass, layers còn lại vẫn bảo vệ dữ
+                    liệu.</p>
+            </div>
+
+            <!-- ==================== SECTION 5 ==================== -->
+            <div class="card" id="s5">
+                <h2>5. Tích hợp Dịch vụ Bên thứ 3</h2>
+
+                <h3 id="s5-1">5.1 Supabase (Database & Auth)</h3>
+                <table>
+                    <tr>
+                        <th>Config</th>
+                        <th>Value</th>
+                    </tr>
+                    <tr>
+                        <td>Region</td>
+                        <td>Singapore (ap-southeast-1)</td>
+                    </tr>
+                    <tr>
+                        <td>Latency từ VN</td>
+                        <td>~20–50ms</td>
+                    </tr>
+                    <tr>
+                        <td>Free tier</td>
+                        <td>500MB DB, 1GB storage, 50k MAU</td>
+                    </tr>
+                    <tr>
+                        <td>Client lib</td>
+                        <td><code>@supabase/supabase-js</code></td>
+                    </tr>
+                </table>
+                <div class="warn">
+                    <p class="callout-title">⚠ Cold Start</p>Supabase pause free project sau 7 ngày inactive. Vercel
+                    Cron chạy hàng ngày sẽ giải quyết vấn đề này.
+                </div>
+
+                <h3 id="s5-2">5.2 Vercel (Hosting + API + Cron)</h3>
+                <table>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Config</th>
+                    </tr>
+                    <tr>
+                        <td>Framework</td>
+                        <td>Vite (<code>npm run build</code> → <code>dist/</code>)</td>
+                    </tr>
+                    <tr>
+                        <td>API Routes</td>
+                        <td><code>/api/*.js</code> → Serverless Functions (Node.js 18+)</td>
+                    </tr>
+                    <tr>
+                        <td>Cron</td>
+                        <td><code>vercel.json</code>: <code>0 1 * * *</code> (01:00 UTC = 08:00 VN)</td>
+                    </tr>
+                    <tr>
+                        <td>CDN</td>
+                        <td>Edge CDN toàn cầu cho static assets</td>
+                    </tr>
+                </table>
+                <p>File cấu hình: <code>vercel.json</code></p>
+                <pre><code>{ "crons": [{ "path": "/api/cron/check-renewals", "schedule": "0 1 * * *" }] }</code></pre>
+
+                <h3 id="s5-3">5.3 Web Push (VAPID)</h3>
+                <p>Protocol: VAPID. Server lib: <code>web-push</code> npm. Hỗ trợ iOS 16.4+ (PWA added to Home Screen).
+                </p>
+                <p><strong>Flow:</strong></p>
+                <ol>
+                    <li>User cho phép notification → <code>Notification.requestPermission()</code></li>
+                    <li>Service Worker subscribe → <code>pushManager.subscribe(vapidPublicKey)</code></li>
+                    <li>Save subscription trực tiếp vào Supabase (không qua API Route) → bảng
+                        <code>push_subscriptions</code>
+                    </li>
+                    <li>Cron chạy hàng ngày → <code>web-push.sendNotification()</code> tới mỗi subscriber</li>
+                </ol>
+                <div class="info">
+                    <p class="callout-title">📌 Push Subscription lưu trực tiếp qua Supabase client</p>Không đi qua
+                    <code>/api/push/subscribe</code> vì Vercel serverless functions không tương thích Vite dev server
+                    khi phát triển local.
+                </div>
+
+                <h3 id="s5-4">5.4 Telegram Bot — Hướng dẫn Setup từng bước</h3>
+                <ol>
+                    <li>Mở Telegram, tìm <strong>@BotFather</strong>, gõ <code>/newbot</code>.</li>
+                    <li>Đặt tên + username (phải kết thúc bằng <code>bot</code>, ví dụ: <code>renewal_alert_bot</code>).
+                    </li>
+                    <li>Copy <strong>Bot Token</strong> (dạng:
+                        <code>123456789:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</code>).
+                    </li>
+                    <li>Gửi 1 tin nhắn bất kỳ cho bot (ví dụ: "Hello").</li>
+                    <li>Truy cập URL: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code></li>
+                    <li>Tìm trường <code>"chat": {"id": -100123456789}</code> — đây là <strong>Chat ID</strong>.</li>
+                    <li>Vào app → <strong>Cài đặt → Telegram</strong>: Nhập Bot Token + Chat ID → bấm <strong>Gửi
+                            thử</strong>.</li>
+                    <li>Cấu hình được lưu an toàn trong database (bảng <code>settings</code>), không cần env var.</li>
+                </ol>
+                <div class="tip">
+                    <p class="callout-title">💡 Telegram Message Format</p>Cron gom tất cả alerts thành 1 message/ngày
+                    dạng Markdown: emoji theo mức độ khẩn cấp (⚠️ Quá hạn → 🔥 1 ngày...), kèm chi phí, bảng tổng kết.
+                </div>
+
+                <h3 id="s5-5">5.5 Gmail SMTP — Hướng dẫn Setup</h3>
+                <p>Gmail SMTP sử dụng <strong>Nodemailer</strong> trên Vercel Serverless để gửi email cảnh báo thiết bị
+                    lạ khi Login Audit phát hiện <code>is_new_device = true</code>.</p>
+                <ol>
+                    <li>Truy cập <a href="https://myaccount.google.com/security" target="_blank">Google Account →
+                            Security</a>.</li>
+                    <li>Bật <strong>2-Step Verification</strong> trước (bắt buộc).</li>
+                    <li>Vào <strong>App Passwords</strong> → Tạo password mới (tên: "Renewal Reminder").</li>
+                    <li>Copy <strong>16 ký tự</strong> (ví dụ: <code>abcd efgh ijkl mnop</code>).</li>
+                    <li>Cấu hình Vercel env vars:
+                        <ul>
+                            <li><code>SMTP_USER</code> = Email Gmail (ví dụ: <code>admin@gmail.com</code>)</li>
+                            <li><code>SMTP_PASS</code> = Mã App Password 16 ký tự</li>
+                        </ul>
+                    </li>
+                </ol>
+                <div class="danger">
+                    <p class="callout-title">🔒 Bảo mật SMTP</p>Không sử dụng mật khẩu Gmail gốc. Luôn dùng App
+                    Password. Biến <code>SMTP_PASS</code> KHÔNG prefix <code>VITE_</code> để tránh rò rỉ ra frontend.
+                </div>
+            </div>
+
+            <!-- ==================== SECTION 6 ==================== -->
+            <div class="card" id="s6">
+                <h2>6. Hướng dẫn Deploy chi tiết (Chi phí $0)</h2>
+
+                <h3 id="s6-1">Bước 1: Tạo Project Supabase</h3>
+                <ol>
+                    <li>Vào <a href="https://supabase.com" target="_blank">supabase.com</a> → Sign up → <strong>New
+                            Project</strong>.</li>
+                    <li>Region: <strong>Southeast Asia (Singapore)</strong>.</li>
+                    <li>Chờ ~2 phút khởi tạo → vào <strong>Settings → API</strong> để lấy:
+                        <ul>
+                            <li><code>SUPABASE_URL</code></li>
+                            <li><code>SUPABASE_ANON_KEY</code></li>
+                            <li><code>SUPABASE_SERVICE_ROLE_KEY</code></li>
+                        </ul>
+                    </li>
+                    <li>Mở <strong>SQL Editor</strong> → paste nội dung <code>supabase/schema.sql</code> → Run.</li>
+                    <li>Chạy tiếp các migration files:
+                        <ul>
+                            <li><code>supabase/migrations/add_deleted_at.sql</code> — Bật tính năng Thùng rác.</li>
+                            <li><code>supabase/migrations/add_push_rls.sql</code> — RLS cho push_subscriptions.</li>
+                        </ul>
+                    </li>
+                    <li><strong>(Tùy chọn)</strong> Cấu hình Custom SMTP: Supabase Dashboard → <strong>Settings → Auth →
+                            SMTP</strong> → điền Gmail để gửi OTP qua email riêng.</li>
+                </ol>
+
+                <h3 id="s6-2">Bước 2: Generate VAPID Keys</h3>
+                <pre><code>npx web-push generate-vapid-keys
+# Output:
+# Public Key:  BNJXZ0sUkUVNJkQq228GWf...
+# Private Key: Zi2f-xmom3TT7exATQ...</code></pre>
+
+                <h3 id="s6-3">Bước 3: Lấy Gmail App Password</h3>
+                <p>Xem hướng dẫn tại mục <a href="#s5-5">5.5 Gmail SMTP</a>.</p>
+
+                <h3 id="s6-4">Bước 4: Deploy lên Vercel</h3>
+                <ol>
+                    <li>Push code lên GitHub.</li>
+                    <li>Vào <a href="https://vercel.com/new" target="_blank">vercel.com/new</a> → Import Git Repo.</li>
+                    <li>Framework Preset: <strong>Vite</strong>. Build Command: <code>vite build</code>. Output:
+                        <code>dist</code>.
+                    </li>
+                    <li><strong>Chưa bấm Deploy</strong> — cần thêm Env Vars trước.</li>
+                    <li>Vào <strong>Integrations → Supabase</strong> → Connect project → tự động đồng bộ 3 biến
+                        Supabase.</li>
+                </ol>
+
+                <h3 id="s6-5">Bước 5: Cấu hình đầy đủ Environment Variables</h3>
+                <p>Vào <strong>Vercel → Settings → Environment Variables</strong>:</p>
+                <table>
+                    <tr>
+                        <th>Biến</th>
+                        <th>Nguồn</th>
+                        <th>Scope</th>
+                        <th>Lưu ý</th>
+                    </tr>
+                    <tr>
+                        <td><code>SUPABASE_URL</code></td>
+                        <td>Auto (Integration)</td>
+                        <td>All</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td><code>SUPABASE_ANON_KEY</code></td>
+                        <td>Auto (Integration)</td>
+                        <td>All</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td><code>SUPABASE_SERVICE_ROLE_KEY</code></td>
+                        <td>Auto (Integration)</td>
+                        <td>All</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td><code>VITE_SUPABASE_URL</code></td>
+                        <td>Copy từ <code>SUPABASE_URL</code></td>
+                        <td>All</td>
+                        <td>Prefix <code>VITE_</code> cho Frontend</td>
+                    </tr>
+                    <tr>
+                        <td><code>VITE_SUPABASE_ANON_KEY</code></td>
+                        <td>Copy từ <code>SUPABASE_ANON_KEY</code></td>
+                        <td>All</td>
+                        <td>Prefix <code>VITE_</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>SUPABASE_SERVICE_KEY</code></td>
+                        <td>Copy từ <code>SUPABASE_SERVICE_ROLE_KEY</code></td>
+                        <td>All</td>
+                        <td>Alias cho code backend</td>
+                    </tr>
+                    <tr>
+                        <td><code>VITE_VAPID_PUBLIC_KEY</code></td>
+                        <td>Bước 2</td>
+                        <td>All</td>
+                        <td>Public key cho frontend</td>
+                    </tr>
+                    <tr>
+                        <td><code>VAPID_PRIVATE_KEY</code></td>
+                        <td>Bước 2</td>
+                        <td>All</td>
+                        <td>🔒 Backend only, KHÔNG prefix <code>VITE_</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>VAPID_SUBJECT</code></td>
+                        <td>Tự tạo</td>
+                        <td>All</td>
+                        <td><code>mailto:admin@allship.vn</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>SMTP_USER</code></td>
+                        <td>Bước 3</td>
+                        <td>All</td>
+                        <td>Gmail address</td>
+                    </tr>
+                    <tr>
+                        <td><code>SMTP_PASS</code></td>
+                        <td>Bước 3</td>
+                        <td>All</td>
+                        <td>🔒 App Password 16 ký tự</td>
+                    </tr>
+                </table>
+                <p>Sau khi thêm đủ biến → bấm <strong>Deploy</strong>.</p>
+
+                <h3 id="s6-6">Bước 6: Kiểm tra sau Deploy</h3>
+                <table>
+                    <tr>
+                        <th>✅ Mục</th>
+                        <th>Cách kiểm tra</th>
+                    </tr>
+                    <tr>
+                        <td>Frontend load</td>
+                        <td>Mở URL Vercel → Dashboard hiện đúng</td>
+                    </tr>
+                    <tr>
+                        <td>API hoạt động</td>
+                        <td><code>https://your-app.vercel.app/api/settings</code> → trả JSON</td>
+                    </tr>
+                    <tr>
+                        <td>Web Push</td>
+                        <td>Settings → bật Push → nhận subscription</td>
+                    </tr>
+                    <tr>
+                        <td>Cron Job</td>
+                        <td>Vercel Dashboard → Cron Jobs → thấy <code>check-renewals</code></td>
+                    </tr>
+                    <tr>
+                        <td>Telegram</td>
+                        <td>Settings → nhập Token/Chat ID → Gửi thử</td>
+                    </tr>
+                    <tr>
+                        <td>Login OTP</td>
+                        <td>Đăng nhập → nhận OTP qua email</td>
+                    </tr>
+                </table>
+
+                <div class="tip">
+                    <p class="callout-title">💡 Custom Domain (tùy chọn)</p>Vercel → Settings → Domains → Add domain →
+                    Cập nhật DNS: <code>CNAME reminder → cname.vercel-dns.com</code>
+                </div>
+            </div>
+
+            <!-- ==================== SECTION 7 ==================== -->
+            <div class="card" id="s7">
+                <h2>7. Database Schema</h2>
+                <p>6 bảng chính trên Supabase PostgreSQL:</p>
+                <table>
+                    <tr>
+                        <th>Bảng</th>
+                        <th>Mục đích</th>
+                        <th>Quan hệ</th>
+                    </tr>
+                    <tr>
+                        <td><code>renewals</code></td>
+                        <td>Dịch vụ gia hạn (Domain, Hosting...)</td>
+                        <td>PK</td>
+                    </tr>
+                    <tr>
+                        <td><code>renewal_history</code></td>
+                        <td>Lịch sử mỗi lần gia hạn</td>
+                        <td>FK → renewals</td>
+                    </tr>
+                    <tr>
+                        <td><code>notification_log</code></td>
+                        <td>Log cảnh báo đã gửi (dedup)</td>
+                        <td>FK → renewals</td>
+                    </tr>
+                    <tr>
+                        <td><code>push_subscriptions</code></td>
+                        <td>Browser Push endpoints</td>
+                        <td>Standalone</td>
+                    </tr>
+                    <tr>
+                        <td><code>settings</code></td>
+                        <td>Cấu hình app (key/jsonb)</td>
+                        <td>Standalone</td>
+                    </tr>
+                    <tr>
+                        <td><code>login_logs</code></td>
+                        <td>Log đăng nhập + phát hiện thiết bị mới</td>
+                        <td>Standalone</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- ==================== SECTION 8 ==================== -->
+            <div class="card" id="s8">
+                <h2>8. Kiến trúc kỹ thuật</h2>
+
+                <h3>Page/View/State Model</h3>
+                <p>Dự án áp dụng kiến trúc phân tách rõ ràng:</p>
+                <table>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Trách nhiệm</th>
+                        <th>Thư mục</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Page</strong></td>
+                        <td>Logic, state, events, fetch data</td>
+                        <td><code>src/pages/</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>View</strong></td>
+                        <td>Tạo & cập nhật DOM (UI only)</td>
+                        <td><code>src/views/</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fetcher</strong></td>
+                        <td>Supabase API calls</td>
+                        <td><code>src/fetchers/</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Lib</strong></td>
+                        <td>Shared utilities (router, theme, format...)</td>
+                        <td><code>src/lib/</code></td>
+                    </tr>
+                </table>
+
+                <h3>API Endpoints</h3>
+                <table>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>Methods</th>
+                        <th>Auth?</th>
+                        <th>Mô tả</th>
+                    </tr>
+                    <tr>
+                        <td><code>/api/renewals</code></td>
+                        <td>GET, POST, PUT, DELETE</td>
+                        <td>JWT</td>
+                        <td>CRUD renewals</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/renewals/[id]/history</code></td>
+                        <td>GET, POST</td>
+                        <td>JWT</td>
+                        <td>Lịch sử gia hạn</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/analytics</code></td>
+                        <td>GET</td>
+                        <td>JWT</td>
+                        <td>Thống kê chi phí</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/settings</code></td>
+                        <td>GET, PUT</td>
+                        <td>JWT</td>
+                        <td>Cài đặt app</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/notifications</code></td>
+                        <td>GET</td>
+                        <td>JWT</td>
+                        <td>Notification logs</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/auth/login-log</code></td>
+                        <td>GET, POST</td>
+                        <td>POST: No / GET: JWT</td>
+                        <td>Login audit</td>
+                    </tr>
+                    <tr>
+                        <td><code>/api/cron/check-renewals</code></td>
+                        <td>GET</td>
+                        <td>Vercel Cron</td>
+                        <td>Daily check + Push + TG + Purge</td>
+                    </tr>
+                </table>
+
+                <h3>SPA Routes</h3>
+                <table>
+                    <tr>
+                        <th>Route</th>
+                        <th>Page Component</th>
+                        <th>Mô tả</th>
+                    </tr>
+                    <tr>
+                        <td><code>/login</code></td>
+                        <td>loginPage.js</td>
+                        <td>Đăng nhập (public)</td>
+                    </tr>
+                    <tr>
+                        <td><code>/</code></td>
+                        <td>dashboardPage.js</td>
+                        <td>Dashboard chính</td>
+                    </tr>
+                    <tr>
+                        <td><code>/renewal/new</code></td>
+                        <td>renewalFormPage.js</td>
+                        <td>Thêm mới dịch vụ</td>
+                    </tr>
+                    <tr>
+                        <td><code>/renewal/:id</code></td>
+                        <td>renewalDetailPage.js</td>
+                        <td>Chi tiết dịch vụ</td>
+                    </tr>
+                    <tr>
+                        <td><code>/renewal/:id/edit</code></td>
+                        <td>renewalFormPage.js</td>
+                        <td>Sửa dịch vụ</td>
+                    </tr>
+                    <tr>
+                        <td><code>/analytics</code></td>
+                        <td>analyticsPage.js</td>
+                        <td>Thống kê chi phí</td>
+                    </tr>
+                    <tr>
+                        <td><code>/trash</code></td>
+                        <td>trashPage.js</td>
+                        <td>Thùng rác</td>
+                    </tr>
+                    <tr>
+                        <td><code>/settings</code></td>
+                        <td>settingsPage.js</td>
+                        <td>Cài đặt</td>
+                    </tr>
+                    <tr>
+                        <td><code>/account</code></td>
+                        <td>accountPage.js</td>
+                        <td>Quản lý tài khoản</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- ==================== SECTION 9 ==================== -->
+            <div class="card" id="s9">
+                <h2>9. PWA & Cài đặt</h2>
+                <p>Ứng dụng hoạt động như app native sau khi cài vào Home Screen:</p>
+                <ul>
+                    <li><strong>iOS:</strong> Safari → Mở URL app → Share → <strong>"Add to Home Screen"</strong>. Yêu
+                        cầu iOS 16.4+ cho Push Notification.</li>
+                    <li><strong>Android:</strong> Chrome → Menu ⋮ → <strong>"Add to Home Screen"</strong> hoặc bấm
+                        banner cài đặt tùy chỉnh.</li>
+                    <li><strong>Desktop:</strong> Chrome → Icon cài đặt trên địa chỉ bar.</li>
+                </ul>
+                <div class="info">
+                    <p class="callout-title">📌 PWA Install Banner</p>Ứng dụng hiển thị một banner nhắc nhở cài đặt PWA
+                    tùy chỉnh (không dùng prompt mặc định của trình duyệt) để tăng UX.
+                </div>
+
+                <h3>Notification Levels</h3>
+                <table>
+                    <tr>
+                        <th>Level</th>
+                        <th>Điều kiện</th>
+                        <th>Màu</th>
+                        <th>Gửi lặp?</th>
+                    </tr>
+                    <tr>
+                        <td><code>safe</code></td>
+                        <td>> 30 ngày</td>
+                        <td>⚪ Gray</td>
+                        <td>Không gửi</td>
+                    </tr>
+                    <tr>
+                        <td><code>1month</code></td>
+                        <td>≤ 30 ngày</td>
+                        <td>🟢 Green</td>
+                        <td>1 lần</td>
+                    </tr>
+                    <tr>
+                        <td><code>2weeks</code></td>
+                        <td>≤ 14 ngày</td>
+                        <td>🔵 Blue</td>
+                        <td>1 lần</td>
+                    </tr>
+                    <tr>
+                        <td><code>1week</code></td>
+                        <td>≤ 7 ngày</td>
+                        <td>🟡 Yellow</td>
+                        <td>1 lần</td>
+                    </tr>
+                    <tr>
+                        <td><code>3days</code></td>
+                        <td>≤ 3 ngày</td>
+                        <td>🟠 Orange</td>
+                        <td>1 lần</td>
+                    </tr>
+                    <tr>
+                        <td><code>1day</code></td>
+                        <td>≤ 1 ngày</td>
+                        <td>🔴 Red</td>
+                        <td>1 lần</td>
+                    </tr>
+                    <tr>
+                        <td><code>overdue</code></td>
+                        <td>
+                            < 0 ngày</td>
+                        <td>🔴 Dark Red</td>
+                        <td><strong>Mỗi ngày</strong></td>
+                    </tr>
+                </table>
+                <p>Cảnh báo overdue gửi lặp mỗi ngày cho đến khi user gia hạn. Khi gia hạn →
+                    <code>DELETE notification_log</code> → reset chu kỳ.
+                </p>
+            </div>
+
+            <!-- Footer -->
+            <div style="text-align:center;color:var(--c-text-2);font-size:.85rem;padding:24px 0;">
+                <hr style="border:0;border-top:1px solid var(--c-border);margin-bottom:16px;">
+                Renewal Reminder — User Guide v9.0 — Cập nhật 05/03/2026<br>
+                Tạo bằng Documentation Architect Skill · © 2026 Renewal Reminder
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('.card[id], h3[id]');
+            const navLinks = document.querySelectorAll('.sidebar .nav a');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                const scrollPosition = window.scrollY + 120; // Offset để detect sớm hơn
+
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (scrollPosition >= sectionTop) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }, { passive: true });
+
+            // Trigger lần đầu khi load trang
+            window.dispatchEvent(new Event('scroll'));
+        });
+    </script>
+</body>
+
+</html>

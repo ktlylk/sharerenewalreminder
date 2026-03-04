@@ -11,7 +11,7 @@
             "destination": "/api/$1"
         },
         {
-            "source": "/((?!api/|manifest\\.json|sw\\.js|robots\\.txt|assets/).*)",
+            "source": "/((?!api/|docs/|manifest\\.json|sw\\.js|robots\\.txt|assets/).*)",
             "destination": "/index.html"
         }
     ]
