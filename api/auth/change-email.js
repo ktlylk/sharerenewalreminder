@@ -7,13 +7,11 @@
  * Supabase sends verification email to the NEW address.
  * Email only changes after user clicks the verification link.
  */
-import { createClient } from '@supabase/supabase-js';
-import { requireAuth, setCorsHeaders } from '../_middleware/auth.js';
+import { supabase } from '../lib/supabaseAdmin.js';
+import { requireAuth } from '../_middleware/auth.js';
 
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY
-);
+// SEC-07: Proper email validation
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -23,7 +21,7 @@ async function handler(req, res) {
     try {
         const { newEmail } = req.body;
 
-        if (!newEmail || !newEmail.includes('@')) {
+        if (!newEmail || !EMAIL_REGEX.test(newEmail)) {
             return res.status(400).json({
                 data: null,
                 error: 'Email mới không hợp lệ'
@@ -47,7 +45,7 @@ async function handler(req, res) {
 
         if (error) {
             console.error('[api/auth/change-email]', error.message);
-            return res.status(400).json({ data: null, error: error.message });
+            return res.status(400).json({ data: null, error: 'Không thể thay đổi email' });
         }
 
         return res.json({

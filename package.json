@@ -1,14 +1,16 @@
 {
     "name": "toolthongbao",
     "private": true,
-    "version": "0.0.0",
+    "version": "0.9.7",
     "type": "module",
     "scripts": {
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview",
         "seed": "node scripts/seed.js",
-        "seed:clear": "node scripts/seed.js --clear"
+        "seed:clear": "node scripts/seed.js --clear",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "dependencies": {
         "@shoelace-style/shoelace": "^2.20.1",
@@ -21,6 +23,7 @@
         "@tailwindcss/vite": "^4.2.1",
         "dotenv": "^17.3.1",
         "tailwindcss": "^4.2.1",
-        "vite": "^7.3.1"
+        "vite": "^7.3.1",
+        "vitest": "^3.1.1"
     }
 }

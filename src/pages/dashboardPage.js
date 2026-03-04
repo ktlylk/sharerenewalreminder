@@ -379,11 +379,17 @@ export function createDashboardPage() {
     });
 
     // Listen for test-notify setting change from Settings page
-    window.addEventListener('test-notify-changed', (e) => {
+    const onTestNotifyChanged = (e) => {
         state = { ...state, showTestNotify: e.detail.enabled };
         applyFilters();
-    });
+    };
+    window.addEventListener('test-notify-changed', onTestNotifyChanged);
 
-    return { root: dashboardView.root };
+    // BUG-04 + PERF-05: Cleanup function to prevent memory leaks
+    const cleanup = () => {
+        window.removeEventListener('test-notify-changed', onTestNotifyChanged);
+    };
+
+    return { root: dashboardView.root, cleanup };
 }
 

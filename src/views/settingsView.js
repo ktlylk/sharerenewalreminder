@@ -322,13 +322,10 @@ export function createSettingsView(props) {
         }
     });
 
-    // Telegram test
+    // Telegram test — SEC-03: no sensitive data sent to handler, server reads from DB
     btnTelegramTest.addEventListener('click', () => {
         if (props.onTelegramTest) {
-            props.onTelegramTest({
-                bot_token: telegramBotToken.value.trim(),
-                chat_id: telegramChatId.value.trim(),
-            });
+            props.onTelegramTest();
         }
     });
 

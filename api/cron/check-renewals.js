@@ -6,14 +6,9 @@
  * 1. Check renewals ≤30 days and send notifications (Web Push + Telegram)
  * 2. Auto-purge trashed items older than 45 days
  */
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabaseAdmin.js';
 import webpush from 'web-push';
 import { sendTelegramMessage, buildRenewalMessage, buildRenewalButtons } from '../lib/telegram.js';
-
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY
-);
 
 const TRASH_GRACE_PERIOD_DAYS = 45;
 
@@ -21,12 +16,12 @@ const TRASH_GRACE_PERIOD_DAYS = 45;
  * Reminder level definitions — matches src/reminder.js
  */
 const LEVELS = [
-    { level: 'overdue',  maxDays: -1 },
-    { level: '1day',     maxDays: 1 },
-    { level: '3days',    maxDays: 3 },
-    { level: '1week',    maxDays: 7 },
-    { level: '2weeks',   maxDays: 14 },
-    { level: '1month',   maxDays: 30 },
+    { level: 'overdue', maxDays: -1 },
+    { level: '1day', maxDays: 1 },
+    { level: '3days', maxDays: 3 },
+    { level: '1week', maxDays: 7 },
+    { level: '2weeks', maxDays: 14 },
+    { level: '1month', maxDays: 30 },
 ];
 
 /**
@@ -58,6 +53,16 @@ export default async function handler(req, res) {
     // Only allow GET (Vercel Cron uses GET)
     if (req.method !== 'GET') {
         return res.status(405).json({ error: 'Method not allowed' });
+    }
+
+    // SEC-02: Verify cron secret to prevent unauthorized access
+    // Vercel Cron sends Authorization: Bearer <CRON_SECRET>
+    const cronSecret = process.env.CRON_SECRET;
+    if (cronSecret) {
+        const authHeader = req.headers.authorization;
+        if (authHeader !== `Bearer ${cronSecret}`) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
     }
 
     const results = {

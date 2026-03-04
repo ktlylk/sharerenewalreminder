@@ -3,13 +3,11 @@
  * Methods: GET, POST, PUT, DELETE
  * Protected by JWT auth middleware
  */
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from './lib/supabaseAdmin.js';
 import { requireAuth } from './_middleware/auth.js';
 
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY
-);
+// UUID format: 8-4-4-4-12 hex chars
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function handler(req, res) {
 
@@ -28,7 +26,7 @@ async function handler(req, res) {
         }
     } catch (err) {
         console.error('[api/renewals]', err.message);
-        return res.status(500).json({ data: null, error: err.message });
+        return res.status(500).json({ data: null, error: 'Đã xảy ra lỗi server' });
     }
 }
 
@@ -43,6 +41,10 @@ async function handleGet(req, res) {
     const { id, trash } = req.query;
 
     if (id) {
+        // SEC-06: Validate UUID format
+        if (!UUID_REGEX.test(id)) {
+            return res.status(400).json({ data: null, error: 'Invalid id format' });
+        }
         const { data, error } = await supabase
             .from('renewals')
             .select('*')
@@ -110,6 +112,11 @@ async function handlePut(req, res) {
         return res.status(400).json({ data: null, error: 'Missing id query parameter' });
     }
 
+    // SEC-06: Validate UUID format
+    if (!UUID_REGEX.test(id)) {
+        return res.status(400).json({ data: null, error: 'Invalid id format' });
+    }
+
     // Whitelist allowed fields to prevent mass assignment
     const updates = {};
     for (const key of ALLOWED_UPDATE_FIELDS) {
@@ -158,6 +165,11 @@ async function handleDelete(req, res) {
         return res.status(400).json({ data: null, error: 'Missing id query parameter' });
     }
 
+    // SEC-06: Validate UUID format
+    if (!UUID_REGEX.test(id)) {
+        return res.status(400).json({ data: null, error: 'Invalid id format' });
+    }
+
     // Permanent delete — hard delete single item
     if (permanent === 'true') {
         const { error } = await supabase
@@ -169,11 +181,12 @@ async function handleDelete(req, res) {
         return res.json({ data: { id, permanentlyDeleted: true }, error: null });
     }
 
-    // Soft delete — move to trash
+    // BUG-02: Verify item is currently active before soft-deleting
     const { error } = await supabase
         .from('renewals')
         .update({ is_active: false, deleted_at: new Date().toISOString() })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('is_active', true);
 
     if (error) throw error;
     return res.json({ data: { id, deleted: true }, error: null });

@@ -4,13 +4,8 @@
  * Query: ?by=customer|type|provider|year
  * Protected by JWT auth middleware
  */
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from './lib/supabaseAdmin.js';
 import { requireAuth } from './_middleware/auth.js';
-
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY
-);
 
 async function handler(req, res) {
 
@@ -44,7 +39,7 @@ async function handler(req, res) {
         return res.json({ data, error: null });
     } catch (err) {
         console.error('[api/analytics]', err.message);
-        return res.status(500).json({ data: null, error: err.message });
+        return res.status(500).json({ data: null, error: 'Đã xảy ra lỗi server' });
     }
 }
 

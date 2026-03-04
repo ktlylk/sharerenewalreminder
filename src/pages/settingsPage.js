@@ -10,6 +10,7 @@ import { fetchSettings, updateSetting } from '../fetchers/settingsFetcher.js';
 import { isPushSupported, getPushStatus, isSubscribed, subscribePush, unsubscribePush } from '../push.js';
 import { showToast } from '../lib/toast.js';
 import { showImportConfirm } from '../lib/confirmDialog.js';
+import { getAccessToken } from '../lib/authState.js';
 
 export function createSettingsPage() {
     // === STATE ===
@@ -98,7 +99,7 @@ export function createSettingsPage() {
         }
     };
 
-    const onTelegramTest = async ({ bot_token, chat_id }) => {
+    const onTelegramTest = async () => {
         try {
             state = {
                 ...state,
@@ -107,21 +108,21 @@ export function createSettingsPage() {
             };
             settingsView.update(state);
 
-            const telegramUrl = `https://api.telegram.org/bot${bot_token}/sendMessage`;
-            const response = await fetch(telegramUrl, {
+            // SEC-03: Route through our secured API — bot_token stays on server
+            const token = getAccessToken();
+            const response = await fetch('/api/telegram/test', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: chat_id,
-                    text: `✅ *Renewal Reminder — Test*\n\nKết nối Telegram Bot thành công!\n📅 ${new Date().toLocaleString('vi-VN')}`,
-                    parse_mode: 'Markdown',
-                }),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+                body: JSON.stringify({}), // No sensitive data needed
             });
 
             const result = await response.json();
 
-            if (!result.ok) {
-                throw new Error(result.description || 'Telegram API error');
+            if (!response.ok || result.error) {
+                throw new Error(result.error || 'Gửi thất bại');
             }
 
             state = {

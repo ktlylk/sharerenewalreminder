@@ -3,23 +3,14 @@
  * Method: POST
  * Send test notification (Web Push + Telegram) for a single renewal
  * Body: { renewal: { id, name, type, customer, provider, expiry_date, cost } }
+ * Protected by JWT auth middleware
  */
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabaseAdmin.js';
+import { requireAuth } from '../_middleware/auth.js';
 import webpush from 'web-push';
 import { sendTelegramMessage } from '../lib/telegram.js';
 
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY
-);
-
-export default async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    if (req.method === 'OPTIONS') return res.status(200).end();
-
+async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ data: null, error: 'Method not allowed' });
     }
@@ -59,9 +50,11 @@ export default async function handler(req, res) {
         return res.json({ data: results, error: null });
     } catch (err) {
         console.error('[notify/test]', err.message);
-        return res.status(500).json({ data: null, error: err.message });
+        return res.status(500).json({ data: null, error: 'Đã xảy ra lỗi khi gửi thông báo' });
     }
 }
+
+export default requireAuth(handler);
 
 /**
  * Send Web Push notification for a single renewal
@@ -143,7 +136,7 @@ async function sendTestWebPush(renewal, detailUrl) {
  * Send Telegram notification for a single renewal
  */
 async function sendTestTelegram(renewal, detailUrl, appUrl) {
-    // Fetch telegram settings from DB
+    // Fetch telegram settings from DB (SEC-03: never accept bot_token from client)
     const { data: settingsRows } = await supabase
         .from('settings')
         .select('key, value')

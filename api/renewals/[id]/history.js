@@ -2,21 +2,12 @@
  * API Route: /api/renewals/[id]/history
  * Methods: GET, POST
  * Manages renewal history records
+ * Protected by JWT auth middleware
  */
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../../lib/supabaseAdmin.js';
+import { requireAuth } from '../../_middleware/auth.js';
 
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY
-);
-
-export default async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    if (req.method === 'OPTIONS') return res.status(200).end();
-
+async function handler(req, res) {
     const { id } = req.query; // renewal_id from URL path
 
     if (!id) {
@@ -34,9 +25,11 @@ export default async function handler(req, res) {
         }
     } catch (err) {
         console.error('[api/history]', err.message);
-        return res.status(500).json({ data: null, error: err.message });
+        return res.status(500).json({ data: null, error: 'Đã xảy ra lỗi server' });
     }
 }
+
+export default requireAuth(handler);
 
 /**
  * GET /api/renewals/[id]/history — list history for a renewal

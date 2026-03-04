@@ -195,17 +195,45 @@ export async function fetchAllRenewals() {
 
 /**
  * Import renewals via upsert (merge by ID)
+ * BUG-03: Validate required fields and sanitize data before import
  * @param {Array} renewals - Array of renewal objects
  * @returns {Promise<number>} Number of imported records
  */
+const IMPORT_ALLOWED_FIELDS = ['id', 'name', 'type', 'customer', 'provider', 'expiry_date', 'cost', 'renewal_period', 'purchase_date', 'notes', 'is_active', 'deleted_at', 'created_at', 'updated_at'];
+
 export async function importRenewals(renewals) {
     if (!renewals?.length) return 0;
 
+    // Validate and sanitize each renewal
+    const validated = [];
+    for (const r of renewals) {
+        // Required fields check
+        if (!r.name || !r.type || !r.expiry_date) {
+            console.warn('[importRenewals] Skipping invalid item:', r.name || 'unnamed');
+            continue;
+        }
+
+        // Only keep allowed fields (prevent mass assignment)
+        const clean = {};
+        for (const key of IMPORT_ALLOWED_FIELDS) {
+            if (r[key] !== undefined) {
+                clean[key] = r[key];
+            }
+        }
+        validated.push(clean);
+    }
+
+    if (validated.length === 0) return 0;
+
     const { data, error } = await supabase
         .from('renewals')
-        .upsert(renewals, { onConflict: 'id' })
+        .upsert(validated, { onConflict: 'id' })
         .select();
 
     if (error) throw error;
+
+    // Audit: log import
+    createAuditEntry(null, 'import', { count: data.length });
+
     return data.length;
 }

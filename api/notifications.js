@@ -2,22 +2,12 @@
  * API: /api/notifications
  * GET  — Fetch notification list (latest 50) + unread count
  * PATCH — Mark notification(s) as read
+ * Protected by JWT auth middleware
  */
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from './lib/supabaseAdmin.js';
+import { requireAuth } from './_middleware/auth.js';
 
-const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_KEY
-);
-
-export default async function handler(req, res) {
-    // CORS
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, PATCH, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
-    if (req.method === 'OPTIONS') return res.status(200).end();
-
+async function handler(req, res) {
     try {
         if (req.method === 'GET') {
             return await handleGet(req, res);
@@ -27,9 +17,11 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Method not allowed' });
     } catch (err) {
         console.error('[notifications] Error:', err.message);
-        return res.status(500).json({ error: err.message });
+        return res.status(500).json({ error: 'Đã xảy ra lỗi server' });
     }
 }
+
+export default requireAuth(handler);
 
 /**
  * GET /api/notifications?limit=50
