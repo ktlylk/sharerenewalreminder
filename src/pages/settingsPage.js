@@ -198,8 +198,8 @@ export function createSettingsPage() {
             settingsView.update(state);
 
             const token = getAccessToken();
-            const response = await fetch('/api/auth/smtp-test', {
-                method: 'POST',
+            const response = await fetch('/api/auth/login-log', {
+                method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`,
