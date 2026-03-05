@@ -69,3 +69,30 @@ export async function markAllAsRead() {
     });
     if (!res.ok) throw new Error('Failed to mark all as read');
 }
+
+/**
+ * Dismiss (delete) a single notification
+ * @param {string} id - Notification ID
+ * @returns {Promise<void>}
+ */
+export async function dismissNotification(id) {
+    const res = await fetch(API_BASE, {
+        method: 'DELETE',
+        headers: authHeaders(),
+        body: JSON.stringify({ id }),
+    });
+    if (!res.ok) throw new Error('Failed to dismiss notification');
+}
+
+/**
+ * Dismiss (delete) all notifications
+ * @returns {Promise<void>}
+ */
+export async function dismissAllNotifications() {
+    const res = await fetch(API_BASE, {
+        method: 'DELETE',
+        headers: authHeaders(),
+        body: JSON.stringify({ all: true }),
+    });
+    if (!res.ok) throw new Error('Failed to dismiss all notifications');
+}

@@ -142,16 +142,8 @@ async function sendRenewalNotifications() {
     const todayStr = today.toISOString().slice(0, 10);
 
     for (const log of (sentLogs || [])) {
-        if (log.level === 'overdue') {
-            // Overdue: allow resend if sent_at is different day
-            const sentDay = new Date(log.sent_at).toISOString().slice(0, 10);
-            if (sentDay === todayStr) {
-                sentSet.add(`${log.renewal_id}:${log.channel}:${log.level}`);
-            }
-        } else {
-            // Non-overdue: only send once per level
-            sentSet.add(`${log.renewal_id}:${log.channel}:${log.level}`);
-        }
+        // All levels including overdue: only send once per renewal+channel+level
+        sentSet.add(`${log.renewal_id}:${log.channel}:${log.level}`);
     }
 
     // Filter out already-sent

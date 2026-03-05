@@ -2,6 +2,7 @@
  * API: /api/notifications
  * GET  — Fetch notification list (latest 50) + unread count
  * PATCH — Mark notification(s) as read
+ * DELETE — Dismiss (delete) notification(s)
  * Protected by JWT auth middleware
  */
 import { supabase } from './_lib/supabaseAdmin.js';
@@ -13,6 +14,8 @@ async function handler(req, res) {
             return await handleGet(req, res);
         } else if (req.method === 'PATCH') {
             return await handlePatch(req, res);
+        } else if (req.method === 'DELETE') {
+            return await handleDelete(req, res);
         }
         return res.status(405).json({ error: 'Method not allowed' });
     } catch (err) {
@@ -118,6 +121,37 @@ async function handlePatch(req, res) {
 
         if (error) throw error;
         return res.status(200).json({ success: true, marked: id });
+    }
+
+    return res.status(400).json({ error: 'Missing id or all parameter' });
+}
+
+/**
+ * DELETE /api/notifications
+ * Body: { id: "uuid" } — dismiss one notification
+ * Body: { all: true } — dismiss (clear) all notifications
+ */
+async function handleDelete(req, res) {
+    const { id, all } = req.body || {};
+
+    if (all) {
+        const { error } = await supabase
+            .from('notification_log')
+            .delete()
+            .not('id', 'is', null); // delete all rows
+
+        if (error) throw error;
+        return res.status(200).json({ success: true, dismissed: 'all' });
+    }
+
+    if (id) {
+        const { error } = await supabase
+            .from('notification_log')
+            .delete()
+            .eq('id', id);
+
+        if (error) throw error;
+        return res.status(200).json({ success: true, dismissed: id });
     }
 
     return res.status(400).json({ error: 'Missing id or all parameter' });

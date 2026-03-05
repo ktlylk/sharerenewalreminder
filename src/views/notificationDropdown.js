@@ -4,7 +4,7 @@
  * Props: { onNavigate, onBadgeUpdate }
  */
 import { icon, icons } from '../icons.js';
-import { fetchNotifications, markAsRead, markAllAsRead } from '../fetchers/notificationFetcher.js';
+import { fetchNotifications, markAsRead, markAllAsRead, dismissNotification, dismissAllNotifications } from '../fetchers/notificationFetcher.js';
 
 /** Level emoji map */
 const LEVEL_EMOJI = {
@@ -69,7 +69,10 @@ export function createNotificationDropdown(props) {
     header.className = 'notif-dropdown-header';
     header.innerHTML = `
         <span class="notif-dropdown-title">Thông báo</span>
-        <button class="notif-mark-all-btn" title="Đánh dấu tất cả đã đọc">Đọc hết</button>
+        <div class="notif-header-actions">
+            <button class="notif-mark-all-btn" title="Đánh dấu tất cả đã đọc">Đọc hết</button>
+            <button class="notif-clear-all-btn" title="Xoá tất cả thông báo">Xoá hết</button>
+        </div>
     `;
     root.appendChild(header);
 
@@ -80,17 +83,31 @@ export function createNotificationDropdown(props) {
 
     // Mark all button handler
     const markAllBtn = header.querySelector('.notif-mark-all-btn');
+    const clearAllBtn = header.querySelector('.notif-clear-all-btn');
+
     markAllBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         try {
             await markAllAsRead();
-            // Update all items to read state
             list.querySelectorAll('.notif-item.unread').forEach((el) => {
                 el.classList.remove('unread');
+                const dot = el.querySelector('.notif-item-dot');
+                if (dot) dot.remove();
             });
             props.onBadgeUpdate?.(0);
         } catch (err) {
             console.error('[Notifications] Failed to mark all as read', err);
+        }
+    });
+
+    clearAllBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try {
+            await dismissAllNotifications();
+            renderItems([]);
+            props.onBadgeUpdate?.(0);
+        } catch (err) {
+            console.error('[Notifications] Failed to clear all', err);
         }
     });
 
@@ -113,11 +130,13 @@ export function createNotificationDropdown(props) {
                 const emptyIcon = empty.querySelector('.notif-empty-icon');
                 if (emptyIcon) emptyIcon.appendChild(icon(icons.bell, 32));
             });
-            markAllBtn.style.display = 'none';
+        markAllBtn.style.display = 'none';
+            clearAllBtn.style.display = 'none';
             return;
         }
 
         markAllBtn.style.display = '';
+        clearAllBtn.style.display = '';
 
         for (const n of notifications) {
             const item = document.createElement('div');
@@ -140,6 +159,7 @@ export function createNotificationDropdown(props) {
                         <span class="notif-item-time">• ${ago}</span>
                     </div>
                 </div>
+                <button class="notif-item-dismiss" title="Bỏ qua">×</button>
                 ${!n.is_read ? '<div class="notif-item-dot"></div>' : ''}
             `;
 
@@ -148,6 +168,22 @@ export function createNotificationDropdown(props) {
                 const iconEl = item.querySelector('.notif-item-icon');
                 if (iconEl && icons[typeIconKey]) {
                     iconEl.appendChild(icon(icons[typeIconKey], 18));
+                }
+            });
+
+            // Dismiss button handler
+            item.querySelector('.notif-item-dismiss').addEventListener('click', async (e) => {
+                e.stopPropagation();
+                try {
+                    await dismissNotification(n.id);
+                    item.remove();
+                    // Update badge
+                    const remaining = list.querySelectorAll('.notif-item.unread').length;
+                    props.onBadgeUpdate?.(remaining);
+                    // Show empty if no items left
+                    if (list.children.length === 0) renderItems([]);
+                } catch (err) {
+                    console.error('[Notifications] Failed to dismiss', err);
                 }
             });
 
