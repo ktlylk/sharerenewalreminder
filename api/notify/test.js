@@ -25,7 +25,8 @@ async function handler(req, res) {
         // Derive app URL for deep links
         const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
         const appUrl = vercelUrl ? `https://${vercelUrl}` : (process.env.APP_URL || '');
-        const detailUrl = renewal.id ? `${appUrl}/renewal/${renewal.id}` : appUrl;
+        const cleanAppUrl = appUrl.replace(/\/+$/, '').trim();
+        const detailUrl = renewal.id ? `${cleanAppUrl}/renewal/${renewal.id.trim()}` : cleanAppUrl;
 
         const results = { push: 0, telegram: 0, errors: [] };
 

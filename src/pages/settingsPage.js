@@ -11,6 +11,7 @@ import { isPushSupported, getPushStatus, isSubscribed, subscribePush, unsubscrib
 import { showToast } from '../lib/toast.js';
 import { showImportConfirm } from '../lib/confirmDialog.js';
 import { getAccessToken } from '../lib/authState.js';
+import { supabase } from '../api.js';
 
 export function createSettingsPage() {
     // === STATE ===
@@ -22,7 +23,11 @@ export function createSettingsPage() {
         telegramStatus: null,
         telegramStatusType: null,
         showTestNotify: false,
-        twoFactorEnabled: true, // Default: ON for security
+        twoFactorEnabled: false, // Default: OFF — user opts in
+        smtpEnabled: false, // Default: OFF — user opts in
+        smtpSettings: { smtp_user: '', smtp_pass: '' },
+        smtpStatus: null,
+        smtpStatusType: null,
         exporting: false,
         importing: false,
         statusMessage: null,
@@ -110,6 +115,122 @@ export function createSettingsPage() {
         } catch (err) {
             console.error('[Settings] 2FA toggle error:', err);
             showToast('Lưu cài đặt thất bại', 'danger');
+        }
+    };
+
+    // === SMTP TOGGLE HANDLER ===
+    const onSmtpToggle = async (enabled) => {
+        try {
+            await updateSetting('smtp_enabled', enabled);
+            state = { ...state, smtpEnabled: enabled };
+            settingsView.update(state);
+            showToast(enabled ? 'Đã bật email cảnh báo thiết bị mới' : 'Đã tắt email cảnh báo', 'success');
+        } catch (err) {
+            console.error('[Settings] SMTP toggle error:', err);
+            showToast('Lưu cài đặt thất bại', 'danger');
+        }
+    };
+
+    // === SMTP SAVE CREDENTIALS HANDLER ===
+    const onSmtpSave = async (smtpConfig) => {
+        try {
+            await updateSetting('smtp_credentials', smtpConfig);
+            state = {
+                ...state,
+                smtpSettings: smtpConfig,
+                smtpStatus: 'Đã lưu cài đặt SMTP!',
+                smtpStatusType: 'success',
+            };
+            settingsView.update(state);
+            showToast('Đã lưu cài đặt SMTP', 'success');
+        } catch (err) {
+            console.error('[Settings] SMTP save error:', err);
+            state = {
+                ...state,
+                smtpStatus: 'Lưu thất bại: ' + (err.message || 'Lỗi'),
+                smtpStatusType: 'error',
+            };
+            settingsView.update(state);
+            showToast('Lưu cài đặt SMTP thất bại', 'danger');
+        }
+    };
+
+    // === 2FA TEST HANDLER ===
+    const onTfaTest = async () => {
+        try {
+            state = { ...state, tfaTestStatus: 'Đang gửi OTP thử...', tfaTestType: 'info' };
+            settingsView.update(state);
+
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user?.email) throw new Error('Không tìm thấy email người dùng');
+
+            const { error } = await supabase.auth.signInWithOtp({ email: user.email });
+            if (error) throw error;
+
+            state = {
+                ...state,
+                tfaTestStatus: `OTP đã gửi tới ${user.email}. Kiểm tra hộp thư!`,
+                tfaTestType: 'success',
+            };
+            settingsView.update(state);
+            showToast('OTP đã gửi thành công! Kiểm tra email', 'success');
+        } catch (err) {
+            console.error('[Settings] 2FA test error:', err);
+            const msg = err.message?.includes('rate') || err.message?.includes('limit')
+                ? 'Gửi quá nhiều. Vui lòng đợi 60 giây.'
+                : err.message?.includes('SMTP') || err.status === 500
+                    ? 'SMTP chưa cấu hình trong Supabase. Xem hướng dẫn thiết lập.'
+                    : `Thất bại: ${err.message || 'Lỗi không xác định'}`;
+            state = { ...state, tfaTestStatus: msg, tfaTestType: 'error' };
+            settingsView.update(state);
+            showToast('Gửi OTP thất bại', 'danger');
+        }
+    };
+
+    // === SMTP TEST HANDLER ===
+    const onSmtpTest = async () => {
+        try {
+            state = {
+                ...state,
+                smtpStatus: 'Đang gửi email thử...',
+                smtpStatusType: 'info',
+            };
+            settingsView.update(state);
+
+            const token = getAccessToken();
+            const response = await fetch('/api/auth/smtp-test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                },
+            });
+
+            let result;
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error('API không phản hồi. Tính năng này chỉ hoạt động trên Vercel (production).');
+            }
+
+            if (!response.ok) throw new Error(result.error || 'Gửi thất bại');
+
+            state = {
+                ...state,
+                smtpStatus: result.message,
+                smtpStatusType: 'success',
+            };
+            settingsView.update(state);
+            showToast(result.message, 'success');
+        } catch (err) {
+            console.error('[Settings] SMTP test error:', err);
+            state = {
+                ...state,
+                smtpStatus: err.message || 'Gửi thất bại',
+                smtpStatusType: 'error',
+            };
+            settingsView.update(state);
+            showToast('Gửi email thử thất bại', 'danger');
         }
     };
 
@@ -277,6 +398,10 @@ export function createSettingsPage() {
         onTelegramTest,
         onTestNotifyToggle,
         onTwoFactorToggle,
+        onSmtpToggle,
+        onSmtpSave,
+        onTfaTest,
+        onSmtpTest,
         onExport,
         onImportFile,
     });
@@ -294,8 +419,14 @@ export function createSettingsPage() {
             }
             // Load test notify setting
             state = { ...state, showTestNotify: settings.show_test_notify === true };
-            // Load 2FA setting (default: true for security)
-            state = { ...state, twoFactorEnabled: settings.two_factor_enabled !== false };
+            // Load 2FA setting (default: OFF)
+            state = { ...state, twoFactorEnabled: settings.two_factor_enabled === true };
+            // Load SMTP setting (default: OFF)
+            state = { ...state, smtpEnabled: settings.smtp_enabled === true };
+            // Load SMTP credentials from DB
+            if (settings.smtp_credentials) {
+                state = { ...state, smtpSettings: settings.smtp_credentials };
+            }
             settingsView.update(state);
         } catch (err) {
             console.error('[Settings] Init error:', err);

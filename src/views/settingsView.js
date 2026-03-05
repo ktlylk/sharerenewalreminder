@@ -61,19 +61,121 @@ export function createSettingsView(props) {
             <div class="settings-section">
                 <div class="settings-section-header settings-collapsible" data-section="security">
                     <span id="icon-security"></span>
-                    <h2 class="settings-section-title">Bảo mật</h2>
+                    <h2 class="settings-section-title">Bảo mật nâng cao</h2>
                     <svg class="settings-collapse-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </div>
                 <div class="settings-section-body">
-                    <div class="settings-item">
-                        <div class="settings-item-info">
-                            <span class="settings-item-label">
-                                <span id="icon-2fa-label"></span>
-                                Xác minh 2 bước (OTP)
-                            </span>
-                            <span class="settings-item-desc">Yêu cầu mã OTP gửi qua email mỗi lần đăng nhập để tăng cường bảo mật</span>
+                    <p class="security-intro">Các tính năng bảo mật tùy chọn. Mặc định <strong>tắt</strong> — bật khi cần tăng cường bảo vệ tài khoản.</p>
+
+                    <!-- 2FA Feature -->
+                    <div class="security-feature" id="security-2fa">
+                        <div class="security-feature-header">
+                            <div class="security-feature-info">
+                                <span class="security-feature-icon" id="icon-2fa-feature"></span>
+                                <div>
+                                    <span class="security-feature-title">Xác minh 2 bước (OTP)</span>
+                                    <span class="security-feature-desc">Yêu cầu mã OTP gửi qua email mỗi lần đăng nhập</span>
+                                </div>
+                            </div>
+                            <sl-switch id="two-factor-toggle" size="small"></sl-switch>
                         </div>
-                        <sl-switch id="two-factor-toggle" size="small"></sl-switch>
+                        <div class="security-callout security-callout-on" id="tfa-callout-on" style="display:none">
+                            <span class="security-callout-icon" id="icon-tfa-on"></span>
+                            <div>
+                                <strong>Đang bật:</strong> Mỗi lần đăng nhập cần nhập Password + mã OTP 6-8 số từ email. Bảo mật tối đa chống truy cập trái phép.
+                            </div>
+                        </div>
+                        <div class="security-callout security-callout-off" id="tfa-callout-off">
+                            <span class="security-callout-icon" id="icon-tfa-off"></span>
+                            <div>
+                                <strong>Đang tắt:</strong> Chỉ cần password để đăng nhập. Tiện lợi hơn nhưng kém an toàn nếu mật khẩu bị lộ.
+                            </div>
+                        </div>
+                        <details class="security-guide">
+                            <summary><span id="icon-tfa-guide"></span> Hướng dẫn thiết lập</summary>
+                            <div class="security-guide-content">
+                                <p>Tính năng này sử dụng <strong>Supabase Auth OTP</strong> để gửi mã xác minh.</p>
+                                <ol>
+                                    <li>Mở <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase Dashboard</a> → Project Settings → Auth → SMTP</li>
+                                    <li>Cấu hình Custom SMTP (Gmail): Host <code>smtp.gmail.com</code>, Port <code>465</code></li>
+                                    <li>Nhập email + App Password (tạo tại <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google App Passwords</a>)</li>
+                                    <li>Lưu → Bật toggle phía trên</li>
+                                </ol>
+                                <p class="security-guide-note"><span id="icon-tfa-warn"></span> Nếu chưa cấu hình SMTP trong Supabase, mã OTP sẽ không gửi được và bạn sẽ không thể đăng nhập.</p>
+                            </div>
+                        </details>
+                        <div class="security-test" id="tfa-test-area" style="display:none">
+                            <button class="settings-btn settings-btn-outline" id="btn-tfa-test">
+                                <span id="icon-tfa-test"></span>
+                                <span>Gửi OTP thử</span>
+                            </button>
+                            <span class="security-test-hint">Gửi mã OTP thử tới email đăng nhập</span>
+                            <div class="security-test-status" id="tfa-test-status" style="display:none"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-divider"></div>
+
+                    <!-- SMTP Email Alert Feature -->
+                    <div class="security-feature" id="security-smtp">
+                        <div class="security-feature-header">
+                            <div class="security-feature-info">
+                                <span class="security-feature-icon" id="icon-smtp-feature"></span>
+                                <div>
+                                    <span class="security-feature-title">Email cảnh báo thiết bị mới</span>
+                                    <span class="security-feature-desc">Gửi email khi phát hiện đăng nhập từ thiết bị/IP lạ</span>
+                                </div>
+                            </div>
+                            <sl-switch id="smtp-toggle" size="small"></sl-switch>
+                        </div>
+                        <div class="security-callout security-callout-on" id="smtp-callout-on" style="display:none">
+                            <span class="security-callout-icon" id="icon-smtp-on"></span>
+                            <div>
+                                <strong>Đang bật:</strong> Tự động gửi email cảnh báo khi phát hiện đăng nhập từ thiết bị mới (IP/trình duyệt khác).
+                            </div>
+                        </div>
+                        <div class="security-callout security-callout-off" id="smtp-callout-off">
+                            <span class="security-callout-icon" id="icon-smtp-off"></span>
+                            <div>
+                                <strong>Đang tắt:</strong> Không nhận email cảnh báo khi có đăng nhập bất thường.
+                            </div>
+                        </div>
+
+                        <!-- SMTP Credentials Form -->
+                        <div class="smtp-form" id="smtp-fields" style="display:none">
+                            <sl-input
+                                id="smtp-user"
+                                label="Email Gmail"
+                                type="email"
+                                placeholder="your-email@gmail.com"
+                                size="small"
+                                clearable
+                            ></sl-input>
+
+                            <sl-input
+                                id="smtp-pass"
+                                label="App Password"
+                                type="password"
+                                placeholder="xxxx xxxx xxxx xxxx"
+                                size="small"
+                                password-toggle
+                                clearable
+                            ></sl-input>
+
+                            <p class="smtp-help">Tạo App Password tại <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google App Passwords</a> (cần bật 2FA cho tài khoản Google).</p>
+
+                            <div class="smtp-actions">
+                                <button class="settings-btn settings-btn-outline" id="btn-smtp-test">
+                                    <span id="icon-smtp-test"></span>
+                                    <span>Gửi thử</span>
+                                </button>
+                                <button class="settings-btn settings-btn-primary" id="btn-smtp-save" disabled>
+                                    <span id="icon-smtp-save"></span>
+                                    <span>Lưu cài đặt</span>
+                                </button>
+                            </div>
+                            <div class="smtp-status" id="smtp-status" style="display:none"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -220,8 +322,8 @@ export function createSettingsView(props) {
                             <span class="about-value">Renewal Reminder</span>
                         </div>
                         <div class="about-item">
-                            <span class="about-label">Phiên bản</span>
-                            <span class="about-value">1.1.0</span>
+                            <span class="about-label">PHIÊN BẢN</span>
+                            <span class="about-value">1.2.0</span>
                         </div>
                         <div class="about-item">
                             <span class="about-label">Frontend</span>
@@ -258,7 +360,19 @@ export function createSettingsView(props) {
         set('#icon-sun', icons.sun, 16);
         set('#icon-moon', icons.moon, 16);
         set('#icon-security', icons.shield);
-        set('#icon-2fa-label', icons.shield, 16);
+        set('#icon-2fa-feature', icons.shield, 18);
+        set('#icon-smtp-feature', icons.mail, 18);
+        set('#icon-smtp-save', icons.check, 16);
+        // Security callout icons
+        set('#icon-tfa-on', icons.check, 14);
+        set('#icon-tfa-off', icons.info, 14);
+        set('#icon-tfa-guide', icons.file, 14);
+        set('#icon-tfa-warn', icons.alert, 14);
+        set('#icon-smtp-on', icons.check, 14);
+        set('#icon-smtp-off', icons.info, 14);
+        // Test button icons
+        set('#icon-tfa-test', icons.send, 14);
+        set('#icon-smtp-test', icons.send, 14);
         set('#icon-bell-section', icons.bell);
         set('#icon-push-toggle', icons.bellRing, 16);
         set('#icon-telegram-label', icons.messageSquare, 16);
@@ -364,9 +478,57 @@ export function createSettingsView(props) {
     });
     // 2FA toggle
     const twoFactorToggle = root.querySelector('#two-factor-toggle');
+    const tfaTestArea = root.querySelector('#tfa-test-area');
     twoFactorToggle.addEventListener('sl-change', () => {
         if (props.onTwoFactorToggle) {
             props.onTwoFactorToggle(twoFactorToggle.checked);
+        }
+        // Toggle callouts + test area
+        root.querySelector('#tfa-callout-on').style.display = twoFactorToggle.checked ? 'flex' : 'none';
+        root.querySelector('#tfa-callout-off').style.display = twoFactorToggle.checked ? 'none' : 'flex';
+        tfaTestArea.style.display = twoFactorToggle.checked ? 'flex' : 'none';
+    });
+
+    // 2FA test button
+    root.querySelector('#btn-tfa-test').addEventListener('click', () => {
+        if (props.onTfaTest) props.onTfaTest();
+    });
+
+    // SMTP toggle
+    const smtpToggle = root.querySelector('#smtp-toggle');
+    const smtpFields = root.querySelector('#smtp-fields');
+    const smtpUser = root.querySelector('#smtp-user');
+    const smtpPass = root.querySelector('#smtp-pass');
+    const btnSmtpSave = root.querySelector('#btn-smtp-save');
+
+    smtpToggle.addEventListener('sl-change', () => {
+        if (props.onSmtpToggle) {
+            props.onSmtpToggle(smtpToggle.checked);
+        }
+        // Toggle callouts + form
+        root.querySelector('#smtp-callout-on').style.display = smtpToggle.checked ? 'flex' : 'none';
+        root.querySelector('#smtp-callout-off').style.display = smtpToggle.checked ? 'none' : 'flex';
+        smtpFields.style.display = smtpToggle.checked ? 'flex' : 'none';
+    });
+
+    // SMTP test button
+    root.querySelector('#btn-smtp-test').addEventListener('click', () => {
+        if (props.onSmtpTest) props.onSmtpTest();
+    });
+
+    // Enable SMTP save button on input change
+    const enableSmtpSave = () => { btnSmtpSave.disabled = false; };
+    smtpUser.addEventListener('sl-input', enableSmtpSave);
+    smtpPass.addEventListener('sl-input', enableSmtpSave);
+
+    // SMTP save
+    btnSmtpSave.addEventListener('click', () => {
+        if (props.onSmtpSave) {
+            props.onSmtpSave({
+                smtp_user: smtpUser.value.trim(),
+                smtp_pass: smtpPass.value.trim(),
+            });
+            btnSmtpSave.disabled = true;
         }
     });
 
@@ -413,9 +575,44 @@ export function createSettingsView(props) {
             setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
         }
 
-        // Update 2FA toggle
+        // Update 2FA toggle + callouts + test area
         if (state?.twoFactorEnabled !== undefined) {
             twoFactorToggle.checked = state.twoFactorEnabled;
+            root.querySelector('#tfa-callout-on').style.display = state.twoFactorEnabled ? 'flex' : 'none';
+            root.querySelector('#tfa-callout-off').style.display = state.twoFactorEnabled ? 'none' : 'flex';
+            tfaTestArea.style.display = state.twoFactorEnabled ? 'flex' : 'none';
+        }
+
+        // Show 2FA test status
+        if (state?.tfaTestStatus) {
+            const statusEl = root.querySelector('#tfa-test-status');
+            statusEl.style.display = 'block';
+            statusEl.className = `security-test-status ${state.tfaTestType || 'info'}`;
+            statusEl.textContent = state.tfaTestStatus;
+            setTimeout(() => { statusEl.style.display = 'none'; }, 6000);
+        }
+
+        // Update SMTP toggle + callouts + form
+        if (state?.smtpEnabled !== undefined) {
+            smtpToggle.checked = state.smtpEnabled;
+            root.querySelector('#smtp-callout-on').style.display = state.smtpEnabled ? 'flex' : 'none';
+            root.querySelector('#smtp-callout-off').style.display = state.smtpEnabled ? 'none' : 'flex';
+            smtpFields.style.display = state.smtpEnabled ? 'flex' : 'none';
+        }
+
+        // Update SMTP credentials form
+        if (state?.smtpSettings) {
+            smtpUser.value = state.smtpSettings.smtp_user || '';
+            smtpPass.value = state.smtpSettings.smtp_pass || '';
+        }
+
+        // Show SMTP status
+        if (state?.smtpStatus) {
+            const statusEl = root.querySelector('#smtp-status');
+            statusEl.style.display = 'flex';
+            statusEl.className = `smtp-status ${state.smtpStatusType || 'info'}`;
+            statusEl.textContent = state.smtpStatus;
+            setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
         }
 
         // Update test notify toggle

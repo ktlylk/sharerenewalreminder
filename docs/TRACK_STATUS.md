@@ -2,7 +2,7 @@
 
 > Cập nhật lần cuối: **05/03/2026** | Review lần gần nhất: **05/03/2026** (48/50 — Excellent)
 
-## Phase hiện tại: ✅ Phase 10: Documentation & UX Enhancements — Hoàn tất
+## Phase hiện tại: ✅ Phase 11: Security Settings & SMTP Configuration — Hoàn tất
 
 ---
 
@@ -270,3 +270,27 @@
   - [x] Mobile: trên bottom-nav | Desktop: góc phải dưới
   - [x] Ẩn trên trang Login
 - [x] Bug fix: White screen do Vite cache cũ (`node_modules/.vite`)
+
+### ✅ Phase 11: Security Settings & SMTP Configuration (Hoàn tất)
+
+- [x] Bảo mật nâng cao section trong Settings
+  - [x] 2FA toggle (default tắt) — `two_factor_enabled`
+  - [x] SMTP toggle (default tắt) — `smtp_enabled`
+  - [x] Callout bật/tắt với ưu/nhược điểm
+  - [x] Hướng dẫn thiết lập (collapsible)
+- [x] SMTP Credentials Form
+  - [x] Email Gmail + App Password inputs
+  - [x] Lưu vào DB (`settings` key `smtp_credentials`)
+  - [x] Load credentials khi mở trang
+  - [x] DB ưu tiên > env vars fallback
+- [x] Test buttons
+  - [x] Nút "Gửi OTP thử" (2FA) — `supabase.auth.signInWithOtp()`
+  - [x] Nút "Gửi thử" (SMTP) — `POST /api/auth/smtp-test`
+  - [x] Status display (success/error/info) với auto-hide
+- [x] API: `api/auth/smtp-test.js` — JWT auth, DB credentials, Nodemailer
+- [x] Emoji → Lucide SVG icons
+  - [x] `settingsView.js`: callout icons (check, info, file, alert, send)
+  - [x] `login-log.js`: email template inline SVGs
+- [x] CSS: `.security-test`, `.security-test-status`, `.smtp-status.info`
+- [x] USER_GUIDE.html: sections 3.7, 4.1, 4.2, 5.5, 6.1 updated
+- [x] Documentation: CORE_FEATURES, TRACK_CHANGELOG, TRACK_STATUS updated

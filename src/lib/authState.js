@@ -94,7 +94,7 @@ export async function signIn(email, password) {
             .eq('key', 'two_factor_enabled')
             .maybeSingle();
 
-        const twoFactorEnabled = settingRows?.value !== false;
+        const twoFactorEnabled = settingRows?.value === true;
 
         if (!twoFactorEnabled) {
             // === Password-only login (2FA disabled) ===

@@ -94,6 +94,9 @@ export function buildRenewalMessage(renewals, appUrl = '') {
         return '✅ Không có dịch vụ nào cần chú ý hôm nay.';
     }
 
+    // Clean appUrl — remove trailing slashes/whitespace
+    const baseUrl = appUrl.replace(/\/+$/, '').trim();
+
     const today = new Date().toLocaleDateString('vi-VN', {
         day: '2-digit',
         month: '2-digit',
@@ -129,8 +132,8 @@ export function buildRenewalMessage(renewals, appUrl = '') {
             });
 
             // Service name with deep link if appUrl available
-            if (appUrl && item.id) {
-                const detailUrl = `${appUrl}/renewal/${item.id}`;
+            if (baseUrl && item.id) {
+                const detailUrl = `${baseUrl}/renewal/${item.id.trim()}`;
                 message += `• [${item.name}](${detailUrl}) (${typeLabel})`;
             } else {
                 message += `• \`${item.name}\` (${typeLabel})`;
@@ -163,8 +166,8 @@ export function buildRenewalMessage(renewals, appUrl = '') {
     }
 
     // Footer link to dashboard
-    if (appUrl) {
-        message += `\n\n🔗 [Mở Dashboard](${appUrl})`;
+    if (baseUrl) {
+        message += `\n\n🔗 [Mở Dashboard](${baseUrl})`;
     }
 
     return message;
@@ -182,8 +185,11 @@ export function buildRenewalMessage(renewals, appUrl = '') {
  * @returns {Object} reply_markup for sendMessage
  */
 export function buildRenewalButtons(renewals, appUrl) {
+    // Clean appUrl
+    const baseUrl = (appUrl || '').replace(/\/+$/, '').trim();
+
     // Telegram requires HTTPS for inline keyboard button URLs
-    if (!appUrl || !appUrl.startsWith('https://') || !renewals || renewals.length === 0) return null;
+    if (!baseUrl || !baseUrl.startsWith('https://') || !renewals || renewals.length === 0) return null;
 
     // Limit to top 10 most urgent items to avoid button overload
     const topItems = renewals.slice(0, 10);
@@ -191,7 +197,7 @@ export function buildRenewalButtons(renewals, appUrl) {
     const keyboard = topItems.map((item) => ([
         {
             text: `📌 ${item.name}`,
-            url: `${appUrl}/renewal/${item.id}`,
+            url: `${baseUrl}/renewal/${item.id.trim()}`,
         },
     ]));
 

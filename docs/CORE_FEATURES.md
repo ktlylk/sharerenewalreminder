@@ -266,12 +266,33 @@ ORDER BY created_at DESC;
 
 | Section | Settings |
 |---|---|
+| **Giao diện** | Chuyển đổi Dark / Light Mode |
+| **Bảo mật nâng cao** | 2FA toggle (OTP), SMTP toggle (email cảnh báo), SMTP credentials form, test buttons |
 | **Web Push** | Bật/tắt, re-subscribe |
 | **Telegram** | Bot token, Chat ID, Bật/tắt, Test send |
 | **Danh mục** | Thêm/sửa/xóa service types |
 | **Data** | Export JSON, Import JSON |
 
----
+### Bảo mật nâng cao
+
+| Feature | Mô tả | Default | DB Key | Test |
+|---|---|---|---|---|
+| Xác minh 2 bước (OTP) | OTP qua email mỗi lần login | Tắt | `two_factor_enabled` | Nút "Gửi OTP thử" |
+| Email cảnh báo thiết bị mới | Gửi email khi IP/UA mới | Tắt | `smtp_enabled` | Nút "Gửi thử" |
+
+### SMTP Credentials Form
+
+- Hiện khi bật SMTP toggle
+- Fields: Email Gmail + App Password (16 ký tự)
+- **Lưu cài đặt** → save vào DB (`settings` key `smtp_credentials`)
+- **Gửi thử** → call `POST /api/auth/smtp-test` gửi test email
+- **Ưu tiên**: Database > .env (env vars làm fallback)
+
+### API — `api/auth/smtp-test.js`
+
+| Method | Auth? | Mô tả |
+|---|---|---|
+| `POST` | JWT | Gửi test email qua SMTP. Đọc credentials từ DB, fallback env. |
 
 ## F10 — Export / Import
 
@@ -502,9 +523,10 @@ npm run seed:clear     # Xóa tất cả + thêm 20 items
 
 ### Email Alert
 
-- Template HTML: icon ⚠️, bảng chi tiết (email, thiết bị, IP, thời gian)
-- Hướng dẫn user đổi mật khẩu nếu không phải họ
-- Env vars: `SMTP_USER`, `SMTP_PASS`
+- Kiểm tra `smtp_enabled` setting trước khi gửi
+- Đọc SMTP credentials từ DB (key `smtp_credentials`), fallback `SMTP_USER` / `SMTP_PASS` env vars
+- Template HTML với inline SVG icons (Lucide paths) thay vì emoji — tương thích mọi email client
+- Bảng chi tiết (email, thiết bị, IP, thời gian) + hướng dẫn đổi mật khẩu
 
 ### Login History UI (Account Page)
 

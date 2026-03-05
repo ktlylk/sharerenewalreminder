@@ -57,7 +57,9 @@ function matchRoute(pathname, pattern) {
  * @param {HTMLElement} container - The main content container
  */
 function resolveRoute(container) {
-    const pathname = location.pathname || '/';
+    // Strip query string / hash — deep links from Telegram may have trailing ?
+    const rawPath = location.pathname || '/';
+    const pathname = rawPath.replace(/[?#].*$/, '');
 
     // Auth guard hook — can prevent route resolution
     if (beforeResolveHook && !beforeResolveHook(pathname)) {

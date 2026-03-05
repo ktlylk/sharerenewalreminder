@@ -8,6 +8,19 @@ import { navigate } from './router.js';
 
 const PUBLIC_ROUTES = ['/login'];
 
+// Store intended deep link path when user is redirected to login
+let _pendingRedirect = null;
+
+/**
+ * Get and clear the pending redirect path
+ * @returns {string|null}
+ */
+export function consumePendingRedirect() {
+    const path = _pendingRedirect;
+    _pendingRedirect = null;
+    return path;
+}
+
 /**
  * Check auth before rendering a page
  * @param {string} currentRoute - Current route path
@@ -18,6 +31,10 @@ export function checkAuth(currentRoute) {
 
     // Not authenticated + trying to access protected route → redirect to login
     if (!isAuthenticated() && !isPublic) {
+        // Save intended path for post-login redirect (deep link support)
+        if (currentRoute !== '/') {
+            _pendingRedirect = currentRoute;
+        }
         navigate('/login');
         return false;
     }

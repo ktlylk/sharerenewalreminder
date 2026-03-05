@@ -74,6 +74,9 @@ PWA quản lý gia hạn hosting/domain/SSL, gửi thông báo qua Web Push + Te
 28. **Account page** — Route `/account`, component `accountPage.js` + `accountView.js`. Đổi mật khẩu 2-step (verify → change), đổi email, đăng xuất
 29. **Collapsible settings** — Các sections trong Settings có chevron toggle, state qua `data-collapsed` attribute + CSS `.collapsed`
 30. **Navigation** — 5 items: Dashboard, Analytics, Thùng rác, Cài đặt, Tài khoản
+31. **Security toggles** — Settings > Bảo mật nâng cao: 2FA toggle (`two_factor_enabled`) + SMTP toggle (`smtp_enabled`). Mặc định TẮT. Callout ưu/nhược điểm khi bật/tắt
+32. **SMTP credentials** — Ưu tiên: Database (`settings` key `smtp_credentials`) > env vars (`SMTP_USER`/`SMTP_PASS`). User cấu hình qua Settings UI, không cần Vercel Dashboard
+33. **SMTP test** — `POST /api/auth/smtp-test` (JWT required). Đọc credentials từ DB fallback env. Email template dùng inline SVG (Lucide paths), KHÔNG dùng emoji
 
 ## Docs navigation
 

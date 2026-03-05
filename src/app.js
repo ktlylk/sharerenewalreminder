@@ -15,7 +15,7 @@ import { createTrashPage } from './pages/trashPage.js';
 import { createAccountPage } from './pages/accountPage.js';
 import { createLoginPage } from './pages/loginPage.js';
 import { toggleTheme } from './lib/theme.js';
-import { checkAuth } from './lib/authGuard.js';
+import { checkAuth, consumePendingRedirect } from './lib/authGuard.js';
 import { onAuthChange, isAuthenticated, getUser, signOut as authSignOut } from './lib/authState.js';
 import { initInstallPrompt } from './lib/installPrompt.js';
 import { supabase } from './api.js';
@@ -116,7 +116,9 @@ export function createApp(appEl) {
     // Listen for auth state changes — always update nav user section
     onAuthChange((state) => {
         if (state.step === 'authenticated' && getCurrentRoute() === '/login') {
-            navigate('/');
+            // Restore deep link path if user was redirected to login
+            const pendingPath = consumePendingRedirect();
+            navigate(pendingPath || '/');
         }
         // Always update nav with latest user info (ensures user section shows after reload)
         nav.update({

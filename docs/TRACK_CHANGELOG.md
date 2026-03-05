@@ -1,5 +1,49 @@
 # TRACK_CHANGELOG — Lịch sử thay đổi
 
+## [1.2.0] — 2026-03-05 — Security Settings & SMTP Configuration
+
+### Added
+
+- 🔐 **Bảo mật nâng cao (Settings)** — Section riêng trong Cài đặt cho 2FA & SMTP
+  - 2FA toggle (default tắt) — bật/tắt xác minh 2 bước (OTP)
+  - SMTP toggle (default tắt) — bật/tắt email cảnh báo thiết bị mới
+  - Nút **"Gửi OTP thử"** — test 2FA bằng `supabase.auth.signInWithOtp()`
+  - Nút **"Gửi thử"** — test SMTP qua `POST /api/auth/smtp-test`
+- 📧 **SMTP Credentials Form** — Nhập Email Gmail + App Password ngay trong Settings UI
+  - Lưu vào DB (`settings` key `smtp_credentials`)
+  - Ưu tiên: DB > .env (env vars làm fallback)
+- 🆕 **`api/auth/smtp-test.js`** — API endpoint gửi test email qua Nodemailer
+  - Đọc credentials từ DB, fallback env vars
+  - Error handling chi tiết (invalid login, auth failure, SMTP chưa cấu hình)
+  - Email template với inline SVG icons (Lucide paths)
+
+### Changed
+
+- 🎨 **Emoji → SVG Icons** — Thay tất cả icon ký tự bằng Lucide SVG
+  - `settingsView.js`: ✅→check, 💡→info, 📖→file, ⚠→alert, test buttons → send
+  - `login-log.js` email template: ⚠️📧💻🌐🕐 → inline SVG paths
+  - Email subject: xóa emoji prefix
+- 📧 **SMTP credentials source** — `login-log.js` đọc SMTP từ DB trước, `.env` làm fallback
+- 📖 **USER_GUIDE.html** — Cập nhật 4 sections:
+  - 3.7: Thêm "Bảo mật nâng cao" (bảng tính năng + form SMTP)
+  - 4.1: 2FA mặc định tắt, bật tại Settings
+  - 4.2: SMTP bật/tắt + credentials từ UI
+  - 5.5: Chia thành Cách 1 (Settings UI) + Cách 2 (env vars)
+  - 6.1: Gộp migration files thành 1 file `schema.sql`
+
+### New Files
+
+- `api/auth/smtp-test.js` — SMTP test endpoint
+
+### CSS
+
+- `.security-test` — test button area (flex row, border-top separator)
+- `.security-test-status` — success/error/info color variants
+- `.smtp-status.info` — info variant cho SMTP status
+- `.smtp-actions` → `justify-content: flex-start` (buttons align left)
+
+---
+
 ## [1.1.1] — 2026-03-05 — User Guide & Help FAB
 
 ### Added
