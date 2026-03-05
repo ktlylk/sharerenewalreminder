@@ -241,8 +241,8 @@ async function sendNewDeviceAlert(toEmail, { ip_address, device_info, time }) {
     const htmlContent = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px;">
             <div style="text-align: center; margin-bottom: 24px;">
-                <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(245,158,11,0.1); display: inline-flex; align-items: center; justify-content: center;">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(245,158,11,0.1); display: inline-flex; align-items: center; justify-content: center; font-size: 28px;">
+                    ⚠️
                 </div>
             </div>
             <h2 style="text-align: center; color: #1a1a2e; font-size: 20px; margin: 0 0 8px;">Đăng nhập từ thiết bị mới</h2>
@@ -250,19 +250,19 @@ async function sendNewDeviceAlert(toEmail, { ip_address, device_info, time }) {
             <div style="background: #f9fafb; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
                 <table style="width: 100%; border-collapse: collapse;">
                     <tr>
-                        <td style="padding: 8px 0; color: #6b7280; font-size: 13px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Email</td>
+                        <td style="padding: 8px 0; color: #6b7280; font-size: 13px;">Email</td>
                         <td style="padding: 8px 0; color: #1a1a2e; font-size: 13px; font-weight: 600; text-align: right;">${toEmail}</td>
                     </tr>
                     <tr>
-                        <td style="padding: 8px 0; color: #6b7280; font-size: 13px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>Thiết bị</td>
+                        <td style="padding: 8px 0; color: #6b7280; font-size: 13px;">Thiết bị</td>
                         <td style="padding: 8px 0; color: #1a1a2e; font-size: 13px; font-weight: 600; text-align: right;">${device_info}</td>
                     </tr>
                     <tr>
-                        <td style="padding: 8px 0; color: #6b7280; font-size: 13px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>Địa chỉ IP</td>
+                        <td style="padding: 8px 0; color: #6b7280; font-size: 13px;">Địa chỉ IP</td>
                         <td style="padding: 8px 0; color: #1a1a2e; font-size: 13px; font-weight: 600; text-align: right;">${ip_address}</td>
                     </tr>
                     <tr>
-                        <td style="padding: 8px 0; color: #6b7280; font-size: 13px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Thời gian</td>
+                        <td style="padding: 8px 0; color: #6b7280; font-size: 13px;">Thời gian</td>
                         <td style="padding: 8px 0; color: #1a1a2e; font-size: 13px; font-weight: 600; text-align: right;">${time}</td>
                     </tr>
                 </table>

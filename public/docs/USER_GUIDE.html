@@ -843,6 +843,19 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                 <p>Hệ thống sử dụng <strong>Supabase Auth (built-in)</strong> — không cần thêm dependency. JWT
                     auto-managed, 50,000 MAU free.</p>
 
+                <h3>Tạo tài khoản đăng nhập</h3>
+                <p>App sử dụng Supabase Auth — tài khoản được tạo thủ công trên Supabase Dashboard (không có chức năng đăng ký trong app):</p>
+                <ol>
+                    <li>Vào <a href="https://supabase.com/dashboard" target="_blank">Supabase Dashboard</a> → chọn Project.</li>
+                    <li>Mở <strong>Authentication → Users</strong>.</li>
+                    <li>Click <strong>Add user → Create new user</strong>.</li>
+                    <li>Nhập <strong>Email</strong> + <strong>Password</strong> → bấm <strong>Create user</strong>.</li>
+                    <li>Dùng email/password vừa tạo để đăng nhập vào app.</li>
+                </ol>
+                <div class="warn">
+                    <p class="callout-title">Lưu ý</p>Hiện tại app chỉ hỗ trợ <strong>1 user duy nhất</strong> (single-tenant). Nếu tạo nhiều user, tất cả sẽ truy cập chung dữ liệu.
+                </div>
+
                 <h3 id="s4-1">4.1 Luồng Đăng nhập OTP 2 Bước</h3>
                 <div class="info">
                     <p class="callout-title">Bật/tắt trong Cài đặt</p>Tính năng 2FA mặc định <strong>tắt</strong>. User bật tại <strong>Cài đặt → Bảo mật nâng cao → Xác minh 2 bước</strong>. Khi tắt, login chỉ cần Email + Password. Nút <strong>"Gửi OTP thử"</strong> cho phép test trước khi bật.
@@ -1080,6 +1093,7 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                         </ul>
                     </li>
                     <li>Mở <strong>SQL Editor</strong> → paste nội dung <code>supabase/schema.sql</code> → Run. File này đã bao gồm tất cả tables, RLS policies, indexes và migrations.</li>
+                    <li>Tạo tài khoản đăng nhập: vào <strong>Authentication → Users → Add user</strong> → nhập Email + Password.</li>
                     <li><strong>(Tùy chọn)</strong> Cấu hình Custom SMTP: Supabase Dashboard → <strong>Settings → Auth →
                             SMTP</strong> → điền Gmail để gửi OTP qua email riêng.</li>
                 </ol>
