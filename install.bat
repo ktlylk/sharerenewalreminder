@@ -1,5 +1,6 @@
 @echo off
 chcp 65001 >nul
+cd /d "%~dp0"
 title 🔔 Renewal Reminder — Installer
 
 echo.
@@ -36,7 +37,7 @@ echo.
 echo [3/3] Starting Setup Wizard...
 echo ─────────────────────────────────────────────────
 echo.
-node scripts/setup.js
+call node scripts/setup.js
 
 echo.
 echo ═══════════════════════════════════════════════════

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Ensure correct working directory
+cd "$(dirname "$0")"
+
 echo ""
 echo "  ╔══════════════════════════════════════════════╗"
 echo "  ║   🔔 Renewal Reminder — One-Click Installer  ║"
