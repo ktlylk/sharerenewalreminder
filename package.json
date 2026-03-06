@@ -5,10 +5,10 @@
     "type": "module",
     "description": "🔔 Smart renewal tracking & notification system — Web Push, Telegram, Email. Built with Vite + Supabase + Vercel.",
     "license": "MIT",
-    "homepage": "https://github.com/websiteallship/renewreminder#readme",
+    "homepage": "https://github.com/ktlylk/sharerenewalreminder#readme",
     "repository": {
         "type": "git",
-        "url": "https://github.com/websiteallship/renewreminder.git"
+        "url": "https://github.com/ktlylk/sharerenewalreminder.git"
     },
     "keywords": [
         "renewal",

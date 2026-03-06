@@ -56,7 +56,7 @@ Quản lý nhiều hosting và tên miền cho nhiều khách hàng. Dễ quên 
 
 ```bash
 # Clone & install
-git clone https://github.com/websiteallship/renewreminder.git
+git clone https://github.com/ktlylk/sharerenewalreminder.git
 cd renewreminder
 npm install
 
@@ -84,7 +84,7 @@ npm run dev    # → http://localhost:5173
 ### Bước 1: Clone repository
 
 ```bash
-git clone https://github.com/websiteallship/renewreminder.git
+git clone https://github.com/ktlylk/sharerenewalreminder.git
 cd renewreminder
 ```
 
@@ -416,5 +416,5 @@ git checkout -b feature/your-feature
 <p align="center">
   Made with ❤️ for managing renewals without stress.
   <br>
-  <a href="https://github.com/websiteallship/renewreminder">⭐ Star on GitHub</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="docs/DEPLOY_ALTERNATIVES.md">Deploy</a>
+  <a href="https://github.com/ktlylk/sharerenewalreminder">⭐ Star on GitHub</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="docs/DEPLOY_ALTERNATIVES.md">Deploy</a>
 </p>

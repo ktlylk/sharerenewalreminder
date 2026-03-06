@@ -29,7 +29,7 @@ git push origin feature/settings-export-import
 ```
 
 > [!NOTE]
-> Repo hiện tại: `https://github.com/websiteallship/renewreminder.git`
+> Repo hiện tại: `https://github.com/ktlylk/sharerenewalreminder.git`
 
 ---
 

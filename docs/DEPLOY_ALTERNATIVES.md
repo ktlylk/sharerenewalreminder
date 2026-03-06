@@ -507,7 +507,7 @@ sudo apt install -y nodejs npm postgresql nginx certbot
 
 ```bash
 # 1. Clone & build
-git clone https://github.com/websiteallship/renewreminder.git
+git clone https://github.com/ktlylk/sharerenewalreminder.git
 cd renewreminder
 npm install
 npm run build
@@ -651,4 +651,4 @@ psql -h localhost -U postgres -d renewals -f supabase/schema.sql
 - 📖 [README.md](../README.md) — Project overview & quick start
 - 🏗️ [CORE_ARCHITECTURE.md](CORE_ARCHITECTURE.md) — System architecture
 - 🔧 [OPS_DEPLOYMENT.md](OPS_DEPLOYMENT.md) — Vercel deployment guide
-- 🐛 [Issues](https://github.com/websiteallship/renewreminder/issues) — Report bugs or request features
+- 🐛 [Issues](https://github.com/ktlylk/sharerenewalreminder/issues) — Report bugs or request features
