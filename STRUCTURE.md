@@ -113,15 +113,15 @@ renewreminder/
 │   ├── GOV_*.md                           # Coding Standards, UX Guidelines
 │   ├── OPS_*.md                           # Deployment, Testing
 │   ├── TRACK_*.md                         # Changelog, Status, Decisions, Blueprint
-│   ├── REF_*.md                           # Database Comparison, AI Handover
+│   ├── REF_*.md                           # Database Comparison, Handover
 │   ├── User Authentication/               # Auth module docs (8 files)
 │   └── Trash Bin/                         # Trash feature docs (4 files)
 │
-├── 🤖 .agent/                             # ── AI Agent Configuration ──
-│   ├── README.md                          # Agent entry point
-│   ├── rules/                             # 8 coding rules
-│   ├── workflows/                         # 4 workflows
-│   └── skills/                            # 23 AI skills
+├── 🔧 .agent/                             # ── Development Configuration ──
+│   ├── README.md                          # Project context
+│   ├── rules/                             # Coding rules
+│   ├── workflows/                         # Development workflows
+│   └── skills/                            # Development skills
 │
 ├── 📦 .env.example                        # Environment template
 ├── 🔒 .env                               # Local env (gitignored)

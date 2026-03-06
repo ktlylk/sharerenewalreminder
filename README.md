@@ -85,27 +85,16 @@ npm run dev    # → http://localhost:5173
 
 ```bash
 git clone https://github.com/ktlylk/sharerenewalreminder.git
-cd renewreminder
+cd sharerenewalreminder
 ```
 
-### Bước 2: Cài đặt AI Skills (cho AI Agent development)
-
-Skills là bộ intelligence layers giúp AI Agent hiểu và phát triển dự án hiệu quả hơn.
-
-```bash
-# Clone skills vào thư mục .agent/skills
-git clone https://github.com/sickn33/antigravity-awesome-skills.git .agent/skills
-```
-
-> **Lưu ý**: Thư mục `.agent/skills` đã có sẵn trong repo. Chỉ cần chạy lệnh trên nếu bạn muốn cập nhật skills mới nhất hoặc setup từ đầu trên máy mới.
-
-### Bước 3: Cài dependencies
+### Bước 2: Cài dependencies
 
 ```bash
 npm install
 ```
 
-### Bước 4: Cấu hình Supabase Database
+### Bước 3: Cấu hình Supabase Database
 
 1. Tạo project mới tại [supabase.com](https://supabase.com) — chọn **Region: Singapore** (low latency cho VN)
 2. Vào **SQL Editor**, chạy toàn bộ nội dung file [`supabase/schema.sql`](supabase/schema.sql) để tạo tables:
@@ -118,7 +107,7 @@ npm install
    - `login_logs` — Log đăng nhập & phát hiện thiết bị mới
 3. Copy **Project URL** và **Anon Key** từ **Settings > API**
 
-### Bước 5: Cấu hình Environment Variables
+### Bước 4: Cấu hình Environment Variables
 
 Tạo file `.env` tại root (copy từ `.env.example`):
 
@@ -153,7 +142,7 @@ SMTP_PASS=xxxx-xxxx-xxxx-xxxx
 
 > **Tạo VAPID Keys**: `npx web-push generate-vapid-keys`
 
-### Bước 6: Chạy Dev Server
+### Bước 5: Chạy Dev Server
 
 ```bash
 npm run dev
@@ -161,7 +150,7 @@ npm run dev
 
 App sẽ chạy tại `http://localhost:5173`
 
-### Bước 7: Cấu hình Custom SMTP (Khuyến nghị cho Production)
+### Bước 6: Cấu hình Custom SMTP (Khuyến nghị cho Production)
 
 Supabase free plan giới hạn **2 emails/giờ** qua built-in SMTP. Để bỏ giới hạn này (cần cho login OTP 2FA), cấu hình SMTP riêng:
 
@@ -320,27 +309,6 @@ src/
 | 16 | 🔐 Login Audit | Ghi log đăng nhập, phát hiện thiết bị mới |
 | 17 | ✉️ Email Alert | Gmail SMTP cảnh báo khi login từ thiết bị lạ |
 | 18 | 📦 Archive | Lưu trữ dịch vụ, bộ lọc, confirm dialog |
-
----
-
-## 🤖 Phát triển với AI Agent
-
-Dự án được thiết kế để AI Agent (Antigravity/Gemini) có thể hiểu và phát triển hiệu quả:
-
-- **Entry Point**: [`.agent/README.md`](.agent/README.md) — ngữ cảnh tổng cho AI
-- **Rules**: 8 files coding rules bắt buộc tuân thủ
-- **Skills**: 23 skills từ UI/UX đến Security, Debugging
-- **Workflows**: 5 quy trình chuẩn
-
-### Workflows có sẵn
-
-| Workflow | Lệnh | Mô tả |
-| --- | --- | --- |
-| 🚀 Init Project | `/project-init` | Quy trình chuẩn xây dựng dự án từ đầu |
-| 📝 Update Docs | `/update-docs` | Cập nhật tài liệu sau thay đổi code |
-| 🐛 Fix Bug | `/fixbug` | Gỡ lỗi có hệ thống |
-| 🔍 Code Review | `/code-review` | Review code theo chuẩn kiến trúc |
-| 📊 Project Review | `/project-review` | Đánh giá tổng thể dự án |
 
 ---
 
