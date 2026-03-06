@@ -1,13 +1,15 @@
 # 🔔 Renewal Reminder
 
+> Smart renewal tracking & notification system for hosting, domains & SSL.
+>
 > Quản lý gia hạn hosting, domain, SSL với hệ thống thông báo tự động.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PWA](https://img.shields.io/badge/PWA-Ready-6366F1?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
 [![Vite](https://img.shields.io/badge/Vite-7.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Vercel](https://img.shields.io/badge/Vercel-Deploy-000000?logo=vercel&logoColor=white)](https://vercel.com/)
-[![License](https://img.shields.io/badge/License-Private-red)]()
 
 ---
 
@@ -50,6 +52,25 @@ Quản lý nhiều hosting và tên miền cho nhiều khách hàng. Dễ quên 
 
 ---
 
+## ⚡ Quick Start (5 minutes)
+
+```bash
+# Clone & install
+git clone https://github.com/websiteallship/renewreminder.git
+cd renewreminder
+npm install
+
+# Interactive setup wizard (auto-generates VAPID keys)
+npm run setup
+
+# Start dev server
+npm run dev    # → http://localhost:5173
+```
+
+> 📖 See detailed setup below, or [deployment alternatives](docs/DEPLOY_ALTERNATIVES.md) for other platforms.
+
+---
+
 ## 🚀 Setup hệ thống từ đầu
 
 ### Yêu cầu
@@ -57,8 +78,8 @@ Quản lý nhiều hosting và tên miền cho nhiều khách hàng. Dễ quên 
 - **Node.js** >= 18
 - **npm** >= 9
 - **Git**
-- Tài khoản **Supabase** (free tier)
-- Tài khoản **Vercel** (free tier, optional for deploy)
+- Tài khoản **Supabase** (free tier) — [supabase.com](https://supabase.com)
+- Tài khoản **Vercel** (optional) — [vercel.com](https://vercel.com)
 
 ### Bước 1: Clone repository
 
@@ -357,12 +378,43 @@ Xem chi tiết tại [`docs/TRACK_BLUEPRINT.md`](docs/TRACK_BLUEPRINT.md)
 
 ---
 
+## 🌐 Deployment Alternatives
+
+Ngoài Vercel + Supabase, dự án hỗ trợ nhiều nền tảng khác:
+
+| Platform | Cost | Difficulty |
+|----------|------|------------|
+| **Vercel** (default) | $0 | Easy |
+| **Netlify** | $0 | Easy |
+| **Cloudflare Pages** | $0 | Medium |
+| **Railway** | $5+ | Easy |
+| **Render** | $0-7 | Easy |
+| **Docker** (self-hosted) | $0* | Medium |
+| **VPS** (manual) | $3+ | Hard |
+
+👉 See [docs/DEPLOY_ALTERNATIVES.md](docs/DEPLOY_ALTERNATIVES.md) for full guides.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+```bash
+# Fork → Clone → Branch → Code → PR
+git checkout -b feature/your-feature
+```
+
+---
+
 ## 📄 License
 
-Private — Not for distribution.
+[MIT](LICENSE) — Free to use, modify, and distribute.
 
 ---
 
 <p align="center">
   Made with ❤️ for managing renewals without stress.
+  <br>
+  <a href="https://github.com/websiteallship/renewreminder">⭐ Star on GitHub</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="docs/DEPLOY_ALTERNATIVES.md">Deploy</a>
 </p>

@@ -1,12 +1,31 @@
 {
-    "name": "toolthongbao",
-    "private": true,
-    "version": "0.9.7",
+    "name": "renewal-reminder",
+    "private": false,
+    "version": "1.0.0",
     "type": "module",
+    "description": "🔔 Smart renewal tracking & notification system — Web Push, Telegram, Email. Built with Vite + Supabase + Vercel.",
+    "license": "MIT",
+    "homepage": "https://github.com/websiteallship/renewreminder#readme",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/websiteallship/renewreminder.git"
+    },
+    "keywords": [
+        "renewal",
+        "reminder",
+        "notification",
+        "web-push",
+        "telegram-bot",
+        "supabase",
+        "vercel",
+        "pwa",
+        "vite"
+    ],
     "scripts": {
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview",
+        "setup": "node scripts/setup.js",
         "seed": "node scripts/seed.js",
         "seed:clear": "node scripts/seed.js --clear",
         "test": "vitest run",

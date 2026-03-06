@@ -73,6 +73,26 @@ python docs/skills/setup_skills.py
 - `21_design-orchestration`: Thiết kế hệ thống, phân tích yêu cầu tổng thể
 - `22_workflow-patterns`: Thiết kế quy trình tự động hóa và luồng công việc
 
+**🌐 Open Source & Deployment Alternatives**
+
+- `23_readme`: Viết README chuẩn mực cho dự án mã nguồn mở
+- `24_environment-setup-guide`: Hướng dẫn thiết lập môi trường phát triển
+- `25_docker-expert`: Docker containerization, multi-stage builds, Compose
+- `26_docs-architect`: Kiến trúc tài liệu kỹ thuật chuyên sâu
+- `27_wiki-onboarding`: Tạo guide onboarding cho contributor mới
+- `28_deployment-procedures`: Quy trình deploy an toàn đa nền tảng
+- `29_cloudflare-workers-expert`: Cloudflare Workers/Pages/D1
+- `30_neon-postgres`: Neon serverless Postgres (thay thế Supabase)
+- `31_render-automation`: Deploy và quản lý trên Render
+- `32_vercel-deployment`: Deploy Vercel (bổ sung cho skill 04)
+
+**📝 Documentation & CI/CD**
+
+- `33_documentation-templates`: Template chuẩn cho README, ADR, Changelog, API docs
+- `34_github-actions-templates`: GitHub Actions CI/CD templates cho OSS
+- `35_tutorial-engineer`: Tạo tutorial step-by-step cho người dùng mới
+- `36_wiki-page-writer`: Viết tài liệu kỹ thuật chuyên sâu với Mermaid
+
 *(Lưu ý: Skill chuyên sâu cho Web Push không có sẵn trong base repository nên AI sẽ tự áp dụng best practices của web-push thông thường thay vì dựa vào skill riêng).*
 
 ### Ghi chú

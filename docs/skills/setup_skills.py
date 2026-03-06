@@ -47,7 +47,25 @@ REQUIRED_SKILLS = {
     '19_SPDD': 'SPDD',
     '20_mermaid-expert': 'mermaid-expert',
     '21_design-orchestration': 'design-orchestration',
-    '22_workflow-patterns': 'workflow-patterns'
+    '22_workflow-patterns': 'workflow-patterns',
+
+    # Open Source & Deployment Alternatives
+    '23_readme': 'readme',
+    '24_environment-setup-guide': 'environment-setup-guide',
+    '25_docker-expert': 'docker-expert',
+    '26_docs-architect': 'docs-architect',
+    '27_wiki-onboarding': 'wiki-onboarding',
+    '28_deployment-procedures': 'deployment-procedures',
+    '29_cloudflare-workers-expert': 'cloudflare-workers-expert',
+    '30_neon-postgres': 'neon-postgres',
+    '31_render-automation': 'render-automation',
+    '32_vercel-deployment': 'vercel-deployment',
+
+    # Documentation & CI/CD
+    '33_documentation-templates': 'documentation-templates',
+    '34_github-actions-templates': 'github-actions-templates',
+    '35_tutorial-engineer': 'tutorial-engineer',
+    '36_wiki-page-writer': 'wiki-page-writer',
 }
 
 def setup_agent_skills():
