@@ -54,10 +54,24 @@ Quản lý nhiều hosting và tên miền cho nhiều khách hàng. Dễ quên 
 
 ## ⚡ Quick Start (5 minutes)
 
+### Option A: One-Click Installer (khuyến nghị)
+
 ```bash
-# Clone & install
 git clone https://github.com/ktlylk/sharerenewalreminder.git
-cd renewreminder
+cd sharerenewalreminder
+
+# Windows — double-click hoặc chạy:
+install.bat
+
+# Mac/Linux:
+chmod +x install.sh && ./install.sh
+```
+
+### Option B: Manual Setup
+
+```bash
+git clone https://github.com/ktlylk/sharerenewalreminder.git
+cd sharerenewalreminder
 npm install
 
 # Interactive setup wizard (auto-generates VAPID keys)
@@ -68,10 +82,14 @@ npm run dev    # → http://localhost:5173
 ```
 
 > 📖 See detailed setup below, or [deployment alternatives](docs/DEPLOY_ALTERNATIVES.md) for other platforms.
+>
+> 📚 **User Guide**: Sau khi cài đặt, đọc [Hướng dẫn sử dụng đầy đủ](public/docs/USER_GUIDE.html) để tìm hiểu tất cả tính năng.
 
 ---
 
-## 🚀 Setup hệ thống từ đầu
+## � Hướng dẫn cấu hình chi tiết
+
+> Sau khi chạy Quick Start ở trên, tiếp tục cấu hình các dịch vụ bên dưới.
 
 ### Yêu cầu
 
@@ -81,20 +99,7 @@ npm run dev    # → http://localhost:5173
 - Tài khoản **Supabase** (free tier) — [supabase.com](https://supabase.com)
 - Tài khoản **Vercel** (optional) — [vercel.com](https://vercel.com)
 
-### Bước 1: Clone repository
-
-```bash
-git clone https://github.com/ktlylk/sharerenewalreminder.git
-cd sharerenewalreminder
-```
-
-### Bước 2: Cài dependencies
-
-```bash
-npm install
-```
-
-### Bước 3: Cấu hình Supabase Database
+### Bước 1: Cấu hình Supabase Database
 
 1. Tạo project mới tại [supabase.com](https://supabase.com) — chọn **Region: Singapore** (low latency cho VN)
 2. Vào **SQL Editor**, chạy toàn bộ nội dung file [`supabase/schema.sql`](supabase/schema.sql) để tạo tables:
@@ -107,15 +112,9 @@ npm install
    - `login_logs` — Log đăng nhập & phát hiện thiết bị mới
 3. Copy **Project URL** và **Anon Key** từ **Settings > API**
 
-### Bước 4: Cấu hình Environment Variables
+### Bước 2: Cấu hình Environment Variables
 
-Tạo file `.env` tại root (copy từ `.env.example`):
-
-```bash
-cp .env.example .env
-```
-
-Cập nhật các giá trị:
+> 💡 Nếu bạn đã chạy `npm run setup` hoặc `install.bat/install.sh`, file `.env` đã được tạo sẵn và VAPID keys đã được auto-generate. Chỉ cần điền thêm Supabase keys.
 
 ```env
 # Supabase (BẮT BUỘC)
@@ -126,7 +125,7 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_KEY=your-service-role-key
 
-# Web Push — VAPID Keys
+# Web Push — VAPID Keys (auto-generated bởi setup wizard)
 VITE_VAPID_PUBLIC_KEY=your-public-key
 VAPID_PRIVATE_KEY=your-private-key
 VAPID_SUBJECT=mailto:you@example.com
@@ -140,17 +139,7 @@ SMTP_USER=your-gmail@gmail.com
 SMTP_PASS=xxxx-xxxx-xxxx-xxxx
 ```
 
-> **Tạo VAPID Keys**: `npx web-push generate-vapid-keys`
-
-### Bước 5: Chạy Dev Server
-
-```bash
-npm run dev
-```
-
-App sẽ chạy tại `http://localhost:5173`
-
-### Bước 6: Cấu hình Custom SMTP (Khuyến nghị cho Production)
+### Bước 3: Custom SMTP (Khuyến nghị cho Production)
 
 Supabase free plan giới hạn **2 emails/giờ** qua built-in SMTP. Để bỏ giới hạn này (cần cho login OTP 2FA), cấu hình SMTP riêng:
 
@@ -169,19 +158,10 @@ Supabase free plan giới hạn **2 emails/giờ** qua built-in SMTP. Để bỏ
 
 > **Gmail App Password**: Google Account → Security → 2-Step Verification → App Passwords → Generate
 
-**Test SMTP** (optional):
+### Bước 4: Deploy lên Vercel (Optional)
 
 ```bash
-node test-smtp.js   # Sửa email/password trong file trước khi chạy
-```
-
-### Bước 8: Deploy lên Vercel (Optional)
-
-```bash
-# Cài Vercel CLI
 npm i -g vercel
-
-# Deploy
 vercel --prod
 ```
 
@@ -192,6 +172,7 @@ Nhớ cấu hình Environment Variables trên Vercel Dashboard.
 ## 📜 Scripts
 
 ```bash
+npm run setup      # Interactive setup wizard
 npm run dev        # Development server (localhost:5173)
 npm run build      # Production build
 npm run preview    # Preview production build

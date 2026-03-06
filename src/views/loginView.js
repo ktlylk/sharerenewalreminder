@@ -122,7 +122,7 @@ export function createLoginView(props) {
                 </form>
             </div>
             <div class="login-footer">
-                <p>© ${new Date().getFullYear()} Allship — Renewal Reminder Tool</p>
+                <p>© ${new Date().getFullYear()} Renewal Reminder</p>
             </div>
         `;
     }

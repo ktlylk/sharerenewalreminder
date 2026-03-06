@@ -38,7 +38,7 @@ git push origin feature/settings-export-import
 ### Cách 1: Qua Vercel Dashboard (khuyến nghị)
 
 1. Vào [vercel.com/new](https://vercel.com/new)
-2. Chọn **Import Git Repository** → tìm `websiteallship/renewreminder`
+2. Chọn **Import Git Repository** → tìm `ktlylk/sharerenewalreminder`
 3. Cấu hình:
 
 | Setting | Value |
@@ -110,7 +110,7 @@ Trong **Vercel → Settings → Environment Variables**, thêm 3 biến sau (app
 ```
 VITE_VAPID_PUBLIC_KEY = BNJXZ0sUkUVNJkQq228GWf35hRCfn6m46x0x06cbYtG-_z9xvinGn0pvrLTenXHP-ADEtQdspFGMfC-CTR2I0P4
 VAPID_PRIVATE_KEY     = Zi2f-xmom3TT7exATQ2X0Tm9A5_9DsQKNeyYZ-oNFls
-VAPID_SUBJECT         = mailto:admin@allship.vn
+VAPID_SUBJECT         = mailto:admin@example.com
 ```
 
 > [!CAUTION]
@@ -161,7 +161,7 @@ Vào **Vercel Dashboard → project → Settings → Cron Jobs**:
 ## Bước 7: Custom Domain (tùy chọn)
 
 1. **Vercel → Settings → Domains** → nhấn **Add**
-2. Nhập domain (ví dụ: `reminder.allship.vn`)
+2. Nhập domain (ví dụ: `reminder.yourdomain.com`)
 3. Cập nhật DNS tại nhà cung cấp domain:
 
 ```

@@ -440,7 +440,7 @@
                 <h1>Renewal Reminder</h1>
                 <p class="subtitle">Sách Hướng Dẫn Toàn Diện — User Guide & Technical Reference</p>
                 <p>Tài liệu hướng dẫn sử dụng, triển khai, và kết nối dịch vụ bên thứ 3 cho ứng dụng quản lý gia hạn
-                    Domain / Hosting / SSL. Phiên bản <strong>Phase 9</strong> — cập nhật 05/03/2026.</p>
+                    Domain / Hosting / SSL. Phiên bản <strong>v1.0.0 Open Source</strong> — cập nhật 06/03/2026.</p>
             </div>
 
             <!-- ==================== SECTION 1 ==================== -->
@@ -528,16 +528,27 @@
             <!-- ==================== SECTION 2 ==================== -->
             <div class="card" id="s2">
                 <h2>2. Quick Start — Chạy trong &lt;5 phút</h2>
+
+                <h3>Cách 1: One-Click Installer (khuyến nghị)</h3>
+                <p>Tự động cài dependencies + chạy Setup Wizard:</p>
+                <pre><code># Windows — double-click file install.bat hoặc chạy:
+install.bat
+
+# Mac/Linux:
+chmod +x install.sh && ./install.sh</code></pre>
+
+                <h3>Cách 2: Manual Setup</h3>
                 <ol>
                     <li>Clone repo: <code>git clone https://github.com/ktlylk/sharerenewalreminder.git</code></li>
                     <li>Cài dependencies: <code>npm install</code></li>
+                    <li>Chạy Setup Wizard: <code>npm run setup</code> — tự động tạo <code>.env</code> và generate VAPID keys.</li>
                     <li>Tạo file <code>.env</code> từ mẫu:
                         <pre><code>VITE_SUPABASE_URL=https://xxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
 SUPABASE_SERVICE_KEY=eyJhbGciOiJIUzI1NiIs...
 VITE_VAPID_PUBLIC_KEY=BNJXZ0sUkUVNJkQq228GWf...
 VAPID_PRIVATE_KEY=Zi2f-xmom3TT7exATQ...
-VAPID_SUBJECT=mailto:admin@allship.vn
+VAPID_SUBJECT=mailto:admin@example.com
 SMTP_USER=admin@gmail.com
 SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                     </li>
@@ -1099,6 +1110,7 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                 </ol>
 
                 <h3 id="s6-2">Bước 2: Generate VAPID Keys</h3>
+                <p>Nếu bạn đã chạy <code>install.bat</code> / <code>install.sh</code> hoặc <code>npm run setup</code>, VAPID keys đã được auto-generate vào file <code>.env</code>. Nếu chưa:</p>
                 <pre><code>npx web-push generate-vapid-keys
 # Output:
 # Public Key:  BNJXZ0sUkUVNJkQq228GWf...
@@ -1180,7 +1192,7 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                         <td><code>VAPID_SUBJECT</code></td>
                         <td>Tự tạo</td>
                         <td>All</td>
-                        <td><code>mailto:admin@allship.vn</code></td>
+                        <td><code>mailto:admin@example.com</code></td>
                     </tr>
                     <tr>
                         <td><code>SMTP_USER</code></td>
@@ -1496,7 +1508,7 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
             <div style="text-align:center;color:var(--c-text-2);font-size:.85rem;padding:24px 0;">
                 <hr style="border:0;border-top:1px solid var(--c-border);margin-bottom:16px;">
                 Renewal Reminder — User Guide v9.0 — Cập nhật 05/03/2026<br>
-                Tạo bằng Documentation Architect Skill · © 2026 Renewal Reminder
+                © 2026 Renewal Reminder
             </div>
 
         </main>

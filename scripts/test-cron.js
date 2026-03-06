@@ -32,7 +32,7 @@ const VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY;
 
 if (VAPID_PUBLIC && VAPID_PRIVATE) {
     webpush.setVapidDetails(
-        process.env.VAPID_SUBJECT || 'mailto:admin@allship.vn',
+        process.env.VAPID_SUBJECT || 'mailto:admin@example.com',
         VAPID_PUBLIC,
         VAPID_PRIVATE
     );

@@ -42,7 +42,7 @@ const NAMES = {
         'tech-solution.dev', 'media-agency.vn', 'beauty-shop.com', 'sport-club.vn',
         'edu-center.vn', 'health-care.com', 'real-estate.vn', 'auto-parts.com',
         'fashion-store.vn', 'game-studio.io', 'fintech-app.vn', 'logistics.vn',
-        'allship.vn', 'vinaphone-office.vn', 'pizza-express.vn', 'coffee-house.vn',
+        'techcorp.vn', 'vinaphone-office.vn', 'pizza-express.vn', 'coffee-house.vn',
     ],
     hosting: [
         'Cloud VPS Pro', 'Shared Hosting Basic', 'Dedicated Server', 'WordPress Hosting',
@@ -76,7 +76,7 @@ const CUSTOMERS = [
     'Công ty Shopee VN', 'ABC Corp', 'Startup XYZ', 'Du lịch Nha Trang',
     'Công ty TNHH Tech', 'Cửa hàng Minh Phát', 'Agency Creative', 'Bệnh viện Hoàn Mỹ',
     'Trường ĐH Bách Khoa', 'Công ty Logistics VN', 'Shop Thời Trang', 'Studio Game Việt',
-    'Fintech Solutions', 'Media Group', 'Real Estate Corp', 'Allship Company',
+    'Fintech Solutions', 'Media Group', 'Real Estate Corp', 'Tech Company',
     'Nhà hàng Phở 24', 'Công ty Xây dựng An Phát', 'Tập đoàn FPT', 'Công ty Vinamilk',
 ];
 
@@ -102,34 +102,34 @@ const NOTES_POOL = [
 
 const REGISTRATION_EMAILS = {
     domain: [
-        'admin@allship.vn', 'it@abc-corp.com', 'domains@startup-xyz.io',
+        'admin@techcorp.vn', 'it@abc-corp.com', 'domains@startup-xyz.io',
         'webmaster@shopee-store.vn', 'tech@tiki-mall.com', 'info@lazada-shop.vn',
         'contact@sendo-deals.vn', 'hostmaster@media-agency.vn',
         'nguyen.van.a@gmail.com', 'tran.minh@outlook.com', 'le.hoang@yahoo.com',
     ],
     hosting: [
-        'admin@allship.vn', 'devops@abc-corp.com', 'server@startup-xyz.io',
+        'admin@techcorp.vn', 'devops@abc-corp.com', 'server@startup-xyz.io',
         'hosting@tech-solution.dev', 'cloud@fintech-app.vn', 'ops@logistics.vn',
         'sysadmin@game-studio.io', 'infra@media-agency.vn',
         'pham.duc@gmail.com', 'do.thanh@hotmail.com',
     ],
     ssl: [
-        'ssl@allship.vn', 'security@abc-corp.com', 'it-security@startup-xyz.io',
+        'ssl@techcorp.vn', 'security@abc-corp.com', 'it-security@startup-xyz.io',
         'admin@tech-solution.dev', 'certs@fintech-app.vn',
         'hoang.anh@gmail.com', 'vu.minh@outlook.com',
     ],
     email: [
-        'admin@allship.vn', 'it@abc-corp.com', 'workspace@startup-xyz.io',
+        'admin@techcorp.vn', 'it@abc-corp.com', 'workspace@startup-xyz.io',
         'office@media-agency.vn', 'admin@edu-center.vn',
         'nguyen.thanh@gmail.com', 'tran.huong@yahoo.com',
     ],
     storage: [
-        'storage@allship.vn', 'backup@abc-corp.com', 'cloud@startup-xyz.io',
+        'storage@techcorp.vn', 'backup@abc-corp.com', 'cloud@startup-xyz.io',
         'data@tech-solution.dev', 'nas@logistics.vn',
         'le.van.b@gmail.com', 'pham.hoa@outlook.com',
     ],
     other: [
-        'admin@allship.vn', 'devops@abc-corp.com', 'infra@startup-xyz.io',
+        'admin@techcorp.vn', 'devops@abc-corp.com', 'infra@startup-xyz.io',
         'ops@tech-solution.dev', 'platform@fintech-app.vn',
         'do.quang@gmail.com', 'vu.thi.c@outlook.com',
         null, null,
@@ -218,7 +218,7 @@ const STATUS_SLOTS = [
  * This ensures the pagination on detail page tables can be tested.
  */
 const HEAVY_HITTERS = [
-    { name: 'allship.vn', type: 'domain', period: 6, originYear: 2012, customer: 'Allship Company', provider: 'Tên Miền Việt Nam' },
+    { name: 'techcorp.vn', type: 'domain', period: 6, originYear: 2012, customer: 'Tech Company', provider: 'Tên Miền Việt Nam' },
     { name: 'Cloud VPS Pro', type: 'hosting', period: 6, originYear: 2013, customer: 'Công ty TNHH Tech', provider: 'AZDIGI' },
     { name: 'Google Workspace Business', type: 'email', period: 6, originYear: 2014, customer: 'Media Group', provider: 'Google Workspace' },
     // 3-month period items → guaranteed renewal_history entries in Q1 2026
