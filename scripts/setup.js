@@ -68,6 +68,14 @@ function checkPrerequisites() {
 
 // ─── Step 2: Setup Environment ──────────────────────────
 
+function updateEnvValue(envContent, key, value) {
+    const regex = new RegExp(`${key}=.*`);
+    if (envContent.includes(`${key}=`)) {
+        return envContent.replace(regex, `${key}=${value}`);
+    }
+    return envContent + `\n${key}=${value}`;
+}
+
 async function setupEnvironment() {
     log.step(2, 5, '📝 Setting up environment variables...');
 
@@ -91,18 +99,72 @@ async function setupEnvironment() {
     log.success('.env created from .env.example');
 
     log.divider();
-    log.info('Now configure your environment variables:');
+    log.info('Configure your environment variables (press Enter to skip):');
     console.log('');
-    console.log('   📌 Required services:');
-    console.log('   1. Supabase (Database):     https://supabase.com');
-    console.log('      → New Project → Settings → API → copy URL + anon key');
+
+    // ── Supabase (Required) ──
+    console.log('   📌 Supabase (BẮT BUỘC) — https://supabase.com');
+    console.log('      → New Project → Settings → API → copy URL + keys');
     console.log('');
-    console.log('   2. VAPID Keys (Push Notifications):');
-    console.log('      → Generated automatically in next step');
+
+    let envContent = fs.readFileSync(envPath, 'utf8');
+
+    const supabaseUrl = await ask('   SUPABASE_URL (https://xxx.supabase.co): ');
+    if (supabaseUrl) {
+        envContent = updateEnvValue(envContent, 'VITE_SUPABASE_URL', supabaseUrl);
+        envContent = updateEnvValue(envContent, 'SUPABASE_URL', supabaseUrl);
+        log.success('Supabase URL saved');
+    }
+
+    const anonKey = await ask('   SUPABASE_ANON_KEY: ');
+    if (anonKey) {
+        envContent = updateEnvValue(envContent, 'VITE_SUPABASE_ANON_KEY', anonKey);
+        log.success('Anon key saved');
+    }
+
+    const serviceKey = await ask('   SUPABASE_SERVICE_KEY: ');
+    if (serviceKey) {
+        envContent = updateEnvValue(envContent, 'SUPABASE_SERVICE_KEY', serviceKey);
+        log.success('Service key saved');
+    }
+
     console.log('');
-    console.log('   3. Telegram Bot (Optional): https://t.me/BotFather');
+
+    // ── Telegram (Optional) ──
+    console.log('   📌 Telegram Bot (tùy chọn) — https://t.me/BotFather');
     console.log('      → /newbot → copy token');
     console.log('');
+
+    const telegramToken = await ask('   TELEGRAM_BOT_TOKEN (Enter to skip): ');
+    if (telegramToken) {
+        envContent = updateEnvValue(envContent, 'TELEGRAM_BOT_TOKEN', telegramToken);
+        const chatId = await ask('   TELEGRAM_CHAT_ID: ');
+        if (chatId) {
+            envContent = updateEnvValue(envContent, 'TELEGRAM_CHAT_ID', chatId);
+        }
+        log.success('Telegram config saved');
+    }
+
+    console.log('');
+
+    // ── SMTP (Optional) ──
+    console.log('   📌 Gmail SMTP (tùy chọn) — cho Email cảnh báo thiết bị lạ');
+    console.log('');
+
+    const smtpUser = await ask('   SMTP_USER (Gmail address, Enter to skip): ');
+    if (smtpUser) {
+        envContent = updateEnvValue(envContent, 'SMTP_USER', smtpUser);
+        const smtpPass = await ask('   SMTP_PASS (App Password 16 ký tự): ');
+        if (smtpPass) {
+            envContent = updateEnvValue(envContent, 'SMTP_PASS', smtpPass);
+        }
+        log.success('SMTP config saved');
+    }
+
+    // Save all changes
+    fs.writeFileSync(envPath, envContent);
+    console.log('');
+    log.success('Environment variables saved to .env');
 }
 
 // ─── Step 3: Generate VAPID Keys ────────────────────────

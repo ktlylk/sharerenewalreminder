@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔔 Renewal Reminder — Setup Wizard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --c-primary: #6366f1;
+            --c-primary-hover: #4f46e5;
+            --c-primary-soft: rgba(99, 102, 241, 0.08);
+            --c-success: #10b981;
+            --c-success-soft: rgba(16, 185, 129, 0.08);
+            --c-warning: #f59e0b;
+            --c-warning-soft: rgba(245, 158, 11, 0.08);
+            --c-danger: #ef4444;
+            --c-text: #1e293b;
+            --c-text-2: #64748b;
+            --c-text-3: #94a3b8;
+            --c-bg: #f1f5f9;
+            --c-surface: #ffffff;
+            --c-border: #e2e8f0;
+            --c-input-bg: #f8fafc;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--c-bg);
+            color: var(--c-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .wizard {
+            max-width: 680px;
+            width: 100%;
+        }
+
+        /* ─── Header ─── */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .header p {
+            color: var(--c-text-2);
+            font-size: .95rem;
+        }
+
+        /* ─── Step Indicators ─── */
+        .steps-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+        .step-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem;
+            font-weight: 600;
+            border: 2px solid var(--c-border);
+            color: var(--c-text-3);
+            background: var(--c-surface);
+            transition: all .3s ease;
+            cursor: pointer;
+        }
+        .step-dot.active {
+            border-color: var(--c-primary);
+            background: var(--c-primary);
+            color: #fff;
+            box-shadow: 0 0 0 4px var(--c-primary-soft);
+        }
+        .step-dot.done {
+            border-color: var(--c-success);
+            background: var(--c-success);
+            color: #fff;
+        }
+        .step-connector {
+            width: 24px;
+            height: 2px;
+            background: var(--c-border);
+            align-self: center;
+            border-radius: 1px;
+            transition: background .3s;
+        }
+        .step-connector.done { background: var(--c-success); }
+
+        /* ─── Card ─── */
+        .card {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .card .subtitle {
+            color: var(--c-text-2);
+            font-size: .9rem;
+            margin-bottom: 24px;
+        }
+
+        /* ─── Form ─── */
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: .85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--c-text);
+        }
+        .form-group .hint {
+            font-size: .8rem;
+            color: var(--c-text-2);
+            margin-bottom: 6px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--c-border);
+            border-radius: 8px;
+            font-size: .9rem;
+            font-family: 'Inter', sans-serif;
+            background: var(--c-input-bg);
+            color: var(--c-text);
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--c-primary);
+            box-shadow: 0 0 0 3px var(--c-primary-soft);
+        }
+        .form-group input.filled {
+            border-color: var(--c-success);
+            background: var(--c-success-soft);
+        }
+
+        .badge-required {
+            display: inline-block;
+            font-size: .7rem;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: rgba(239, 68, 68, .1);
+            color: var(--c-danger);
+            margin-left: 6px;
+        }
+        .badge-optional {
+            display: inline-block;
+            font-size: .7rem;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: rgba(99, 102, 241, .1);
+            color: var(--c-primary);
+            margin-left: 6px;
+        }
+
+        /* ─── Guide Box ─── */
+        .guide {
+            background: var(--c-primary-soft);
+            border: 1px solid rgba(99, 102, 241, .15);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            font-size: .85rem;
+            line-height: 1.6;
+        }
+        .guide-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--c-primary);
+        }
+        .guide ol {
+            padding-left: 1.3em;
+            margin: 0;
+        }
+        .guide ol li { margin-bottom: 4px; }
+        .guide a {
+            color: var(--c-primary);
+            text-decoration: underline;
+        }
+        .guide code {
+            font-family: 'Fira Code', Consolas, monospace;
+            font-size: .82em;
+            background: rgba(99, 102, 241, .1);
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+
+        /* ─── VAPID Display ─── */
+        .key-display {
+            background: #1e1e2e;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 10px 0;
+            font-family: 'Fira Code', Consolas, monospace;
+            font-size: .78rem;
+            color: #cdd6f4;
+            word-break: break-all;
+            position: relative;
+        }
+        .key-display .key-label {
+            color: #89b4fa;
+            font-weight: 600;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255,255,255,.1);
+            border: none;
+            color: #cdd6f4;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: .75rem;
+        }
+        .copy-btn:hover { background: rgba(255,255,255,.2); }
+
+        /* ─── Buttons ─── */
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-primary {
+            background: var(--c-primary);
+            color: #fff;
+        }
+        .btn-primary:hover { background: var(--c-primary-hover); transform: translateY(-1px); }
+        .btn-primary:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--c-text-2);
+            border: 1px solid var(--c-border);
+        }
+        .btn-outline:hover { background: var(--c-input-bg); }
+        .btn-success {
+            background: var(--c-success);
+            color: #fff;
+        }
+        .btn-success:hover { background: #059669; }
+
+        /* ─── Status Checks ─── */
+        .check-list {
+            list-style: none;
+            padding: 0;
+        }
+        .check-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--c-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: .9rem;
+        }
+        .check-list li:last-child { border-bottom: none; }
+        .check-icon { font-size: 1.1rem; }
+
+        /* ─── Summary ─── */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .summary-item {
+            background: var(--c-input-bg);
+            border: 1px solid var(--c-border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .summary-item .label {
+            font-size: .75rem;
+            color: var(--c-text-2);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .summary-item .value {
+            font-size: .85rem;
+            font-weight: 500;
+            color: var(--c-text);
+        }
+        .summary-item .value.ok { color: var(--c-success); }
+        .summary-item .value.missing { color: var(--c-warning); }
+
+        /* ─── Animations ─── */
+        .step-panel { display: none; animation: fadeIn .3s ease; }
+        .step-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 600px) {
+            body { padding: 20px 12px; }
+            .card { padding: 20px 16px; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .actions { flex-direction: column; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wizard">
+    <!-- Header -->
+    <div class="header">
+        <h1>🔔 Renewal Reminder</h1>
+        <p>Setup Wizard — Cấu hình dự án trong vài phút</p>
+    </div>
+
+    <!-- Step Indicators -->
+    <div class="steps-bar" id="stepsBar"></div>
+
+    <!-- ==================== STEP 1: Welcome ==================== -->
+    <div class="step-panel" id="step-1">
+        <div class="card">
+            <h2>👋 Chào mừng!</h2>
+            <p class="subtitle">Kiểm tra hệ thống trước khi bắt đầu cấu hình.</p>
+
+            <ul class="check-list" id="prereqList">
+                <li><span class="check-icon">⏳</span> Đang kiểm tra...</li>
+            </ul>
+
+            <div class="actions">
+                <div></div>
+                <button class="btn btn-primary" id="btnStep1Next" disabled>Tiếp tục →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STEP 2: Supabase ==================== -->
+    <div class="step-panel" id="step-2">
+        <div class="card">
+            <h2>🗄️ Cấu hình Supabase</h2>
+            <p class="subtitle">Database & Authentication — Bắt buộc</p>
+
+            <div class="guide">
+                <div class="guide-title">📖 Hướng dẫn lấy keys</div>
+                <ol>
+                    <li>Truy cập <a href="https://supabase.com" target="_blank">supabase.com</a> → đăng ký/đăng nhập</li>
+                    <li>Nhấn <strong>New Project</strong> → chọn Region: <strong>Singapore</strong> (gần VN nhất)</li>
+                    <li>Chờ ~2 phút khởi tạo → vào <strong>Settings → API</strong></li>
+                    <li>Copy <strong>Project URL</strong> → dán vào ô bên dưới</li>
+                    <li>Copy <strong>anon public</strong> key → dán vào <code>ANON_KEY</code></li>
+                    <li>Copy <strong>service_role</strong> key → dán vào <code>SERVICE_KEY</code></li>
+                    <li>Mở <strong>SQL Editor</strong> → paste toàn bộ nội dung file <code>supabase/schema.sql</code> → nhấn <strong>Run</strong></li>
+                    <li>Tạo tài khoản login: vào <strong>Authentication → Users → Add user</strong></li>
+                </ol>
+            </div>
+
+            <div class="form-group">
+                <label>Supabase URL <span class="badge-required">Bắt buộc</span></label>
+                <div class="hint">Dạng: https://xxxxxxxxxxxx.supabase.co</div>
+                <input type="url" id="supabaseUrl" placeholder="https://your-project.supabase.co">
+            </div>
+
+            <div class="form-group">
+                <label>Anon Key <span class="badge-required">Bắt buộc</span></label>
+                <div class="hint">Public key cho frontend — bắt đầu bằng eyJ...</div>
+                <input type="text" id="supabaseAnonKey" placeholder="eyJhbGciOiJIUzI1NiIs...">
+            </div>
+
+            <div class="form-group">
+                <label>Service Role Key <span class="badge-required">Bắt buộc</span></label>
+                <div class="hint">⚠️ Private key cho backend — KHÔNG expose ra frontend</div>
+                <input type="password" id="supabaseServiceKey" placeholder="eyJhbGciOiJIUzI1NiIs...">
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-outline" onclick="goToStep(1)">← Quay lại</button>
+                <button class="btn btn-primary" onclick="goToStep(3)">Tiếp tục →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STEP 3: VAPID Keys ==================== -->
+    <div class="step-panel" id="step-3">
+        <div class="card">
+            <h2>🔑 VAPID Keys — Web Push</h2>
+            <p class="subtitle">Tự động tạo key cho tính năng Push Notification</p>
+
+            <div class="guide">
+                <div class="guide-title">📖 VAPID là gì?</div>
+                <p>VAPID (Voluntary Application Server Identification) là giao thức giúp server xác minh danh tính khi gửi Push Notification. Keys được tạo tự động — bạn không cần làm gì thêm.</p>
+            </div>
+
+            <div id="vapidStatus">
+                <button class="btn btn-primary" id="btnGenVapid" onclick="generateVapid()">🔑 Tạo VAPID Keys</button>
+            </div>
+
+            <div id="vapidResult" style="display:none;">
+                <div class="key-display">
+                    <span class="key-label">Public Key:</span><br>
+                    <span id="vapidPublic"></span>
+                </div>
+                <div class="key-display">
+                    <span class="key-label">Private Key:</span><br>
+                    <span id="vapidPrivate"></span>
+                </div>
+                <p style="color:var(--c-success);font-size:.85rem;margin-top:10px;">✅ Đã tự động lưu vào file .env</p>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-outline" onclick="goToStep(2)">← Quay lại</button>
+                <button class="btn btn-primary" onclick="goToStep(4)">Tiếp tục →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STEP 4: Telegram ==================== -->
+    <div class="step-panel" id="step-4">
+        <div class="card">
+            <h2>🤖 Telegram Bot</h2>
+            <p class="subtitle">Nhận thông báo gia hạn qua Telegram — Tùy chọn</p>
+
+            <div class="guide">
+                <div class="guide-title">📖 Hướng dẫn tạo Telegram Bot</div>
+                <ol>
+                    <li>Mở Telegram → tìm <strong>@BotFather</strong> → gõ <code>/newbot</code></li>
+                    <li>Đặt tên bot (VD: Renewal Alert) → username phải kết thúc bằng <code>bot</code></li>
+                    <li>Copy <strong>Bot Token</strong> (dạng: <code>123456789:ABC-DEF1234...</code>)</li>
+                    <li>Gửi 1 tin nhắn bất kỳ cho bot (VD: "Hello")</li>
+                    <li>Truy cập: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code></li>
+                    <li>Tìm trường <code>"chat": {"id": -100...}</code> — đây là <strong>Chat ID</strong></li>
+                </ol>
+            </div>
+
+            <div class="form-group">
+                <label>Bot Token <span class="badge-optional">Tùy chọn</span></label>
+                <input type="text" id="telegramToken" placeholder="123456789:ABC-DEF1234ghIkl-zyx57W2v1u123ew11">
+            </div>
+
+            <div class="form-group">
+                <label>Chat ID <span class="badge-optional">Tùy chọn</span></label>
+                <input type="text" id="telegramChatId" placeholder="-100123456789">
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-outline" onclick="goToStep(3)">← Quay lại</button>
+                <button class="btn btn-primary" onclick="goToStep(5)">Tiếp tục →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STEP 5: SMTP ==================== -->
+    <div class="step-panel" id="step-5">
+        <div class="card">
+            <h2>✉️ Gmail SMTP</h2>
+            <p class="subtitle">Email cảnh báo đăng nhập thiết bị lạ — Tùy chọn</p>
+
+            <div class="guide">
+                <div class="guide-title">📖 Hướng dẫn lấy Gmail App Password</div>
+                <ol>
+                    <li>Vào <a href="https://myaccount.google.com/security" target="_blank">Google Account → Security</a></li>
+                    <li>Bật <strong>2-Step Verification</strong> trước (bắt buộc)</li>
+                    <li>Vào <strong>App Passwords</strong> → tạo mới (tên: "Renewal Reminder")</li>
+                    <li>Copy <strong>16 ký tự</strong> (VD: <code>abcd efgh ijkl mnop</code>)</li>
+                </ol>
+                <p style="margin-top:8px;">⚠️ <strong>Không dùng mật khẩu Gmail gốc</strong> — luôn dùng App Password.</p>
+            </div>
+
+            <div class="form-group">
+                <label>Gmail Address <span class="badge-optional">Tùy chọn</span></label>
+                <input type="email" id="smtpUser" placeholder="admin@gmail.com">
+            </div>
+
+            <div class="form-group">
+                <label>App Password <span class="badge-optional">Tùy chọn</span></label>
+                <div class="hint">16 ký tự từ Google App Passwords</div>
+                <input type="password" id="smtpPass" placeholder="xxxx xxxx xxxx xxxx">
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-outline" onclick="goToStep(4)">← Quay lại</button>
+                <button class="btn btn-primary" onclick="goToStep(6)">Tiếp tục →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STEP 6: Summary ==================== -->
+    <div class="step-panel" id="step-6">
+        <div class="card">
+            <h2>🎉 Tổng kết</h2>
+            <p class="subtitle">Kiểm tra lại cấu hình trước khi lưu</p>
+
+            <div class="summary-grid" id="summaryGrid"></div>
+
+            <div id="saveStatus"></div>
+
+            <div class="actions">
+                <button class="btn btn-outline" onclick="goToStep(5)">← Quay lại</button>
+                <button class="btn btn-success" id="btnSave" onclick="saveAll()">💾 Lưu cấu hình & Hoàn tất</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const TOTAL_STEPS = 6;
+    let currentStep = 1;
+
+    // ─── Step Navigation ─────────────────────────────────────
+
+    function buildStepsBar() {
+        const bar = document.getElementById('stepsBar');
+        bar.innerHTML = '';
+        for (let i = 1; i <= TOTAL_STEPS; i++) {
+            if (i > 1) {
+                const conn = document.createElement('div');
+                conn.className = 'step-connector' + (i <= currentStep ? ' done' : '');
+                bar.appendChild(conn);
+            }
+            const dot = document.createElement('div');
+            dot.className = 'step-dot';
+            dot.textContent = i;
+            if (i < currentStep) dot.classList.add('done');
+            if (i === currentStep) dot.classList.add('active');
+            dot.onclick = () => { if (i <= currentStep) goToStep(i); };
+            bar.appendChild(dot);
+        }
+    }
+
+    function goToStep(n) {
+        // Save current form data before moving to step 6
+        if (n === 6) buildSummary();
+
+        currentStep = n;
+        document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`step-${n}`).classList.add('active');
+        buildStepsBar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ─── Step 1: Prerequisites ───────────────────────────────
+
+    async function checkPrereqs() {
+        try {
+            const res = await fetch('/api/prereqs');
+            const data = await res.json();
+            const list = document.getElementById('prereqList');
+            list.innerHTML = `
+                <li><span class="check-icon">✅</span> Node.js ${data.nodeVersion}</li>
+                <li><span class="check-icon">✅</span> npm ${data.npmVersion}</li>
+                <li><span class="check-icon">${data.hasNodeModules ? '✅' : '❌'}</span> Dependencies ${data.hasNodeModules ? 'installed' : 'missing'}</li>
+                <li><span class="check-icon">${data.hasSchema ? '✅' : '⚠️'}</span> Schema file ${data.hasSchema ? 'found' : 'not found'}</li>
+                <li><span class="check-icon">${data.hasEnv ? '✅' : '📝'}</span> .env ${data.hasEnv ? 'exists' : 'will be created'}</li>
+            `;
+            document.getElementById('btnStep1Next').disabled = false;
+            document.getElementById('btnStep1Next').onclick = () => goToStep(2);
+        } catch {
+            document.getElementById('prereqList').innerHTML =
+                '<li><span class="check-icon">❌</span> Không thể kết nối server. Đảm bảo setup-server đang chạy.</li>';
+        }
+    }
+
+    // ─── Load existing env values ────────────────────────────
+
+    async function loadEnvValues() {
+        try {
+            const res = await fetch('/api/env');
+            const data = await res.json();
+            if (!data.success) return;
+            const v = data.values;
+
+            if (v.VITE_SUPABASE_URL) document.getElementById('supabaseUrl').value = v.VITE_SUPABASE_URL;
+            if (v.VITE_SUPABASE_ANON_KEY) document.getElementById('supabaseAnonKey').value = v.VITE_SUPABASE_ANON_KEY;
+            if (v.SUPABASE_SERVICE_KEY) document.getElementById('supabaseServiceKey').value = v.SUPABASE_SERVICE_KEY;
+            if (v.TELEGRAM_BOT_TOKEN) document.getElementById('telegramToken').value = v.TELEGRAM_BOT_TOKEN;
+            if (v.TELEGRAM_CHAT_ID) document.getElementById('telegramChatId').value = v.TELEGRAM_CHAT_ID;
+            if (v.SMTP_USER) document.getElementById('smtpUser').value = v.SMTP_USER;
+            if (v.SMTP_PASS) document.getElementById('smtpPass').value = v.SMTP_PASS;
+
+            // Show VAPID if already generated
+            if (v.VITE_VAPID_PUBLIC_KEY && v.VITE_VAPID_PUBLIC_KEY !== 'your-public-key') {
+                document.getElementById('vapidPublic').textContent = v.VITE_VAPID_PUBLIC_KEY;
+                document.getElementById('vapidPrivate').textContent = v.VAPID_PRIVATE_KEY || '';
+                document.getElementById('vapidResult').style.display = 'block';
+                document.getElementById('btnGenVapid').textContent = '🔄 Tạo lại VAPID Keys';
+            }
+
+            // Mark filled inputs
+            document.querySelectorAll('input').forEach(input => {
+                if (input.value) input.classList.add('filled');
+                input.addEventListener('input', function() {
+                    this.classList.toggle('filled', !!this.value);
+                });
+            });
+        } catch { /* ok */ }
+    }
+
+    // ─── Step 3: VAPID ───────────────────────────────────────
+
+    async function generateVapid() {
+        const btn = document.getElementById('btnGenVapid');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Đang tạo...';
+
+        try {
+            const res = await fetch('/api/vapid');
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('vapidPublic').textContent = data.publicKey;
+                document.getElementById('vapidPrivate').textContent = data.privateKey;
+                document.getElementById('vapidResult').style.display = 'block';
+                btn.textContent = '🔄 Tạo lại VAPID Keys';
+            } else {
+                btn.textContent = '❌ Lỗi — thử lại';
+            }
+        } catch {
+            btn.textContent = '❌ Lỗi kết nối server';
+        }
+        btn.disabled = false;
+    }
+
+    // ─── Step 6: Summary ─────────────────────────────────────
+
+    function buildSummary() {
+        const items = [
+            { label: 'Supabase URL', value: document.getElementById('supabaseUrl').value },
+            { label: 'Anon Key', value: document.getElementById('supabaseAnonKey').value ? '✅ Đã điền' : '' },
+            { label: 'Service Key', value: document.getElementById('supabaseServiceKey').value ? '✅ Đã điền' : '' },
+            { label: 'VAPID Keys', value: document.getElementById('vapidPublic').textContent ? '✅ Đã tạo' : '' },
+            { label: 'Telegram', value: document.getElementById('telegramToken').value ? '✅ Đã cấu hình' : 'Bỏ qua' },
+            { label: 'Gmail SMTP', value: document.getElementById('smtpUser').value ? '✅ Đã cấu hình' : 'Bỏ qua' },
+        ];
+
+        const grid = document.getElementById('summaryGrid');
+        grid.innerHTML = items.map(item => `
+            <div class="summary-item">
+                <div class="label">${item.label}</div>
+                <div class="value ${item.value && item.value.includes('✅') ? 'ok' : item.value ? '' : 'missing'}">
+                    ${item.value || '⚠️ Chưa điền'}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ─── Save All ────────────────────────────────────────────
+
+    async function saveAll() {
+        const btn = document.getElementById('btnSave');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Đang lưu...';
+
+        const data = {};
+        const url = document.getElementById('supabaseUrl').value;
+        if (url) {
+            data.VITE_SUPABASE_URL = url;
+            data.SUPABASE_URL = url;
+        }
+
+        const anonKey = document.getElementById('supabaseAnonKey').value;
+        if (anonKey) data.VITE_SUPABASE_ANON_KEY = anonKey;
+
+        const serviceKey = document.getElementById('supabaseServiceKey').value;
+        if (serviceKey) data.SUPABASE_SERVICE_KEY = serviceKey;
+
+        const tgToken = document.getElementById('telegramToken').value;
+        if (tgToken) data.TELEGRAM_BOT_TOKEN = tgToken;
+
+        const tgChat = document.getElementById('telegramChatId').value;
+        if (tgChat) data.TELEGRAM_CHAT_ID = tgChat;
+
+        const smtpUser = document.getElementById('smtpUser').value;
+        if (smtpUser) data.SMTP_USER = smtpUser;
+
+        const smtpPass = document.getElementById('smtpPass').value;
+        if (smtpPass) data.SMTP_PASS = smtpPass;
+
+        try {
+            const res = await fetch('/api/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                document.getElementById('saveStatus').innerHTML = `
+                    <div style="background:var(--c-success-soft);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:16px;margin-top:16px;text-align:center;">
+                        <p style="font-size:1.1rem;font-weight:700;color:var(--c-success);margin-bottom:8px;">✅ Cấu hình đã lưu thành công!</p>
+                        <p style="color:var(--c-text-2);font-size:.85rem;">Chạy <code style="background:rgba(16,185,129,.1);padding:2px 6px;border-radius:4px;color:var(--c-success);">npm run dev</code> để khởi động ứng dụng.</p>
+                        <p style="color:var(--c-text-2);font-size:.85rem;margin-top:8px;">📖 Đọc <a href="/docs/USER_GUIDE.html" target="_blank">Hướng dẫn sử dụng</a> để tìm hiểu tất cả tính năng.</p>
+                    </div>
+                `;
+                btn.textContent = '✅ Đã lưu!';
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-outline');
+
+                // Shutdown server after 2s
+                setTimeout(() => fetch('/api/shutdown', { method: 'POST' }).catch(() => {}), 2000);
+            } else {
+                btn.textContent = '❌ Lỗi — thử lại';
+                btn.disabled = false;
+            }
+        } catch {
+            btn.textContent = '❌ Lỗi kết nối';
+            btn.disabled = false;
+        }
+    }
+
+    // ─── Init ────────────────────────────────────────────────
+
+    buildStepsBar();
+    goToStep(1);
+    checkPrereqs();
+    loadEnvValues();
+</script>
+
+</body>
+</html>

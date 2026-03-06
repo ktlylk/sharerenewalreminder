@@ -60,8 +60,8 @@ Quản lý nhiều hosting và tên miền cho nhiều khách hàng. Dễ quên 
 git clone https://github.com/ktlylk/sharerenewalreminder.git
 cd sharerenewalreminder
 
-# Windows — double-click hoặc chạy:
-install.bat
+# Windows — double-click file install.bat hoặc chạy:
+.\install.bat
 
 # Mac/Linux:
 chmod +x install.sh && ./install.sh

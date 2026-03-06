@@ -32,16 +32,27 @@ if %errorlevel% neq 0 (
 )
 echo ✅ Dependencies installed
 
-:: ─── Run Setup Wizard ─────────────────────────────
+:: ─── Create .env ──────────────────────────────────
+if not exist ".env" (
+    if exist ".env.example" (
+        copy ".env.example" ".env" >nul
+        echo ✅ .env created from .env.example
+    )
+)
+
+:: ─── Run Setup Wizard (Web UI) ────────────────────
 echo.
-echo [3/3] Starting Setup Wizard...
+echo [3/3] Opening Setup Wizard in browser...
 echo ─────────────────────────────────────────────────
 echo.
-call node scripts/setup.js
+echo    Browser will open automatically.
+echo    If not, go to: http://localhost:3456
+echo.
+call node scripts/setup-server.js
 
 echo.
 echo ═══════════════════════════════════════════════════
-echo   ✅ Installation complete!
+echo   ✅ Setup complete!
 echo.
 echo   Start development server:
 echo      npm run dev
