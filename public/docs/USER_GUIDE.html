@@ -846,6 +846,55 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                     <li><strong>Import:</strong> Upload JSON, validate schema, chọn Merge (nối) hoặc Replace (ghi đè).
                     </li>
                 </ul>
+
+                <h4 class="section">Seed & Xóa dữ liệu mẫu</h4>
+                <p>Dự án cung cấp script tạo dữ liệu mẫu (seed) để demo và kiểm thử. Dữ liệu bao gồm: renewals, renewal_history, audit_log, notification_log.</p>
+
+                <h4>Tạo dữ liệu mẫu</h4>
+                <p>Chạy lệnh sau trên <strong>máy local</strong> (script sẽ kết nối với Supabase qua API Key trong file <code>.env</code>):</p>
+                <pre><code># Tạo 20 items mẫu (mặc định)
+npm run seed
+
+# Tạo số lượng tùy chỉnh, ví dụ 30 items
+node scripts/seed.js 30</code></pre>
+
+                <h4>Xóa dữ liệu mẫu</h4>
+                <p>Có 2 cách xóa toàn bộ dữ liệu mẫu khỏi database:</p>
+
+                <p><strong>Cách 1: Chạy lệnh CLI từ máy local (khuyên dùng)</strong></p>
+                <pre><code># Xóa sạch toàn bộ dữ liệu rồi tạo mới 20 items
+npm run seed:clear
+
+# Hoặc chỉ xóa mà không tạo lại
+node scripts/seed.js --clear</code></pre>
+                <div class="info">
+                    <p class="callout-title">📌 Yêu cầu</p>
+                    File <code>.env</code> phải có đầy đủ thông tin Supabase:
+                    <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code> (hoặc <code>SUPABASE_SERVICE_KEY</code>).
+                    Script chạy trên máy bạn nhưng dữ liệu được xóa trực tiếp trên database Supabase.
+                </div>
+
+                <p><strong>Cách 2: Chạy SQL trên Supabase Dashboard</strong></p>
+                <p>Nếu bạn không có môi trường Node.js hoặc muốn xóa nhanh trực tiếp trên Supabase:</p>
+                <ol>
+                    <li>Đăng nhập <a href="https://supabase.com/dashboard" target="_blank">Supabase Dashboard</a> → chọn Project.</li>
+                    <li>Mở <strong>SQL Editor</strong> (biểu tượng <code>>_</code> ở menu bên trái).</li>
+                    <li>Bấm <strong>New Query</strong>, dán một trong hai câu lệnh dưới đây rồi bấm <strong>Run</strong> (hoặc <code>Ctrl + Enter</code>).</li>
+                </ol>
+
+                <p><em>Lệnh TRUNCATE (Nhanh, triệt để nhất — tự xử lý Foreign Key):</em></p>
+                <pre><code>TRUNCATE TABLE audit_log, renewal_history, notification_log, renewals CASCADE;</code></pre>
+
+                <p><em>Hoặc lệnh DELETE (xóa lần lượt theo thứ tự bảng con → bảng cha):</em></p>
+                <pre><code>DELETE FROM audit_log;
+DELETE FROM renewal_history;
+DELETE FROM notification_log;
+DELETE FROM renewals;</code></pre>
+
+                <div class="danger">
+                    <p class="callout-title">⚠ Cảnh báo</p>
+                    Thao tác xóa dữ liệu <strong>không thể hoàn tác</strong>. Nếu bạn đang sử dụng dữ liệu thật (production), hãy <strong>Export backup</strong> trước khi chạy lệnh xóa.
+                </div>
             </div>
 
             <!-- ==================== SECTION 4 ==================== -->
