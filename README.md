@@ -258,8 +258,6 @@ src/
 
 ## ✨ Tính năng
 
-### Core (Phase 1–3 — ✅ Done)
-
 | # | Tính năng | Mô tả |
 | --- | --- | --- |
 | 1 | 📊 Dashboard | Tổng quan renewals theo urgency, stat cards, search & filter |
@@ -267,11 +265,6 @@ src/
 | 3 | 🔍 Search & Filter | Tìm theo tên/khách hàng, lọc theo loại dịch vụ, sort đa tiêu chí |
 | 4 | 🔄 Gia hạn | Modal gia hạn với auto-calculate ngày mới, lưu lịch sử |
 | 5 | 📜 History | Bảng lịch sử gia hạn chi tiết cho từng item |
-
-### Advanced (Phase 4–8 — ✅ Done)
-
-| # | Tính năng | Mô tả |
-| --- | --- | --- |
 | 6 | 🗑️ Thùng rác | Xóa mềm & khôi phục, tự động xóa quá 45 ngày |
 | 7 | 🔔 Web Push | Thông báo tự động theo mốc 30/14/7/3/1/0 ngày |
 | 8 | 🤖 Telegram Bot | Gửi cảnh báo song song qua Telegram |
@@ -280,35 +273,11 @@ src/
 | 11 | ⚙️ Settings | Cấu hình kênh thông báo Push/Telegram |
 | 12 | 🔐 Authentication | Login 2FA (Password + OTP email), session tự động |
 | 13 | 👤 Account | Đổi mật khẩu, đổi email, quản lý tài khoản |
-
-### Phase 9 — ✅ Done
-
-| # | Tính năng | Mô tả |
-| --- | --- | --- |
-| 14 | 📲 PWA Install Banner | Custom install prompt cho Android/PC |
+| 14 | 📲 PWA Install | Custom install prompt cho Android/PC |
 | 15 | 🔢 Badge API | Số thông báo trên app icon |
 | 16 | 🔐 Login Audit | Ghi log đăng nhập, phát hiện thiết bị mới |
 | 17 | ✉️ Email Alert | Gmail SMTP cảnh báo khi login từ thiết bị lạ |
 | 18 | 📦 Archive | Lưu trữ dịch vụ, bộ lọc, confirm dialog |
-
----
-
-## 🗺️ Roadmap
-
-Xem chi tiết tại [`docs/TRACK_BLUEPRINT.md`](docs/TRACK_BLUEPRINT.md)
-
-| Phase | Nội dung | Trạng thái |
-| --- | --- | --- |
-| Phase 0 | Planning & Documentation | ✅ Hoàn tất |
-| Phase 1 | Foundation (Vite + Tailwind + Router) | ✅ Hoàn tất |
-| Phase 2 | Database + API | ✅ Hoàn tất |
-| Phase 3 | Core UI (Dashboard, CRUD, Search) | ✅ Hoàn tất |
-| Phase 4 | Advanced (Analytics, Export, Settings) | ✅ Hoàn tất |
-| Phase 5 | Auth + Trash + Account | ✅ Hoàn tất |
-| Phase 6 | Notifications (Push + Telegram + Cron) | ✅ Hoàn tất |
-| Phase 7 | Polish & Deploy | ✅ Hoàn tất |
-| Phase 8 | User Authentication & Account | ✅ Hoàn tất |
-| Phase 9 | PWA, Login Audit, Archive, Bug Fixes | ✅ Hoàn tất |
 
 ---
 
