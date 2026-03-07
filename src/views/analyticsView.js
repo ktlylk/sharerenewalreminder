@@ -413,7 +413,7 @@ export function createAnalyticsView() {
         }
 
         // === YTD COMPARISON: Same-period (quarterly) comparison across years ===
-        if (ytdComparison?.data?.length > 1) {
+        if (ytdComparison?.data?.length > 0) {
             const QUARTER_NAMES = ['', 'Quý I', 'Quý II', 'Quý III', 'Quý IV'];
             const q = ytdComparison.quarter;
             const qLabel = QUARTER_NAMES[q] || `Q${q}`;

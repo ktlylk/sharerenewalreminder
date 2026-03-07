@@ -1,7 +1,58 @@
 /**
  * Analytics fetcher — Supabase queries for cost analytics
+ * Uses Hybrid Data Source: renewal_history + virtual entries from renewals table
  */
 import { supabase } from '../api.js';
+
+/**
+ * Fetch combined history data from both renewal_history and renewals tables.
+ * For each active renewal without any record in renewal_history, creates a
+ * virtual entry using purchase_date (or fallback to created_at) and cost.
+ * This ensures charts show data even for services that haven't been renewed in-app yet.
+ * @returns {Promise<Array<{ renewed_date: string, cost: number }>>}
+ */
+async function fetchCombinedHistoryData() {
+    // 1. Fetch all real history records
+    const { data: historyData, error: histErr } = await supabase
+        .from('renewal_history')
+        .select('renewal_id, renewed_date, cost');
+
+    if (histErr) throw histErr;
+
+    // 2. Fetch all active, non-deleted renewals
+    const { data: renewalsData, error: renErr } = await supabase
+        .from('renewals')
+        .select('id, purchase_date, created_at, cost')
+        .eq('is_active', true)
+        .is('deleted_at', null);
+
+    if (renErr) throw renErr;
+
+    // 3. Find renewal IDs that already have history records
+    const idsWithHistory = new Set(historyData.map(h => h.renewal_id));
+
+    // 4. Create virtual entries for renewals without history
+    const virtualEntries = [];
+    for (const renewal of renewalsData) {
+        if (!idsWithHistory.has(renewal.id)) {
+            const date = renewal.purchase_date || renewal.created_at;
+            if (date && renewal.cost) {
+                virtualEntries.push({
+                    renewed_date: date,
+                    cost: renewal.cost,
+                });
+            }
+        }
+    }
+
+    // 5. Combine real history + virtual entries
+    const combined = [
+        ...historyData.map(h => ({ renewed_date: h.renewed_date, cost: h.cost })),
+        ...virtualEntries,
+    ];
+
+    return combined;
+}
 
 /**
  * Fetch cost grouped by customer
@@ -32,15 +83,11 @@ export async function fetchCostByType() {
 }
 
 /**
- * Fetch cost grouped by year from renewal_history
+ * Fetch cost grouped by year from combined history + renewals data
  * @returns {Promise<Array<{ year, totalItems, totalCost }>>}
  */
 export async function fetchCostByYear() {
-    const { data, error } = await supabase
-        .from('renewal_history')
-        .select('renewed_date, cost');
-
-    if (error) throw error;
+    const data = await fetchCombinedHistoryData();
 
     const grouped = {};
     for (const item of data) {
@@ -68,15 +115,11 @@ export async function fetchCostByProvider() {
 }
 
 /**
- * Fetch monthly cost trend from renewal_history (last 12 months)
+ * Fetch monthly cost trend from combined data (last 12 months)
  * @returns {Promise<Array<{ month, label, totalItems, totalCost }>>}
  */
 export async function fetchMonthlyTrend() {
-    const { data, error } = await supabase
-        .from('renewal_history')
-        .select('renewed_date, cost');
-
-    if (error) throw error;
+    const data = await fetchCombinedHistoryData();
 
     // Generate last 12 months as keys
     const months = [];
@@ -105,15 +148,12 @@ export async function fetchMonthlyTrend() {
 
 /**
  * Fetch quarterly YTD comparison: cost per year using months up to end of current quarter.
+ * Uses combined history + renewals data.
  * Q1 = T1-T3, Q2 = T1-T6, Q3 = T1-T9, Q4 = T1-T12 (full year)
  * @returns {Promise<{ quarter: number, quarterEndMonth: number, data: Array<{ year, totalItems, totalCost }> }>}
  */
 export async function fetchYTDComparison() {
-    const { data, error } = await supabase
-        .from('renewal_history')
-        .select('renewed_date, cost');
-
-    if (error) throw error;
+    const data = await fetchCombinedHistoryData();
 
     const now = new Date();
     const currentMonth = now.getMonth() + 1; // 1-12
