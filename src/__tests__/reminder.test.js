@@ -57,7 +57,7 @@ describe('getReminderLevel', () => {
         const result = getReminderLevel('2026-06-01');
         expect(result.level).toBe('safe');
         expect(result.label).toBe('An toàn');
-        expect(result.badgeVariant).toBe('neutral');
+        expect(result.badgeVariant).toBe('success');
     });
 
     it('returns overdue level=0 for today', () => {

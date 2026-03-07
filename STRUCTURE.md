@@ -1,4 +1,6 @@
-# 📁 Cấu trúc thư mục — Renewal Reminder
+# 📁 Project Structure — Renewal Reminder
+
+🇻🇳 [Tiếng Việt](STRUCTURE.vi.md)
 
 ```
 renewreminder/
@@ -7,8 +9,10 @@ renewreminder/
 ├── 📄 vitest.config.js                    # Vitest test config
 ├── 📄 vercel.json                         # Vercel: cron, rewrites
 ├── 📄 package.json                        # Dependencies & scripts
-├── 📄 README.md                           # Hướng dẫn setup & overview
-├── 📄 STRUCTURE.md                        # File này
+├── 📄 README.md                           # Setup guide & overview (EN)
+├── 📄 README.vi.md                        # Setup guide & overview (VI)
+├── 📄 STRUCTURE.md                        # This file (EN)
+├── 📄 STRUCTURE.vi.md                     # Project structure (VI)
 │
 ├── 🌐 api/                                # ── Vercel Serverless Functions ──
 │   ├── _lib/                              # Internal libraries
@@ -16,11 +20,11 @@ renewreminder/
 │   ├── _middleware/                        # Shared middleware
 │   │   └── auth.js                        # JWT auth + CORS headers
 │   ├── auth/                              # Authentication routes
-│   │   ├── change-email.js                # POST: đổi email
-│   │   ├── change-password.js             # POST: đổi mật khẩu
-│   │   └── login-log.js                   # POST: ghi log login + GET: history
+│   │   ├── change-email.js                # POST: change email
+│   │   ├── change-password.js             # POST: change password
+│   │   └── login-log.js                   # POST: log login + GET: history
 │   ├── cron/
-│   │   └── check-renewals.js              # Cron 8h VN: check & notify + auto-purge
+│   │   └── check-renewals.js              # Cron 8 AM daily: check & notify + auto-purge
 │   ├── notify/
 │   │   └── push.js                        # Send push notification
 │   ├── push/
@@ -36,33 +40,33 @@ renewreminder/
 │
 ├── 📱 src/                                # ── Frontend Source Code ──
 │   ├── pages/                             # Logic + State Management
-│   │   ├── accountPage.js                 # Tài khoản (đổi MK, email, login history)
-│   │   ├── analyticsPage.js               # Thống kê chi phí
-│   │   ├── analyticsDetailPage.js         # Drilldown KH/NCC
-│   │   ├── dashboardPage.js               # Dashboard chính
-│   │   ├── loginPage.js                   # Đăng nhập 2FA
-│   │   ├── renewalDetailPage.js           # Chi tiết dịch vụ
-│   │   ├── renewalFormPage.js             # Thêm/sửa dịch vụ
-│   │   ├── settingsPage.js                # Cài đặt ứng dụng
-│   │   └── trashPage.js                   # Thùng rác
+│   │   ├── accountPage.js                 # Account (change password, email, login history)
+│   │   ├── analyticsPage.js               # Cost analytics
+│   │   ├── analyticsDetailPage.js         # Drilldown by customer/provider
+│   │   ├── dashboardPage.js               # Main dashboard
+│   │   ├── loginPage.js                   # 2FA login
+│   │   ├── renewalDetailPage.js           # Service details
+│   │   ├── renewalFormPage.js             # Add/edit service
+│   │   ├── settingsPage.js                # App settings
+│   │   └── trashPage.js                   # Trash bin
 │   ├── views/                             # UI Rendering + DOM
-│   │   ├── accountView.js                 # UI tài khoản + login history timeline
-│   │   ├── analyticsView.js               # UI thống kê (charts, tables)
-│   │   ├── analyticsDetailView.js         # UI drilldown
+│   │   ├── accountView.js                 # Account UI + login history timeline
+│   │   ├── analyticsView.js               # Analytics UI (charts, tables)
+│   │   ├── analyticsDetailView.js         # Drilldown UI
 │   │   ├── breadcrumbView.js              # Dynamic breadcrumb
-│   │   ├── dashboardView.js               # UI dashboard (stat cards, filters)
-│   │   ├── historyView.js                 # Bảng lịch sử gia hạn
-│   │   ├── loginView.js                   # UI login (2-step: password → OTP)
+│   │   ├── dashboardView.js               # Dashboard UI (stat cards, filters)
+│   │   ├── historyView.js                 # Renewal history table
+│   │   ├── loginView.js                   # Login UI (2-step: password → OTP)
 │   │   ├── navView.js                     # Sidebar + bottom nav
-│   │   ├── notificationDropdown.js        # Dropdown thông báo
-│   │   ├── renewalCardView.js             # Card dịch vụ
-│   │   ├── renewalDetailView.js           # UI chi tiết + audit log
-│   │   ├── renewalFormView.js             # Form thêm/sửa
+│   │   ├── notificationDropdown.js        # Notification dropdown
+│   │   ├── renewalCardView.js             # Service card
+│   │   ├── renewalDetailView.js           # Detail UI + audit log
+│   │   ├── renewalFormView.js             # Add/edit form
 │   │   ├── renewalListView.js             # Grouped list + pagination
-│   │   ├── renewFormView.js               # Modal gia hạn
-│   │   ├── settingsView.js                # UI cài đặt
+│   │   ├── renewFormView.js               # Renewal modal
+│   │   ├── settingsView.js                # Settings UI
 │   │   ├── topbarView.js                  # Header: breadcrumb + actions
-│   │   └── trashView.js                   # UI thùng rác
+│   │   └── trashView.js                   # Trash bin UI
 │   ├── fetchers/                          # Data Layer (Supabase Calls)
 │   │   ├── analyticsFetcher.js            # Analytics queries
 │   │   ├── auditFetcher.js                # Audit log queries
@@ -106,46 +110,39 @@ renewreminder/
 ├── 🗄️ supabase/
 │   └── schema.sql                         # Database schema (7 tables)
 │
-├── 📚 docs/                               # ── Documentation (20+ files) ──
-│   ├── CORE_*.md                          # Features, Architecture, Database, State
-│   ├── ARCH_*.md                          # Integrations, Technical Specs
-│   ├── MODULE_*.md                        # Notification, Renewal modules
-│   ├── GOV_*.md                           # Coding Standards, UX Guidelines
-│   ├── OPS_*.md                           # Deployment, Testing
-│   ├── TRACK_*.md                         # Changelog, Status, Decisions, Blueprint
-│   ├── REF_*.md                           # Database Comparison, Handover
-│   ├── User Authentication/               # Auth module docs (8 files)
-│   └── Trash Bin/                         # Trash feature docs (4 files)
-│
-├── 🔧 .agent/                             # ── Development Configuration ──
-│   ├── README.md                          # Project context
-│   ├── rules/                             # Coding rules
-│   ├── workflows/                         # Development workflows
-│   └── skills/                            # Development skills
+├── 📚 docs-public/                        # ── Public Documentation ──
+│   ├── ARCHITECTURE.md                    # System architecture & tech stack (EN)
+│   ├── DATABASE.md                        # Database schema & ER diagram (EN)
+│   ├── DEPLOYMENT.md                      # Deploy guide (Vercel + alternatives) (EN)
+│   ├── FEATURES.md                        # Feature overview — 18 features (EN)
+│   └── vi/                                # Vietnamese translations
+│       ├── ARCHITECTURE.md
+│       ├── DATABASE.md
+│       ├── DEPLOYMENT.md
+│       └── FEATURES.md
 │
 ├── 📦 .env.example                        # Environment template
 ├── 🔒 .env                               # Local env (gitignored)
 └── 🔒 .env.vercel                         # Vercel env vars
 ```
 
-## Quy ước đặt tên
+## Naming Conventions
 
-| Pattern | Ví dụ | Mô tả |
-|---------|-------|-------|
+| Pattern | Example | Description |
+|---------|---------|-------------|
 | `xxxPage.js` | `dashboardPage.js` | Logic, state, data fetching |
 | `xxxView.js` | `dashboardView.js` | UI rendering, DOM manipulation |
 | `xxxFetcher.js` | `renewalsFetcher.js` | Supabase queries, data layer |
-| `CORE_*.md` | `CORE_FEATURES.md` | Core project documentation |
-| `TRACK_*.md` | `TRACK_CHANGELOG.md` | Progress tracking |
+| `docs-public/*.md` | `FEATURES.md` | Public documentation |
 
 ## Database Tables (7)
 
-| Table | Mô tả |
-|-------|-------|
-| `renewals` | Danh sách dịch vụ (hosting, domain, SSL...) |
-| `renewal_history` | Lịch sử gia hạn |
-| `audit_log` | Nhật ký thay đổi (JSONB diff) |
+| Table | Description |
+|-------|-------------|
+| `renewals` | Service list (hosting, domain, SSL...) |
+| `renewal_history` | Renewal history |
+| `audit_log` | Change log (JSONB diff) |
 | `push_subscriptions` | Web Push subscriptions |
-| `notification_log` | Log thông báo đã gửi |
-| `settings` | Cấu hình ứng dụng |
-| `login_logs` | Log đăng nhập + phát hiện thiết bị mới |
+| `notification_log` | Sent notification log |
+| `settings` | Application settings |
+| `login_logs` | Login log + new device detection |

@@ -5,7 +5,7 @@
  *       This page is for direct URL navigation.
  */
 import { createRenewalFormView } from '../views/renewalFormView.js';
-import { createRenewal, updateRenewal, fetchRenewalById } from '../fetchers/renewalsFetcher.js';
+import { createRenewal, updateRenewal, fetchRenewalById, fetchRenewals } from '../fetchers/renewalsFetcher.js';
 import { navigate } from '../lib/router.js';
 
 export function createRenewalFormPage({ mode = 'create', id = null }) {
@@ -14,6 +14,8 @@ export function createRenewalFormPage({ mode = 'create', id = null }) {
         formData: null,
         saving: false,
         showForm: true,
+        suggestCustomers: [],
+        suggestProviders: [],
     };
 
     const formView = createRenewalFormView({
@@ -36,6 +38,16 @@ export function createRenewalFormPage({ mode = 'create', id = null }) {
         onCancel: () => {
             navigate('/');
         },
+    });
+
+    // Fetch all renewals to build suggestion lists for customer/provider dropdowns
+    fetchRenewals().then(renewals => {
+        const suggestCustomers = [...new Set(renewals.map(r => r.customer).filter(Boolean))].sort();
+        const suggestProviders = [...new Set(renewals.map(r => r.provider).filter(Boolean))].sort();
+        state = { ...state, suggestCustomers, suggestProviders };
+        formView.update(state);
+    }).catch(err => {
+        console.error('Failed to load suggestions:', err);
     });
 
     // Load data for edit mode

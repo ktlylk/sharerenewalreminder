@@ -20,3 +20,9 @@ Thumbs.db
 
 # Internal
 project-init.md
+
+# Internal docs (development only)
+docs/
+
+# Agent configuration
+.agent/

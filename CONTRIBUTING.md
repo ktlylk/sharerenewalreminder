@@ -63,7 +63,7 @@ chore(deps): update supabase-js to v2.99
    git checkout -b feature/your-feature
    ```
 
-2. **Make your changes** following the [project conventions](docs/GOV_CODING_STANDARDS.md)
+2. **Make your changes** following the [project architecture](docs-public/ARCHITECTURE.md)
 
 3. **Test your changes**:
    ```bash
@@ -80,7 +80,7 @@ chore(deps): update supabase-js to v2.99
 
 ### PR Checklist
 
-- [ ] Code follows [Page/View/State architecture](docs/CORE_ARCHITECTURE.md)
+- [ ] Code follows [Page/View/State architecture](docs-public/ARCHITECTURE.md)
 - [ ] Self-review completed
 - [ ] No `console.log` left in production code
 - [ ] Tested on mobile viewport
@@ -126,7 +126,7 @@ src/
 - Use **Lucide** SVG icons (not emoji)
 - Use **Tailwind CSS v4** for styling
 
-> See [CORE_ARCHITECTURE.md](docs/CORE_ARCHITECTURE.md) for details.
+> See [ARCHITECTURE.md](docs-public/ARCHITECTURE.md) for details.
 
 ---
 

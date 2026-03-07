@@ -1,8 +1,8 @@
 # 🔔 Renewal Reminder
 
 > Smart renewal tracking & notification system for hosting, domains & SSL.
->
-> Quản lý gia hạn hosting, domain, SSL với hệ thống thông báo tự động.
+
+🇻🇳 [Tiếng Việt](README.vi.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PWA](https://img.shields.io/badge/PWA-Ready-6366F1?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
@@ -13,54 +13,54 @@
 
 ---
 
-## 📋 Vấn đề
+## 📋 Problem
 
-Quản lý nhiều hosting và tên miền cho nhiều khách hàng. Dễ quên gia hạn dẫn đến:
+Managing multiple hosting accounts and domain names for many clients. Easy to forget renewals, leading to:
 
-- 🚨 Website khách hàng bị down
-- 💸 Mất phí phạt hoặc mất tên miền
-- 📉 Giảm uy tín, mất khách hàng
+- 🚨 Client websites going down
+- 💸 Penalty fees or lost domain names
+- 📉 Loss of credibility and clients
 
-## 💡 Giải pháp
+## 💡 Solution
 
-**PWA (Progressive Web App)** với cảnh báo tự động đa kênh:
+**PWA (Progressive Web App)** with automatic multi-channel alerts:
 
 ```
-📱 Cài trực tiếp lên Home Screen
+📱 Install directly on Home Screen
 🔔 Web Push Notification (VAPID)
-🤖 Telegram Bot cảnh báo
-⏰ Cron job tự động 8h sáng VN
-📊 Theo dõi chi phí + lịch sử gia hạn
+🤖 Telegram Bot alerts
+⏰ Daily cron job at 8 AM (local time)
+📊 Cost tracking & renewal history
 ```
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Layer | Công nghệ | Mục đích |
+| Layer | Technology | Purpose |
 | --- | --- | --- |
 | Frontend | Vite + Vanilla JS | SPA, fast build |
 | CSS | Tailwind CSS v4 | Utility-first, dark mode |
-| Icons | Lucide Icons (SVG) | Icon sạch, không emoji |
+| Icons | Lucide Icons (SVG) | Clean, no emoji |
 | Components | Shoelace (Web Components) | Button, Dialog, Input, Badge |
 | Backend | Vercel Serverless Functions | API routes, cron jobs |
-| Database | Supabase PostgreSQL (Singapore) | Low latency cho VN |
-| Notifications | Web Push (VAPID) + Telegram Bot | Đa kênh cảnh báo |
+| Database | Supabase PostgreSQL (Singapore) | Low latency for Asia |
+| Notifications | Web Push (VAPID) + Telegram Bot | Multi-channel alerts |
 | Architecture | Page/View/State Model | Separation of concerns |
 
-> **Tổng chi phí: $0/tháng** — Toàn bộ free tier
+> **Total cost: $0/month** — All free tier
 
 ---
 
 ## ⚡ Quick Start (5 minutes)
 
-### Option A: One-Click Installer (khuyến nghị)
+### Option A: One-Click Installer (recommended)
 
 ```bash
 git clone https://github.com/ktlylk/sharerenewalreminder.git
 cd sharerenewalreminder
 
-# Windows — double-click file install.bat hoặc chạy:
+# Windows — double-click install.bat or run:
 .\install.bat
 
 # Mac/Linux:
@@ -81,51 +81,51 @@ npm run setup
 npm run dev    # → http://localhost:5173
 ```
 
-> 📖 See detailed setup below, or [deployment alternatives](docs/DEPLOY_ALTERNATIVES.md) for other platforms.
+> 📖 See detailed setup below, or [deployment alternatives](docs-public/DEPLOYMENT.md) for other platforms.
 >
-> 📚 **User Guide**: Sau khi cài đặt, đọc [Hướng dẫn sử dụng đầy đủ](public/docs/USER_GUIDE.html) để tìm hiểu tất cả tính năng.
+> 📚 **User Guide**: After installation, read the [full User Guide](public/docs/USER_GUIDE.html) to learn about all features.
 
 ---
 
-## � Hướng dẫn cấu hình chi tiết
+## 📐 Detailed Configuration Guide
 
-> Sau khi chạy Quick Start ở trên, tiếp tục cấu hình các dịch vụ bên dưới.
+> After running Quick Start above, continue configuring the services below.
 
-### Yêu cầu
+### Requirements
 
 - **Node.js** >= 18
 - **npm** >= 9
 - **Git**
-- Tài khoản **Supabase** (free tier) — [supabase.com](https://supabase.com)
-- Tài khoản **Vercel** (optional) — [vercel.com](https://vercel.com)
+- **Supabase** account (free tier) — [supabase.com](https://supabase.com)
+- **Vercel** account (optional) — [vercel.com](https://vercel.com)
 
-### Bước 1: Cấu hình Supabase Database
+### Step 1: Configure Supabase Database
 
-1. Tạo project mới tại [supabase.com](https://supabase.com) — chọn **Region: Singapore** (low latency cho VN)
-2. Vào **SQL Editor**, chạy toàn bộ nội dung file [`supabase/schema.sql`](supabase/schema.sql) để tạo tables:
-   - `renewals` — Danh sách hosting/domain/SSL
-   - `renewal_history` — Lịch sử gia hạn
+1. Create a new project at [supabase.com](https://supabase.com) — select **Region: Singapore** (low latency for Asia)
+2. Go to **SQL Editor**, run the contents of [`supabase/schema.sql`](supabase/schema.sql) to create tables:
+   - `renewals` — List of hosting/domain/SSL services
+   - `renewal_history` — Renewal history
    - `push_subscriptions` — Push notification subscriptions
-   - `notification_log` — Log thông báo đã gửi
-   - `settings` — Cấu hình ứng dụng
-   - `audit_log` — Nhật ký thay đổi
-   - `login_logs` — Log đăng nhập & phát hiện thiết bị mới
-3. Copy **Project URL** và **Anon Key** từ **Settings > API**
+   - `notification_log` — Sent notification log
+   - `settings` — Application settings
+   - `audit_log` — Change log
+   - `login_logs` — Login log & new device detection
+3. Copy **Project URL** and **Anon Key** from **Settings > API**
 
-### Bước 2: Cấu hình Environment Variables
+### Step 2: Configure Environment Variables
 
-> 💡 Nếu bạn đã chạy `npm run setup` hoặc `install.bat/install.sh`, file `.env` đã được tạo sẵn và VAPID keys đã được auto-generate. Chỉ cần điền thêm Supabase keys.
+> 💡 If you ran `npm run setup` or `install.bat/install.sh`, the `.env` file has been created and VAPID keys auto-generated. Just add Supabase keys.
 
 ```env
-# Supabase (BẮT BUỘC)
+# Supabase (REQUIRED)
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 
-# Backend only (cho Vercel env vars)
+# Backend only (for Vercel env vars)
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_KEY=your-service-role-key
 
-# Web Push — VAPID Keys (auto-generated bởi setup wizard)
+# Web Push — VAPID Keys (auto-generated by setup wizard)
 VITE_VAPID_PUBLIC_KEY=your-public-key
 VAPID_PRIVATE_KEY=your-private-key
 VAPID_SUBJECT=mailto:you@example.com
@@ -139,33 +139,33 @@ SMTP_USER=your-gmail@gmail.com
 SMTP_PASS=xxxx-xxxx-xxxx-xxxx
 ```
 
-### Bước 3: Custom SMTP (Khuyến nghị cho Production)
+### Step 3: Custom SMTP (Recommended for Production)
 
-Supabase free plan giới hạn **2 emails/giờ** qua built-in SMTP. Để bỏ giới hạn này (cần cho login OTP 2FA), cấu hình SMTP riêng:
+Supabase free plan limits **2 emails/hour** via built-in SMTP. To remove this limit (needed for login OTP 2FA), configure custom SMTP:
 
-1. Vào **Supabase Dashboard** → **Authentication** → **SMTP Settings**
-2. Bật **Enable Custom SMTP**
-3. Điền thông tin (ví dụ Gmail):
+1. Go to **Supabase Dashboard** → **Authentication** → **SMTP Settings**
+2. Enable **Custom SMTP**
+3. Fill in details (e.g., Gmail):
 
-| Field | Giá trị |
+| Field | Value |
 | --- | --- |
 | Host | `smtp.gmail.com` |
 | Port | `465` |
-| Username | email Gmail |
-| Password | App Password (16 ký tự) |
-| Sender email | email Gmail |
+| Username | Gmail email |
+| Password | App Password (16 characters) |
+| Sender email | Gmail email |
 | Sender name | `Renewal Reminder` |
 
 > **Gmail App Password**: Google Account → Security → 2-Step Verification → App Passwords → Generate
 
-### Bước 4: Deploy lên Vercel (Optional)
+### Step 4: Deploy to Vercel (Optional)
 
 ```bash
 npm i -g vercel
 vercel --prod
 ```
 
-Nhớ cấu hình Environment Variables trên Vercel Dashboard.
+Remember to configure Environment Variables on the Vercel Dashboard.
 
 ---
 
@@ -176,42 +176,42 @@ npm run setup      # Interactive setup wizard
 npm run dev        # Development server (localhost:5173)
 npm run build      # Production build
 npm run preview    # Preview production build
-npm run seed       # Tạo 10 items mẫu ngẫu nhiên
-npm run seed:clear # Xóa hết data cũ + tạo 10 items mới
+npm run seed       # Create 10 random sample items
+npm run seed:clear # Clear all data + create 10 new items
 ```
 
-### Seed Script (tạo data mẫu)
+### Seed Script (sample data)
 
-Seed script tạo data ngẫu nhiên cho **6 loại dịch vụ**: Domain, Hosting, SSL, Email, Storage (Lưu trữ), Khác.
+Seed script creates random data for **6 service types**: Domain, Hosting, SSL, Email, Storage, Other.
 
 ```bash
-# Cách dùng cơ bản
-node scripts/seed.js           # Tạo 10 items mẫu
-node scripts/seed.js 20        # Tạo 20 items
-node scripts/seed.js --clear   # Xóa hết data cũ + tạo 10 items mới
-node scripts/seed.js 15 --clear # Xóa hết + tạo 15 items
+# Basic usage
+node scripts/seed.js           # Create 10 sample items
+node scripts/seed.js 20        # Create 20 items
+node scripts/seed.js --clear   # Clear all + create 10 new items
+node scripts/seed.js 15 --clear # Clear all + create 15 items
 
-# Hoặc dùng npm scripts
+# Or use npm scripts
 npm run seed                   # = node scripts/seed.js
 npm run seed:clear             # = node scripts/seed.js --clear
 ```
 
-**Dữ liệu được tạo:**
+**Generated data:**
 
-| Thành phần | Mô tả |
+| Component | Description |
 | --- | --- |
-| Tên dịch vụ | Pool 60+ tên thực tế theo từng loại (domain, hosting, storage...) |
-| Khách hàng | 15 công ty/tổ chức VN ngẫu nhiên |
-| Nhà cung cấp | Pool riêng theo loại (GoDaddy, AWS, Dropbox, DigiCert...) |
-| Chi phí | Theo khoảng thực tế từng loại (Domain: 150K-800K, Storage: 500K-4M...) |
-| Ngày hết hạn | Phân bổ đều từ quá hạn (-30 ngày) đến an toàn (+365 ngày) |
-| Lịch sử | ~60% items có 1-3 lần gia hạn, chi phí biến động ±10% |
+| Service name | Pool of 60+ realistic names per type (domain, hosting, storage...) |
+| Customer | 15 random companies/organizations |
+| Provider | Type-specific pool (GoDaddy, AWS, Dropbox, DigiCert...) |
+| Cost | Realistic ranges per type (Domain: 150K-800K, Storage: 500K-4M...) |
+| Expiry date | Distributed from overdue (-30 days) to safe (+365 days) |
+| History | ~60% of items have 1-3 renewals, cost varies ±10% |
 
-> **Lưu ý**: 7 items đầu tiên luôn được phân bổ vào 7 mức urgency (overdue → safe) để đảm bảo hiển thị đầy đủ trạng thái trên Dashboard.
+> **Note**: First 7 items are always distributed across 7 urgency levels (overdue → safe) to ensure all statuses display on Dashboard.
 
 ---
 
-## 🏗️ Kiến trúc
+## 🏗️ Architecture
 
 ```
 ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
@@ -221,7 +221,7 @@ npm run seed:clear             # = node scripts/seed.js --clear
                            │
                     ┌──────┴───────┐
                     │   Cron Job   │
-                    │  (8h VN/day) │
+                    │ (8 AM daily) │
                     └──────┬───────┘
                            │
               ┌────────────┼────────────┐
@@ -250,55 +250,55 @@ src/
 
 ---
 
-## 📂 Cấu trúc dự án
+## 📂 Project Structure
 
-> Chi tiết đầy đủ xem tại [`STRUCTURE.md`](STRUCTURE.md)
+> Full details in [`STRUCTURE.md`](STRUCTURE.md)
 
 ---
 
-## ✨ Tính năng
+## ✨ Features
 
-| # | Tính năng | Mô tả |
+| # | Feature | Description |
 | --- | --- | --- |
-| 1 | 📊 Dashboard | Tổng quan renewals theo urgency, stat cards, search & filter |
-| 2 | ✏️ CRUD Renewal | Thêm/sửa/xóa hosting, domain, SSL với đầy đủ validation |
-| 3 | 🔍 Search & Filter | Tìm theo tên/khách hàng, lọc theo loại dịch vụ, sort đa tiêu chí |
-| 4 | 🔄 Gia hạn | Modal gia hạn với auto-calculate ngày mới, lưu lịch sử |
-| 5 | 📜 History | Bảng lịch sử gia hạn chi tiết cho từng item |
-| 6 | 🗑️ Thùng rác | Xóa mềm & khôi phục, tự động xóa quá 45 ngày |
-| 7 | 🔔 Web Push | Thông báo tự động theo mốc 30/14/7/3/1/0 ngày |
-| 8 | 🤖 Telegram Bot | Gửi cảnh báo song song qua Telegram |
-| 9 | 📊 Cost Analytics | Thống kê chi phí theo tháng/năm/khách |
-| 10 | 💾 Export/Import | Backup và khôi phục dữ liệu JSON |
-| 11 | ⚙️ Settings | Cấu hình kênh thông báo Push/Telegram |
-| 12 | 🔐 Authentication | Login 2FA (Password + OTP email), session tự động |
-| 13 | 👤 Account | Đổi mật khẩu, đổi email, quản lý tài khoản |
-| 14 | 📲 PWA Install | Custom install prompt cho Android/PC |
-| 15 | 🔢 Badge API | Số thông báo trên app icon |
-| 16 | 🔐 Login Audit | Ghi log đăng nhập, phát hiện thiết bị mới |
-| 17 | ✉️ Email Alert | Gmail SMTP cảnh báo khi login từ thiết bị lạ |
-| 18 | 📦 Archive | Lưu trữ dịch vụ, bộ lọc, confirm dialog |
+| 1 | 📊 Dashboard | Overview of renewals by urgency, stat cards, search & filter |
+| 2 | ✏️ CRUD Renewal | Add/edit/delete hosting, domain, SSL with full validation |
+| 3 | 🔍 Search & Filter | Search by name/customer, filter by type, multi-criteria sort |
+| 4 | 🔄 Renewal | Renewal modal with auto-calculate new date, save history |
+| 5 | 📜 History | Detailed renewal history table for each item |
+| 6 | 🗑️ Trash Bin | Soft delete & restore, auto-purge after 45 days |
+| 7 | 🔔 Web Push | Automatic notifications at 30/14/7/3/1/0 day milestones |
+| 8 | 🤖 Telegram Bot | Parallel alerts via Telegram |
+| 9 | 📊 Cost Analytics | Cost statistics by month/year/customer |
+| 10 | 💾 Export/Import | Backup and restore data as JSON |
+| 11 | ⚙️ Settings | Configure Push/Telegram notification channels |
+| 12 | 🔐 Authentication | 2FA login (Password + OTP email), automatic session |
+| 13 | 👤 Account | Change password, change email, account management |
+| 14 | 📲 PWA Install | Custom install prompt for Android/PC |
+| 15 | 🔢 Badge API | Notification count on app icon |
+| 16 | 🔐 Login Audit | Login logging, new device detection |
+| 17 | ✉️ Email Alert | Gmail SMTP alert for login from unknown device |
+| 18 | 📦 Archive | Archive services, filters, confirm dialog |
 
 ---
 
 ## 📜 Architecture Decisions
 
-| ADR | Quyết định | Lý do |
+| ADR | Decision | Reason |
 | --- | --- | --- |
-| ADR-001 | PWA thay vì Native iOS | $0, cross-platform, không cần Mac |
-| ADR-002 | Supabase (Singapore) | Free, low latency VN, PostgreSQL |
+| ADR-001 | PWA instead of Native iOS | $0, cross-platform, no Mac needed |
+| ADR-002 | Supabase (Singapore) | Free, low latency for Asia, PostgreSQL |
 | ADR-003 | Vercel Free Tier | Serverless, cron, auto-deploy |
-| ADR-004 | Dual Notification | Push + Telegram cho đa kênh |
-| ADR-005 | Vanilla JS | Nhẹ, nhanh, không framework overhead |
+| ADR-004 | Dual Notification | Push + Telegram for multi-channel |
+| ADR-005 | Vanilla JS | Lightweight, fast, no framework overhead |
 | ADR-006 | Tailwind v4 + Lucide + Shoelace | Modern CSS, SVG icons, Web Components |
-| ADR-007 | 2FA (Password + OTP) | Bảo mật cao, chống truy cập trái phép |
-| ADR-008 | Custom SMTP (Gmail) | Bỏ giới hạn 2 emails/giờ của Supabase free plan |
+| ADR-007 | 2FA (Password + OTP) | High security, prevent unauthorized access |
+| ADR-008 | Custom SMTP (Gmail) | Remove 2 emails/hour limit of Supabase free plan |
 
 ---
 
 ## 🌐 Deployment Alternatives
 
-Ngoài Vercel + Supabase, dự án hỗ trợ nhiều nền tảng khác:
+Besides Vercel + Supabase, the project supports many other platforms:
 
 | Platform | Cost | Difficulty |
 |----------|------|------------|
@@ -310,7 +310,20 @@ Ngoài Vercel + Supabase, dự án hỗ trợ nhiều nền tảng khác:
 | **Docker** (self-hosted) | $0* | Medium |
 | **VPS** (manual) | $3+ | Hard |
 
-👉 See [docs/DEPLOY_ALTERNATIVES.md](docs/DEPLOY_ALTERNATIVES.md) for full guides.
+👉 See [docs-public/DEPLOYMENT.md](docs-public/DEPLOYMENT.md) for full guides.
+
+---
+
+## 📚 Documentation
+
+| Document | Content |
+|----------|---------|
+| [ARCHITECTURE.md](docs-public/ARCHITECTURE.md) | System architecture & tech stack |
+| [DATABASE.md](docs-public/DATABASE.md) | Database schema & ER diagram |
+| [DEPLOYMENT.md](docs-public/DEPLOYMENT.md) | Deployment guide & alternatives |
+| [FEATURES.md](docs-public/FEATURES.md) | All 18 features detailed |
+
+> 🇻🇳 Vietnamese docs available in [`docs-public/vi/`](docs-public/vi/)
 
 ---
 
@@ -334,5 +347,5 @@ git checkout -b feature/your-feature
 <p align="center">
   Made with ❤️ for managing renewals without stress.
   <br>
-  <a href="https://github.com/ktlylk/sharerenewalreminder">⭐ Star on GitHub</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="docs/DEPLOY_ALTERNATIVES.md">Deploy</a>
+  <a href="https://github.com/ktlylk/sharerenewalreminder">⭐ Star on GitHub</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="docs-public/DEPLOYMENT.md">Deploy</a>
 </p>

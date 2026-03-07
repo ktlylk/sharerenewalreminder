@@ -15,7 +15,7 @@ const LEVELS = [
     { level: '1week',    maxDays: 7,   label: 'Còn 1 tuần',  color: 'var(--color-warning)',  badgeVariant: 'warning' },
     { level: '2weeks',   maxDays: 14,  label: 'Còn 2 tuần',  color: 'var(--color-notice)',   badgeVariant: 'primary' },
     { level: '1month',   maxDays: 30,  label: 'Còn 1 tháng', color: 'var(--color-info)',     badgeVariant: 'success' },
-    { level: 'safe',     maxDays: Infinity, label: 'An toàn', color: 'var(--color-safe)',     badgeVariant: 'neutral' },
+    { level: 'safe',     maxDays: Infinity, label: 'An toàn', color: 'var(--color-safe)',     badgeVariant: 'success' },
 ];
 
 /**
