@@ -95,6 +95,7 @@ export function createNotificationDropdown(props) {
                 if (dot) dot.remove();
             });
             props.onBadgeUpdate?.(0);
+            window.dispatchEvent(new CustomEvent('notifications-changed'));
         } catch (err) {
             console.error('[Notifications] Failed to mark all as read', err);
         }
@@ -106,6 +107,7 @@ export function createNotificationDropdown(props) {
             await dismissAllNotifications();
             renderItems([]);
             props.onBadgeUpdate?.(0);
+            window.dispatchEvent(new CustomEvent('notifications-changed'));
         } catch (err) {
             console.error('[Notifications] Failed to clear all', err);
         }
@@ -180,6 +182,7 @@ export function createNotificationDropdown(props) {
                     // Update badge
                     const remaining = list.querySelectorAll('.notif-item.unread').length;
                     props.onBadgeUpdate?.(remaining);
+                    window.dispatchEvent(new CustomEvent('notifications-changed'));
                     // Show empty if no items left
                     if (list.children.length === 0) renderItems([]);
                 } catch (err) {
@@ -202,6 +205,7 @@ export function createNotificationDropdown(props) {
                         // Decrement badge
                         const remaining = list.querySelectorAll('.notif-item.unread').length;
                         props.onBadgeUpdate?.(remaining);
+                        window.dispatchEvent(new CustomEvent('notifications-changed'));
                     } catch (err) {
                         console.error('[Notifications] Failed to mark as read', err);
                     }

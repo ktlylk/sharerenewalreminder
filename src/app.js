@@ -19,6 +19,7 @@ import { checkAuth, consumePendingRedirect } from './lib/authGuard.js';
 import { onAuthChange, isAuthenticated, getUser, signOut as authSignOut } from './lib/authState.js';
 import { initInstallPrompt } from './lib/installPrompt.js';
 import { supabase } from './api.js';
+import { fetchUnreadCount } from './fetchers/notificationFetcher.js';
 
 /**
  * Initialize the app shell and routing
@@ -152,15 +153,21 @@ export function createApp(appEl) {
     // Fetch alert count for nav badge
     fetchAlertCount().then(count => {
         nav.update({ currentRoute: getCurrentRoute(), alertCount: count });
-        updateAppBadge(count);
     });
 
-    // Re-fetch badge when renewals change (archive/unarchive/delete)
+    // Fetch unread notification count for app icon badge
+    fetchUnreadCount().then(count => updateAppBadge(count));
+
+    // Re-fetch nav badge when renewals change (archive/unarchive/delete)
     window.addEventListener('renewals-changed', () => {
         fetchAlertCount().then(count => {
             nav.update({ currentRoute: getCurrentRoute(), alertCount: count });
-            updateAppBadge(count);
         });
+    });
+
+    // Update app icon badge when notifications change (read/dismiss)
+    window.addEventListener('notifications-changed', () => {
+        fetchUnreadCount().then(count => updateAppBadge(count));
     });
 
     // Initialize PWA install prompt (Android/PC)
@@ -195,9 +202,9 @@ async function fetchAlertCount() {
 }
 
 /**
- * Update the app icon badge (Windows/macOS/iOS)
+ * Update the app icon badge with unread notification count (Windows/macOS/iOS)
  * Uses the Badging API — no-op if not supported
- * @param {number} count
+ * @param {number} count - Unread notification count
  */
 function updateAppBadge(count) {
     if ('setAppBadge' in navigator) {
