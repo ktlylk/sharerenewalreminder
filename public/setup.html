@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,11 +25,15 @@
             --c-border: #e2e8f0;
             --c-input-bg: #f8fafc;
             --radius: 12px;
-            --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
-            --shadow-lg: 0 10px 25px rgba(0,0,0,.1);
+            --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, .1);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
         body {
             font-family: 'Inter', -apple-system, sans-serif;
@@ -54,21 +59,42 @@
             vertical-align: -0.15em;
             flex-shrink: 0;
         }
-        .check-icon .lucide { width: 20px; height: 20px; }
-        h1 .lucide { width: 1.3em; height: 1.3em; vertical-align: -0.18em; }
-        h2 .lucide { width: 1.2em; height: 1.2em; vertical-align: -0.15em; }
-        .btn .lucide { width: 16px; height: 16px; vertical-align: -0.1em; }
+
+        .check-icon .lucide {
+            width: 20px;
+            height: 20px;
+        }
+
+        h1 .lucide {
+            width: 1.3em;
+            height: 1.3em;
+            vertical-align: -0.18em;
+        }
+
+        h2 .lucide {
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: -0.15em;
+        }
+
+        .btn .lucide {
+            width: 16px;
+            height: 16px;
+            vertical-align: -0.1em;
+        }
 
         /* ─── Header ─── */
         .header {
             text-align: center;
             margin-bottom: 32px;
         }
+
         .header h1 {
             font-size: 1.75rem;
             font-weight: 700;
             margin-bottom: 6px;
         }
+
         .header p {
             color: var(--c-text-2);
             font-size: .95rem;
@@ -82,6 +108,7 @@
             margin-bottom: 32px;
             flex-wrap: wrap;
         }
+
         .step-dot {
             width: 36px;
             height: 36px;
@@ -97,17 +124,20 @@
             transition: all .3s ease;
             cursor: pointer;
         }
+
         .step-dot.active {
             border-color: var(--c-primary);
             background: var(--c-primary);
             color: #fff;
             box-shadow: 0 0 0 4px var(--c-primary-soft);
         }
+
         .step-dot.done {
             border-color: var(--c-success);
             background: var(--c-success);
             color: #fff;
         }
+
         .step-connector {
             width: 24px;
             height: 2px;
@@ -116,7 +146,10 @@
             border-radius: 1px;
             transition: background .3s;
         }
-        .step-connector.done { background: var(--c-success); }
+
+        .step-connector.done {
+            background: var(--c-success);
+        }
 
         /* ─── Card ─── */
         .card {
@@ -127,11 +160,13 @@
             box-shadow: var(--shadow);
             margin-bottom: 20px;
         }
+
         .card h2 {
             font-size: 1.3rem;
             font-weight: 700;
             margin-bottom: 6px;
         }
+
         .card .subtitle {
             color: var(--c-text-2);
             font-size: .9rem;
@@ -142,6 +177,7 @@
         .form-group {
             margin-bottom: 18px;
         }
+
         .form-group label {
             display: block;
             font-size: .85rem;
@@ -149,11 +185,13 @@
             margin-bottom: 6px;
             color: var(--c-text);
         }
+
         .form-group .hint {
             font-size: .8rem;
             color: var(--c-text-2);
             margin-bottom: 6px;
         }
+
         .form-group input {
             width: 100%;
             padding: 10px 14px;
@@ -165,20 +203,24 @@
             color: var(--c-text);
             transition: border-color .2s, box-shadow .2s;
         }
+
         .form-group input:focus {
             outline: none;
             border-color: var(--c-primary);
             box-shadow: 0 0 0 3px var(--c-primary-soft);
         }
+
         .form-group input.filled {
             border-color: var(--c-success);
             background: var(--c-success-soft);
         }
+
         .form-group input.error {
             border-color: var(--c-danger);
             box-shadow: 0 0 0 3px rgba(239, 68, 68, .1);
             animation: shake .4s ease;
         }
+
         .error-msg {
             background: rgba(239, 68, 68, .08);
             border: 1px solid rgba(239, 68, 68, .2);
@@ -189,8 +231,28 @@
             color: var(--c-danger);
             display: none;
         }
-        .error-msg.show { display: flex; align-items: center; gap: 8px; }
-        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+        .error-msg.show {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            25% {
+                transform: translateX(-6px)
+            }
+
+            75% {
+                transform: translateX(6px)
+            }
+        }
 
         .badge-required {
             display: inline-block;
@@ -202,6 +264,7 @@
             color: var(--c-danger);
             margin-left: 6px;
         }
+
         .badge-optional {
             display: inline-block;
             font-size: .7rem;
@@ -223,20 +286,27 @@
             font-size: .85rem;
             line-height: 1.6;
         }
+
         .guide-title {
             font-weight: 600;
             margin-bottom: 6px;
             color: var(--c-primary);
         }
+
         .guide ol {
             padding-left: 1.3em;
             margin: 0;
         }
-        .guide ol li { margin-bottom: 4px; }
+
+        .guide ol li {
+            margin-bottom: 4px;
+        }
+
         .guide a {
             color: var(--c-primary);
             text-decoration: underline;
         }
+
         .guide code {
             font-family: 'Fira Code', Consolas, monospace;
             font-size: .82em;
@@ -257,15 +327,17 @@
             word-break: break-all;
             position: relative;
         }
+
         .key-display .key-label {
             color: #89b4fa;
             font-weight: 600;
         }
+
         .copy-btn {
             position: absolute;
             top: 8px;
             right: 8px;
-            background: rgba(255,255,255,.1);
+            background: rgba(255, 255, 255, .1);
             border: none;
             color: #cdd6f4;
             padding: 4px 10px;
@@ -273,7 +345,10 @@
             cursor: pointer;
             font-size: .75rem;
         }
-        .copy-btn:hover { background: rgba(255,255,255,.2); }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, .2);
+        }
 
         /* ─── Buttons ─── */
         .actions {
@@ -282,6 +357,7 @@
             gap: 12px;
             margin-top: 24px;
         }
+
         .btn {
             padding: 10px 24px;
             border-radius: 8px;
@@ -295,33 +371,48 @@
             align-items: center;
             gap: 6px;
         }
+
         .btn-primary {
             background: var(--c-primary);
             color: #fff;
         }
-        .btn-primary:hover { background: var(--c-primary-hover); transform: translateY(-1px); }
+
+        .btn-primary:hover {
+            background: var(--c-primary-hover);
+            transform: translateY(-1px);
+        }
+
         .btn-primary:disabled {
             opacity: .5;
             cursor: not-allowed;
             transform: none;
         }
+
         .btn-outline {
             background: transparent;
             color: var(--c-text-2);
             border: 1px solid var(--c-border);
         }
-        .btn-outline:hover { background: var(--c-input-bg); }
+
+        .btn-outline:hover {
+            background: var(--c-input-bg);
+        }
+
         .btn-success {
             background: var(--c-success);
             color: #fff;
         }
-        .btn-success:hover { background: #059669; }
+
+        .btn-success:hover {
+            background: #059669;
+        }
 
         /* ─── Status Checks ─── */
         .check-list {
             list-style: none;
             padding: 0;
         }
+
         .check-list li {
             padding: 10px 0;
             border-bottom: 1px solid var(--c-border);
@@ -330,8 +421,16 @@
             gap: 10px;
             font-size: .9rem;
         }
-        .check-list li:last-child { border-bottom: none; }
-        .check-icon { font-size: 1.1rem; display: flex; align-items: center; }
+
+        .check-list li:last-child {
+            border-bottom: none;
+        }
+
+        .check-icon {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
 
         /* ─── Summary ─── */
         .summary-grid {
@@ -340,12 +439,14 @@
             gap: 10px;
             margin: 16px 0;
         }
+
         .summary-item {
             background: var(--c-input-bg);
             border: 1px solid var(--c-border);
             border-radius: 8px;
             padding: 12px;
         }
+
         .summary-item .label {
             font-size: .75rem;
             color: var(--c-text-2);
@@ -353,461 +454,540 @@
             text-transform: uppercase;
             margin-bottom: 4px;
         }
+
         .summary-item .value {
             font-size: .85rem;
             font-weight: 500;
             color: var(--c-text);
         }
-        .summary-item .value.ok { color: var(--c-success); }
-        .summary-item .value.missing { color: var(--c-warning); }
+
+        .summary-item .value.ok {
+            color: var(--c-success);
+        }
+
+        .summary-item .value.missing {
+            color: var(--c-warning);
+        }
 
         /* ─── Animations ─── */
-        .step-panel { display: none; animation: fadeIn .3s ease; }
-        .step-panel.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .step-panel {
+            display: none;
+            animation: fadeIn .3s ease;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
         .spinner {
             display: inline-block;
             width: 16px;
             height: 16px;
-            border: 2px solid rgba(255,255,255,.3);
+            border: 2px solid rgba(255, 255, 255, .3);
             border-top-color: #fff;
             border-radius: 50%;
             animation: spin .6s linear infinite;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
 
         /* ─── Responsive ─── */
         @media (max-width: 600px) {
-            body { padding: 20px 12px; }
-            .card { padding: 20px 16px; }
-            .summary-grid { grid-template-columns: 1fr; }
-            .actions { flex-direction: column; }
-            .btn { width: 100%; text-align: center; justify-content: center; }
+            body {
+                padding: 20px 12px;
+            }
+
+            .card {
+                padding: 20px 16px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<div class="wizard">
-    <!-- Header -->
-    <div class="header">
-        <h1><i data-icon="bell"></i> Renewal Reminder</h1>
-        <p>Setup Wizard — Cấu hình dự án trong vài phút</p>
-    </div>
-
-    <!-- Step Indicators -->
-    <div class="steps-bar" id="stepsBar"></div>
-
-    <!-- ==================== STEP 1: Welcome ==================== -->
-    <div class="step-panel" id="step-1">
-        <div class="card">
-            <h2><i data-icon="rocket"></i> Chào mừng!</h2>
-            <p class="subtitle">Kiểm tra hệ thống trước khi bắt đầu cấu hình.</p>
-
-            <ul class="check-list" id="prereqList">
-                <li><span class="check-icon"><i data-icon="loader"></i></span> Đang kiểm tra...</li>
-            </ul>
-
-            <div class="actions">
-                <div></div>
-                <button class="btn btn-primary" id="btnStep1Next" disabled>Tiếp tục <i data-icon="arrowRight"></i></button>
-            </div>
+    <div class="wizard">
+        <!-- Header -->
+        <div class="header">
+            <h1><i data-icon="bell"></i> Renewal Reminder</h1>
+            <p>Setup Wizard — Cấu hình dự án trong vài phút</p>
         </div>
-    </div>
 
-    <!-- ==================== STEP 2: Supabase ==================== -->
-    <div class="step-panel" id="step-2">
-        <div class="card">
-            <h2><i data-icon="database"></i> Cấu hình Supabase</h2>
-            <p class="subtitle">Database & Authentication — Bắt buộc</p>
+        <!-- Step Indicators -->
+        <div class="steps-bar" id="stepsBar"></div>
 
-            <div class="guide">
-                <div class="guide-title"><i data-icon="bookOpen"></i> Hướng dẫn lấy keys</div>
-                <ol>
-                    <li>Truy cập <a href="https://supabase.com" target="_blank">supabase.com</a> → đăng ký/đăng nhập</li>
-                    <li>Nhấn <strong>New Project</strong> → chọn Region: <strong>Singapore</strong> (gần VN nhất)</li>
-                    <li>Chờ ~2 phút khởi tạo → vào <strong>Settings → API</strong></li>
-                    <li>Copy <strong>Project URL</strong> → dán vào ô bên dưới</li>
-                    <li>Copy <strong>anon public</strong> key → dán vào <code>ANON_KEY</code></li>
-                    <li>Copy <strong>service_role</strong> key → dán vào <code>SERVICE_KEY</code></li>
-                    <li>Mở <strong>SQL Editor</strong> → paste toàn bộ nội dung file <code>supabase/schema.sql</code> → nhấn <strong>Run</strong></li>
-                    <li>Tạo tài khoản login: vào <strong>Authentication → Users → Add user</strong></li>
-                </ol>
-            </div>
+        <!-- ==================== STEP 1: Welcome ==================== -->
+        <div class="step-panel" id="step-1">
+            <div class="card">
+                <h2><i data-icon="rocket"></i> Chào mừng!</h2>
+                <p class="subtitle">Kiểm tra hệ thống trước khi bắt đầu cấu hình.</p>
 
-            <div class="form-group">
-                <label>Supabase URL <span class="badge-required">Bắt buộc</span></label>
-                <div class="hint">Dạng: https://xxxxxxxxxxxx.supabase.co</div>
-                <input type="url" id="supabaseUrl" placeholder="https://your-project.supabase.co">
-            </div>
+                <ul class="check-list" id="prereqList">
+                    <li><span class="check-icon"><i data-icon="loader"></i></span> Đang kiểm tra...</li>
+                </ul>
 
-            <div class="form-group">
-                <label>Anon Key <span class="badge-required">Bắt buộc</span></label>
-                <div class="hint">Public key cho frontend — bắt đầu bằng eyJ...</div>
-                <input type="text" id="supabaseAnonKey" placeholder="eyJhbGciOiJIUzI1NiIs...">
-            </div>
-
-            <div class="form-group">
-                <label>Service Role Key <span class="badge-required">Bắt buộc</span></label>
-                <div class="hint"><i data-icon="triangleAlert" style="color:var(--c-warning)"></i> Private key cho backend — KHÔNG expose ra frontend</div>
-                <input type="password" id="supabaseServiceKey" placeholder="eyJhbGciOiJIUzI1NiIs...">
-            </div>
-
-            <div class="error-msg" id="step2Error"><i data-icon="triangleAlert"></i> <span>Vui lòng điền đầy đủ các trường bắt buộc</span></div>
-
-            <div class="actions">
-                <button class="btn btn-outline" onclick="goToStep(1)"><i data-icon="arrowLeft"></i> Quay lại</button>
-                <button class="btn btn-primary" onclick="validateStep2()">Tiếp tục <i data-icon="arrowRight"></i></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== STEP 3: VAPID Keys ==================== -->
-    <div class="step-panel" id="step-3">
-        <div class="card">
-            <h2><i data-icon="keyRound"></i> VAPID Keys — Web Push</h2>
-            <p class="subtitle">Tự động tạo key cho tính năng Push Notification</p>
-
-            <div class="guide">
-                <div class="guide-title"><i data-icon="bookOpen"></i> VAPID là gì?</div>
-                <p>VAPID (Voluntary Application Server Identification) là giao thức giúp server xác minh danh tính khi gửi Push Notification. Keys được tạo tự động — bạn không cần làm gì thêm.</p>
-            </div>
-
-            <div id="vapidStatus">
-                <button class="btn btn-primary" id="btnGenVapid" onclick="generateVapid()"><i data-icon="keyRound"></i> Tạo VAPID Keys</button>
-            </div>
-
-            <div id="vapidResult" style="display:none;">
-                <div class="key-display">
-                    <span class="key-label">Public Key:</span><br>
-                    <span id="vapidPublic"></span>
+                <div class="actions">
+                    <div></div>
+                    <button class="btn btn-primary" id="btnStep1Next" disabled>Tiếp tục <i
+                            data-icon="arrowRight"></i></button>
                 </div>
-                <div class="key-display">
-                    <span class="key-label">Private Key:</span><br>
-                    <span id="vapidPrivate"></span>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 2: Supabase ==================== -->
+        <div class="step-panel" id="step-2">
+            <div class="card">
+                <h2><i data-icon="database"></i> Cấu hình Supabase</h2>
+                <p class="subtitle">Database & Authentication — Bắt buộc</p>
+
+                <div class="guide">
+                    <div class="guide-title"><i data-icon="bookOpen"></i> Hướng dẫn lấy keys</div>
+                    <ol>
+                        <li>Truy cập <a href="https://supabase.com" target="_blank">supabase.com</a> → đăng ký/đăng nhập
+                        </li>
+                        <li>Nhấn <strong>New Project</strong> → chọn Region: <strong>Singapore</strong> (gần VN nhất)
+                        </li>
+                        <li>Chờ ~2 phút khởi tạo → tại trang <strong>Home</strong> (chính giữa màn hình), copy
+                            <strong>Project URL</strong> ngay dưới tên dự án → dán vào ô bên dưới
+                        </li>
+                        <li>Vào mục <strong>Project Settings</strong> (bánh răng ở menu trái) → <strong>API
+                                Keys</strong> → chọn tab <strong>Legacy anon, service_role API keys</strong>
+                        </li>
+                        <li>Copy <strong>anon public</strong> key → dán vào <code>ANON_KEY</code></li>
+                        <li>Copy <strong>service_role</strong> key → dán vào <code>SERVICE_KEY</code></li>
+                        <li>Mở <strong>SQL Editor</strong> (biểu tượng <code>&gt;_</code> ở menu trái) → bấm <strong>New
+                                Query</strong> → paste toàn bộ nội dung file
+                            <code>supabase/schema.sql</code> → nhấn <strong>Run</strong>
+                            <br><em style="color:var(--c-danger);font-size:.82rem;">⚠ Bước này BẮT BUỘC — tạo database
+                                trước khi sử dụng app</em>
+                        </li>
+                        <li>Tạo tài khoản login: vào <strong>Authentication → Users → Add user</strong> → nhập
+                            Email + Password</li>
+                    </ol>
                 </div>
-                <p id="vapidSavedMsg" style="color:var(--c-success);font-size:.85rem;margin-top:10px;display:flex;align-items:center;gap:6px;"></p>
-            </div>
 
-            <div class="actions">
-                <button class="btn btn-outline" onclick="goToStep(2)"><i data-icon="arrowLeft"></i> Quay lại</button>
-                <button class="btn btn-primary" onclick="goToStep(4)">Tiếp tục <i data-icon="arrowRight"></i></button>
+                <div class="form-group">
+                    <label>Supabase URL <span class="badge-required">Bắt buộc</span></label>
+                    <div class="hint">Dạng: https://xxxxxxxxxxxx.supabase.co</div>
+                    <input type="url" id="supabaseUrl" placeholder="https://your-project.supabase.co">
+                </div>
+
+                <div class="form-group">
+                    <label>Anon Key <span class="badge-required">Bắt buộc</span></label>
+                    <div class="hint">Public key cho frontend — bắt đầu bằng eyJ...</div>
+                    <input type="text" id="supabaseAnonKey" placeholder="eyJhbGciOiJIUzI1NiIs...">
+                </div>
+
+                <div class="form-group">
+                    <label>Service Role Key <span class="badge-required">Bắt buộc</span></label>
+                    <div class="hint"><i data-icon="triangleAlert" style="color:var(--c-warning)"></i> Private key cho
+                        backend — KHÔNG expose ra frontend</div>
+                    <input type="password" id="supabaseServiceKey" placeholder="eyJhbGciOiJIUzI1NiIs...">
+                </div>
+
+                <div class="error-msg" id="step2Error"><i data-icon="triangleAlert"></i> <span>Vui lòng điền đầy đủ các
+                        trường bắt buộc</span></div>
+
+                <div class="actions">
+                    <button class="btn btn-outline" onclick="goToStep(1)"><i data-icon="arrowLeft"></i> Quay
+                        lại</button>
+                    <button class="btn btn-primary" onclick="validateStep2()">Tiếp tục <i
+                            data-icon="arrowRight"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 3: VAPID Keys ==================== -->
+        <div class="step-panel" id="step-3">
+            <div class="card">
+                <h2><i data-icon="keyRound"></i> VAPID Keys — Web Push</h2>
+                <p class="subtitle">Tự động tạo key cho tính năng Push Notification</p>
+
+                <div class="guide">
+                    <div class="guide-title"><i data-icon="bookOpen"></i> VAPID là gì?</div>
+                    <p>VAPID (Voluntary Application Server Identification) là giao thức giúp server xác minh danh tính
+                        khi gửi Push Notification. Keys được tạo tự động — bạn không cần làm gì thêm.</p>
+                </div>
+
+                <div id="vapidStatus">
+                    <button class="btn btn-primary" id="btnGenVapid" onclick="generateVapid()"><i
+                            data-icon="keyRound"></i> Tạo VAPID Keys</button>
+                </div>
+
+                <div id="vapidResult" style="display:none;">
+                    <div class="key-display">
+                        <span class="key-label">Public Key:</span><br>
+                        <span id="vapidPublic"></span>
+                    </div>
+                    <div class="key-display">
+                        <span class="key-label">Private Key:</span><br>
+                        <span id="vapidPrivate"></span>
+                    </div>
+                    <p id="vapidSavedMsg"
+                        style="color:var(--c-success);font-size:.85rem;margin-top:10px;display:flex;align-items:center;gap:6px;">
+                    </p>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-outline" onclick="goToStep(2)"><i data-icon="arrowLeft"></i> Quay
+                        lại</button>
+                    <button class="btn btn-primary" onclick="goToStep(4)">Tiếp tục <i
+                            data-icon="arrowRight"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 4: Telegram ==================== -->
+        <div class="step-panel" id="step-4">
+            <div class="card">
+                <h2><i data-icon="bot"></i> Telegram Bot</h2>
+                <p class="subtitle">Nhận thông báo gia hạn qua Telegram — Tùy chọn</p>
+
+                <div class="guide">
+                    <div class="guide-title"><i data-icon="bookOpen"></i> Hướng dẫn tạo Telegram Bot</div>
+                    <ol>
+                        <li>Mở Telegram → tìm <strong>@BotFather</strong> → gõ <code>/newbot</code></li>
+                        <li>Đặt tên bot (VD: Renewal Alert) → username phải kết thúc bằng <code>bot</code></li>
+                        <li>Copy <strong>Bot Token</strong> (dạng: <code>123456789:ABC-DEF1234...</code>)</li>
+                        <li>Gửi 1 tin nhắn bất kỳ cho bot (VD: "Hello")</li>
+                        <li>Truy cập: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code></li>
+                        <li>Tìm trường <code>"chat": {"id": -100...}</code> — đây là <strong>Chat ID</strong></li>
+                    </ol>
+                </div>
+
+                <div class="form-group">
+                    <label>Bot Token <span class="badge-optional">Tùy chọn</span></label>
+                    <input type="text" id="telegramToken" placeholder="123456789:ABC-DEF1234ghIkl-zyx57W2v1u123ew11">
+                </div>
+
+                <div class="form-group">
+                    <label>Chat ID <span class="badge-optional">Tùy chọn</span></label>
+                    <input type="text" id="telegramChatId" placeholder="-100123456789">
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-outline" onclick="goToStep(3)"><i data-icon="arrowLeft"></i> Quay
+                        lại</button>
+                    <button class="btn btn-primary" onclick="goToStep(5)">Tiếp tục <i
+                            data-icon="arrowRight"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 5: SMTP ==================== -->
+        <div class="step-panel" id="step-5">
+            <div class="card">
+                <h2><i data-icon="mail"></i> Gmail SMTP</h2>
+                <p class="subtitle">Email cảnh báo đăng nhập thiết bị lạ — Tùy chọn</p>
+
+                <div class="guide">
+                    <div class="guide-title"><i data-icon="bookOpen"></i> Hướng dẫn lấy Gmail App Password</div>
+                    <ol>
+                        <li>Vào <a href="https://myaccount.google.com/security" target="_blank">Google Account →
+                                Security</a></li>
+                        <li>Bật <strong>2-Step Verification</strong> trước (bắt buộc)</li>
+                        <li>Vào <strong>App Passwords</strong> → tạo mới (tên: "Renewal Reminder")</li>
+                        <li>Copy <strong>16 ký tự</strong> (VD: <code>abcd efgh ijkl mnop</code>)</li>
+                    </ol>
+                    <p style="margin-top:8px;display:flex;align-items:center;gap:4px;"><i data-icon="triangleAlert"
+                            style="color:var(--c-warning);flex-shrink:0"></i> <strong>Không dùng mật khẩu Gmail
+                            gốc</strong> — luôn dùng App Password.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Gmail Address <span class="badge-optional">Tùy chọn</span></label>
+                    <input type="email" id="smtpUser" placeholder="admin@gmail.com">
+                </div>
+
+                <div class="form-group">
+                    <label>App Password <span class="badge-optional">Tùy chọn</span></label>
+                    <div class="hint">16 ký tự từ Google App Passwords</div>
+                    <input type="password" id="smtpPass" placeholder="xxxx xxxx xxxx xxxx">
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-outline" onclick="goToStep(4)"><i data-icon="arrowLeft"></i> Quay
+                        lại</button>
+                    <button class="btn btn-primary" onclick="goToStep(6)">Tiếp tục <i
+                            data-icon="arrowRight"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 6: Summary ==================== -->
+        <div class="step-panel" id="step-6">
+            <div class="card">
+                <h2><i data-icon="award"></i> Tổng kết</h2>
+                <p class="subtitle">Kiểm tra lại cấu hình trước khi lưu</p>
+
+                <div class="summary-grid" id="summaryGrid"></div>
+
+                <div id="saveStatus"></div>
+                <div class="error-msg" id="saveError"><i data-icon="triangleAlert"></i> <span>Chưa điền đủ thông tin
+                        Supabase (bắt buộc). Quay lại Bước 2 để hoàn tất.</span></div>
+
+                <div class="actions">
+                    <button class="btn btn-outline" onclick="goToStep(5)"><i data-icon="arrowLeft"></i> Quay
+                        lại</button>
+                    <button class="btn btn-success" id="btnSave" onclick="validateAndSave()"><i data-icon="save"></i>
+                        Lưu cấu hình & Hoàn tất</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- ==================== STEP 4: Telegram ==================== -->
-    <div class="step-panel" id="step-4">
-        <div class="card">
-            <h2><i data-icon="bot"></i> Telegram Bot</h2>
-            <p class="subtitle">Nhận thông báo gia hạn qua Telegram — Tùy chọn</p>
+    <script>
+        // ─── Lucide SVG Icons ────────────────────────────────────
 
-            <div class="guide">
-                <div class="guide-title"><i data-icon="bookOpen"></i> Hướng dẫn tạo Telegram Bot</div>
-                <ol>
-                    <li>Mở Telegram → tìm <strong>@BotFather</strong> → gõ <code>/newbot</code></li>
-                    <li>Đặt tên bot (VD: Renewal Alert) → username phải kết thúc bằng <code>bot</code></li>
-                    <li>Copy <strong>Bot Token</strong> (dạng: <code>123456789:ABC-DEF1234...</code>)</li>
-                    <li>Gửi 1 tin nhắn bất kỳ cho bot (VD: "Hello")</li>
-                    <li>Truy cập: <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code></li>
-                    <li>Tìm trường <code>"chat": {"id": -100...}</code> — đây là <strong>Chat ID</strong></li>
-                </ol>
-            </div>
+        const _svg = d => `<svg class="lucide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
-            <div class="form-group">
-                <label>Bot Token <span class="badge-optional">Tùy chọn</span></label>
-                <input type="text" id="telegramToken" placeholder="123456789:ABC-DEF1234ghIkl-zyx57W2v1u123ew11">
-            </div>
+        const IC = {
+            bell: _svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+            rocket: _svg('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>'),
+            database: _svg('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'),
+            bookOpen: _svg('<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'),
+            keyRound: _svg('<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>'),
+            bot: _svg('<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>'),
+            mail: _svg('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'),
+            award: _svg('<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>'),
+            save: _svg('<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'),
+            refreshCw: _svg('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>'),
+            circleCheck: _svg('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+            circleX: _svg('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>'),
+            triangleAlert: _svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+            filePen: _svg('<path d="M12 22h6a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v10"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10.4 21.9a2 2 0 1 1-3.8-1.2l1.4-4.4 4.5-1.1-1 4.4a2 2 0 0 1-1.1 1.3"/>'),
+            loader: _svg('<path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>'),
+            arrowLeft: _svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>'),
+            arrowRight: _svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'),
+        };
 
-            <div class="form-group">
-                <label>Chat ID <span class="badge-optional">Tùy chọn</span></label>
-                <input type="text" id="telegramChatId" placeholder="-100123456789">
-            </div>
-
-            <div class="actions">
-                <button class="btn btn-outline" onclick="goToStep(3)"><i data-icon="arrowLeft"></i> Quay lại</button>
-                <button class="btn btn-primary" onclick="goToStep(5)">Tiếp tục <i data-icon="arrowRight"></i></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== STEP 5: SMTP ==================== -->
-    <div class="step-panel" id="step-5">
-        <div class="card">
-            <h2><i data-icon="mail"></i> Gmail SMTP</h2>
-            <p class="subtitle">Email cảnh báo đăng nhập thiết bị lạ — Tùy chọn</p>
-
-            <div class="guide">
-                <div class="guide-title"><i data-icon="bookOpen"></i> Hướng dẫn lấy Gmail App Password</div>
-                <ol>
-                    <li>Vào <a href="https://myaccount.google.com/security" target="_blank">Google Account → Security</a></li>
-                    <li>Bật <strong>2-Step Verification</strong> trước (bắt buộc)</li>
-                    <li>Vào <strong>App Passwords</strong> → tạo mới (tên: "Renewal Reminder")</li>
-                    <li>Copy <strong>16 ký tự</strong> (VD: <code>abcd efgh ijkl mnop</code>)</li>
-                </ol>
-                <p style="margin-top:8px;display:flex;align-items:center;gap:4px;"><i data-icon="triangleAlert" style="color:var(--c-warning);flex-shrink:0"></i> <strong>Không dùng mật khẩu Gmail gốc</strong> — luôn dùng App Password.</p>
-            </div>
-
-            <div class="form-group">
-                <label>Gmail Address <span class="badge-optional">Tùy chọn</span></label>
-                <input type="email" id="smtpUser" placeholder="admin@gmail.com">
-            </div>
-
-            <div class="form-group">
-                <label>App Password <span class="badge-optional">Tùy chọn</span></label>
-                <div class="hint">16 ký tự từ Google App Passwords</div>
-                <input type="password" id="smtpPass" placeholder="xxxx xxxx xxxx xxxx">
-            </div>
-
-            <div class="actions">
-                <button class="btn btn-outline" onclick="goToStep(4)"><i data-icon="arrowLeft"></i> Quay lại</button>
-                <button class="btn btn-primary" onclick="goToStep(6)">Tiếp tục <i data-icon="arrowRight"></i></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== STEP 6: Summary ==================== -->
-    <div class="step-panel" id="step-6">
-        <div class="card">
-            <h2><i data-icon="award"></i> Tổng kết</h2>
-            <p class="subtitle">Kiểm tra lại cấu hình trước khi lưu</p>
-
-            <div class="summary-grid" id="summaryGrid"></div>
-
-            <div id="saveStatus"></div>
-            <div class="error-msg" id="saveError"><i data-icon="triangleAlert"></i> <span>Chưa điền đủ thông tin Supabase (bắt buộc). Quay lại Bước 2 để hoàn tất.</span></div>
-
-            <div class="actions">
-                <button class="btn btn-outline" onclick="goToStep(5)"><i data-icon="arrowLeft"></i> Quay lại</button>
-                <button class="btn btn-success" id="btnSave" onclick="validateAndSave()"><i data-icon="save"></i> Lưu cấu hình & Hoàn tất</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-    // ─── Lucide SVG Icons ────────────────────────────────────
-
-    const _svg = d => `<svg class="lucide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-
-    const IC = {
-        bell:          _svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
-        rocket:        _svg('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>'),
-        database:      _svg('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'),
-        bookOpen:      _svg('<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'),
-        keyRound:      _svg('<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>'),
-        bot:           _svg('<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>'),
-        mail:          _svg('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'),
-        award:         _svg('<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>'),
-        save:          _svg('<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'),
-        refreshCw:     _svg('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>'),
-        circleCheck:   _svg('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
-        circleX:       _svg('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>'),
-        triangleAlert: _svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
-        filePen:       _svg('<path d="M12 22h6a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v10"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10.4 21.9a2 2 0 1 1-3.8-1.2l1.4-4.4 4.5-1.1-1 4.4a2 2 0 0 1-1.1 1.3"/>'),
-        loader:        _svg('<path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>'),
-        arrowLeft:     _svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>'),
-        arrowRight:    _svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'),
-    };
-
-    // Hydrate all data-icon placeholders in static HTML
-    document.querySelectorAll('[data-icon]').forEach(el => {
-        const name = el.dataset.icon;
-        if (IC[name]) el.outerHTML = IC[name];
-    });
-
-    // ─── Constants ───────────────────────────────────────────
-
-    const TOTAL_STEPS = 6;
-    let currentStep = 1;
-
-    // ─── Step Navigation ─────────────────────────────────────
-
-    function buildStepsBar() {
-        const bar = document.getElementById('stepsBar');
-        bar.innerHTML = '';
-        for (let i = 1; i <= TOTAL_STEPS; i++) {
-            if (i > 1) {
-                const conn = document.createElement('div');
-                conn.className = 'step-connector' + (i <= currentStep ? ' done' : '');
-                bar.appendChild(conn);
-            }
-            const dot = document.createElement('div');
-            dot.className = 'step-dot';
-            dot.textContent = i;
-            if (i < currentStep) dot.classList.add('done');
-            if (i === currentStep) dot.classList.add('active');
-            dot.onclick = () => { if (i <= currentStep) goToStep(i); };
-            bar.appendChild(dot);
-        }
-    }
-
-    function goToStep(n) {
-        // Save current form data before moving to step 6
-        if (n === 6) buildSummary();
-
-        currentStep = n;
-        document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
-        document.getElementById(`step-${n}`).classList.add('active');
-        buildStepsBar();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ─── Validation ──────────────────────────────────────────
-
-    const REQUIRED_FIELDS = [
-        { id: 'supabaseUrl', label: 'Supabase URL' },
-        { id: 'supabaseAnonKey', label: 'Anon Key' },
-        { id: 'supabaseServiceKey', label: 'Service Role Key' },
-    ];
-
-    function validateStep2() {
-        const missing = [];
-        REQUIRED_FIELDS.forEach(f => {
-            const input = document.getElementById(f.id);
-            if (!input.value.trim()) {
-                input.classList.add('error');
-                missing.push(f.label);
-            } else {
-                input.classList.remove('error');
-            }
+        // Hydrate all data-icon placeholders in static HTML
+        document.querySelectorAll('[data-icon]').forEach(el => {
+            const name = el.dataset.icon;
+            if (IC[name]) el.outerHTML = IC[name];
         });
 
-        const errEl = document.getElementById('step2Error');
-        if (missing.length > 0) {
-            errEl.querySelector('span').textContent =
-                `Vui lòng điền: ${missing.join(', ')}`;
-            errEl.classList.add('show');
-            return;
-        }
-        errEl.classList.remove('show');
-        goToStep(3);
-    }
+        // ─── Constants ───────────────────────────────────────────
 
-    function validateAndSave() {
-        const missing = REQUIRED_FIELDS.filter(f =>
-            !document.getElementById(f.id).value.trim()
-        );
-        const errEl = document.getElementById('saveError');
-        if (missing.length > 0) {
-            errEl.querySelector('span').textContent =
-                `Chưa điền: ${missing.map(f => f.label).join(', ')}. Quay lại Bước 2 để hoàn tất.`;
-            errEl.classList.add('show');
-            return;
-        }
-        errEl.classList.remove('show');
-        saveAll();
-    }
+        const TOTAL_STEPS = 6;
+        let currentStep = 1;
 
-    // Clear error state on input
-    document.addEventListener('DOMContentLoaded', () => {
-        REQUIRED_FIELDS.forEach(f => {
-            document.getElementById(f.id).addEventListener('input', function() {
-                this.classList.remove('error');
+        // ─── Step Navigation ─────────────────────────────────────
+
+        function buildStepsBar() {
+            const bar = document.getElementById('stepsBar');
+            bar.innerHTML = '';
+            for (let i = 1; i <= TOTAL_STEPS; i++) {
+                if (i > 1) {
+                    const conn = document.createElement('div');
+                    conn.className = 'step-connector' + (i <= currentStep ? ' done' : '');
+                    bar.appendChild(conn);
+                }
+                const dot = document.createElement('div');
+                dot.className = 'step-dot';
+                dot.textContent = i;
+                if (i < currentStep) dot.classList.add('done');
+                if (i === currentStep) dot.classList.add('active');
+                dot.onclick = () => { if (i <= currentStep) goToStep(i); };
+                bar.appendChild(dot);
+            }
+        }
+
+        function goToStep(n) {
+            // Save current form data before moving to step 6
+            if (n === 6) buildSummary();
+
+            currentStep = n;
+            document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`step-${n}`).classList.add('active');
+            buildStepsBar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ─── Validation ──────────────────────────────────────────
+
+        const REQUIRED_FIELDS = [
+            { id: 'supabaseUrl', label: 'Supabase URL' },
+            { id: 'supabaseAnonKey', label: 'Anon Key' },
+            { id: 'supabaseServiceKey', label: 'Service Role Key' },
+        ];
+
+        function validateStep2() {
+            const missing = [];
+            REQUIRED_FIELDS.forEach(f => {
+                const input = document.getElementById(f.id);
+                if (!input.value.trim()) {
+                    input.classList.add('error');
+                    missing.push(f.label);
+                } else {
+                    input.classList.remove('error');
+                }
+            });
+
+            const errEl = document.getElementById('step2Error');
+            if (missing.length > 0) {
+                errEl.querySelector('span').textContent =
+                    `Vui lòng điền: ${missing.join(', ')}`;
+                errEl.classList.add('show');
+                return;
+            }
+            errEl.classList.remove('show');
+            goToStep(3);
+        }
+
+        function validateAndSave() {
+            const missing = REQUIRED_FIELDS.filter(f =>
+                !document.getElementById(f.id).value.trim()
+            );
+            const errEl = document.getElementById('saveError');
+            if (missing.length > 0) {
+                errEl.querySelector('span').textContent =
+                    `Chưa điền: ${missing.map(f => f.label).join(', ')}. Quay lại Bước 2 để hoàn tất.`;
+                errEl.classList.add('show');
+                return;
+            }
+            errEl.classList.remove('show');
+            saveAll();
+        }
+
+        // Clear error state on input
+        document.addEventListener('DOMContentLoaded', () => {
+            REQUIRED_FIELDS.forEach(f => {
+                document.getElementById(f.id).addEventListener('input', function () {
+                    this.classList.remove('error');
+                });
             });
         });
-    });
 
-    // ─── Step 1: Prerequisites ───────────────────────────────
+        // ─── Step 1: Prerequisites ───────────────────────────────
 
-    async function checkPrereqs() {
-        try {
-            const res = await fetch('/api/prereqs');
-            const data = await res.json();
-            const list = document.getElementById('prereqList');
-            list.innerHTML = `
+        async function checkPrereqs() {
+            try {
+                const res = await fetch('/api/prereqs');
+                const data = await res.json();
+                const list = document.getElementById('prereqList');
+                list.innerHTML = `
                 <li><span class="check-icon">${IC.circleCheck}</span> Node.js ${data.nodeVersion}</li>
                 <li><span class="check-icon">${IC.circleCheck}</span> npm ${data.npmVersion}</li>
                 <li><span class="check-icon">${data.hasNodeModules ? IC.circleCheck : IC.circleX}</span> Dependencies ${data.hasNodeModules ? 'installed' : 'missing'}</li>
                 <li><span class="check-icon">${data.hasSchema ? IC.circleCheck : IC.triangleAlert}</span> Schema file ${data.hasSchema ? 'found' : 'not found'}</li>
                 <li><span class="check-icon">${data.hasEnv ? IC.circleCheck : IC.filePen}</span> .env ${data.hasEnv ? 'exists' : 'will be created'}</li>
             `;
-            document.getElementById('btnStep1Next').disabled = false;
-            document.getElementById('btnStep1Next').onclick = () => goToStep(2);
-        } catch {
-            document.getElementById('prereqList').innerHTML =
-                `<li><span class="check-icon">${IC.circleX}</span> Không thể kết nối server. Đảm bảo setup-server đang chạy.</li>`;
-        }
-    }
-
-    // ─── Load existing env values ────────────────────────────
-
-    async function loadEnvValues() {
-        try {
-            const res = await fetch('/api/env');
-            const data = await res.json();
-            if (!data.success) return;
-            const v = data.values;
-
-            if (v.VITE_SUPABASE_URL) document.getElementById('supabaseUrl').value = v.VITE_SUPABASE_URL;
-            if (v.VITE_SUPABASE_ANON_KEY) document.getElementById('supabaseAnonKey').value = v.VITE_SUPABASE_ANON_KEY;
-            if (v.SUPABASE_SERVICE_KEY) document.getElementById('supabaseServiceKey').value = v.SUPABASE_SERVICE_KEY;
-            if (v.TELEGRAM_BOT_TOKEN) document.getElementById('telegramToken').value = v.TELEGRAM_BOT_TOKEN;
-            if (v.TELEGRAM_CHAT_ID) document.getElementById('telegramChatId').value = v.TELEGRAM_CHAT_ID;
-            if (v.SMTP_USER) document.getElementById('smtpUser').value = v.SMTP_USER;
-            if (v.SMTP_PASS) document.getElementById('smtpPass').value = v.SMTP_PASS;
-
-            // Show VAPID if already generated
-            if (v.VITE_VAPID_PUBLIC_KEY && v.VITE_VAPID_PUBLIC_KEY !== 'your-public-key') {
-                document.getElementById('vapidPublic').textContent = v.VITE_VAPID_PUBLIC_KEY;
-                document.getElementById('vapidPrivate').textContent = v.VAPID_PRIVATE_KEY || '';
-                document.getElementById('vapidResult').style.display = 'block';
-                document.getElementById('btnGenVapid').innerHTML = `${IC.refreshCw} Tạo lại VAPID Keys`;
-                document.getElementById('vapidSavedMsg').innerHTML = `${IC.circleCheck} Đã tự động lưu vào file .env`;
+                document.getElementById('btnStep1Next').disabled = false;
+                document.getElementById('btnStep1Next').onclick = () => goToStep(2);
+            } catch {
+                document.getElementById('prereqList').innerHTML =
+                    `<li><span class="check-icon">${IC.circleX}</span> Không thể kết nối server. Đảm bảo setup-server đang chạy.</li>`;
             }
+        }
 
-            // Mark filled inputs
-            document.querySelectorAll('input').forEach(input => {
-                if (input.value) input.classList.add('filled');
-                input.addEventListener('input', function() {
-                    this.classList.toggle('filled', !!this.value);
+        // ─── Load existing env values ────────────────────────────
+
+        async function loadEnvValues() {
+            try {
+                const res = await fetch('/api/env');
+                const data = await res.json();
+                if (!data.success) return;
+                const v = data.values;
+
+                if (v.VITE_SUPABASE_URL) document.getElementById('supabaseUrl').value = v.VITE_SUPABASE_URL;
+                if (v.VITE_SUPABASE_ANON_KEY) document.getElementById('supabaseAnonKey').value = v.VITE_SUPABASE_ANON_KEY;
+                if (v.SUPABASE_SERVICE_KEY) document.getElementById('supabaseServiceKey').value = v.SUPABASE_SERVICE_KEY;
+                if (v.TELEGRAM_BOT_TOKEN) document.getElementById('telegramToken').value = v.TELEGRAM_BOT_TOKEN;
+                if (v.TELEGRAM_CHAT_ID) document.getElementById('telegramChatId').value = v.TELEGRAM_CHAT_ID;
+                if (v.SMTP_USER) document.getElementById('smtpUser').value = v.SMTP_USER;
+                if (v.SMTP_PASS) document.getElementById('smtpPass').value = v.SMTP_PASS;
+
+                // Show VAPID if already generated
+                if (v.VITE_VAPID_PUBLIC_KEY && v.VITE_VAPID_PUBLIC_KEY !== 'your-public-key') {
+                    document.getElementById('vapidPublic').textContent = v.VITE_VAPID_PUBLIC_KEY;
+                    document.getElementById('vapidPrivate').textContent = v.VAPID_PRIVATE_KEY || '';
+                    document.getElementById('vapidResult').style.display = 'block';
+                    document.getElementById('btnGenVapid').innerHTML = `${IC.refreshCw} Tạo lại VAPID Keys`;
+                    document.getElementById('vapidSavedMsg').innerHTML = `${IC.circleCheck} Đã tự động lưu vào file .env`;
+                }
+
+                // Mark filled inputs
+                document.querySelectorAll('input').forEach(input => {
+                    if (input.value) input.classList.add('filled');
+                    input.addEventListener('input', function () {
+                        this.classList.toggle('filled', !!this.value);
+                    });
                 });
-            });
-        } catch { /* ok */ }
-    }
-
-    // ─── Step 3: VAPID ───────────────────────────────────────
-
-    async function generateVapid() {
-        const btn = document.getElementById('btnGenVapid');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner"></span> Đang tạo...';
-
-        try {
-            const res = await fetch('/api/vapid');
-            const data = await res.json();
-            if (data.success) {
-                document.getElementById('vapidPublic').textContent = data.publicKey;
-                document.getElementById('vapidPrivate').textContent = data.privateKey;
-                document.getElementById('vapidResult').style.display = 'block';
-                document.getElementById('vapidSavedMsg').innerHTML = `${IC.circleCheck} Đã tự động lưu vào file .env`;
-                btn.innerHTML = `${IC.refreshCw} Tạo lại VAPID Keys`;
-            } else {
-                btn.innerHTML = `${IC.circleX} Lỗi — thử lại`;
-            }
-        } catch {
-            btn.innerHTML = `${IC.circleX} Lỗi kết nối server`;
+            } catch { /* ok */ }
         }
-        btn.disabled = false;
-    }
 
-    // ─── Step 6: Summary ─────────────────────────────────────
+        // ─── Step 3: VAPID ───────────────────────────────────────
 
-    const OK_MARK = `${IC.circleCheck}`;
+        async function generateVapid() {
+            const btn = document.getElementById('btnGenVapid');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Đang tạo...';
 
-    function buildSummary() {
-        const items = [
-            { label: 'Supabase URL', value: document.getElementById('supabaseUrl').value },
-            { label: 'Anon Key', value: document.getElementById('supabaseAnonKey').value ? `${OK_MARK} Đã điền` : '' },
-            { label: 'Service Key', value: document.getElementById('supabaseServiceKey').value ? `${OK_MARK} Đã điền` : '' },
-            { label: 'VAPID Keys', value: document.getElementById('vapidPublic').textContent ? `${OK_MARK} Đã tạo` : '' },
-            { label: 'Telegram', value: document.getElementById('telegramToken').value ? `${OK_MARK} Đã cấu hình` : 'Bỏ qua' },
-            { label: 'Gmail SMTP', value: document.getElementById('smtpUser').value ? `${OK_MARK} Đã cấu hình` : 'Bỏ qua' },
-        ];
+            try {
+                const res = await fetch('/api/vapid');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('vapidPublic').textContent = data.publicKey;
+                    document.getElementById('vapidPrivate').textContent = data.privateKey;
+                    document.getElementById('vapidResult').style.display = 'block';
+                    document.getElementById('vapidSavedMsg').innerHTML = `${IC.circleCheck} Đã tự động lưu vào file .env`;
+                    btn.innerHTML = `${IC.refreshCw} Tạo lại VAPID Keys`;
+                } else {
+                    btn.innerHTML = `${IC.circleX} Lỗi — thử lại`;
+                }
+            } catch {
+                btn.innerHTML = `${IC.circleX} Lỗi kết nối server`;
+            }
+            btn.disabled = false;
+        }
 
-        const grid = document.getElementById('summaryGrid');
-        grid.innerHTML = items.map(item => `
+        // ─── Step 6: Summary ─────────────────────────────────────
+
+        const OK_MARK = `${IC.circleCheck}`;
+
+        function buildSummary() {
+            const items = [
+                { label: 'Supabase URL', value: document.getElementById('supabaseUrl').value },
+                { label: 'Anon Key', value: document.getElementById('supabaseAnonKey').value ? `${OK_MARK} Đã điền` : '' },
+                { label: 'Service Key', value: document.getElementById('supabaseServiceKey').value ? `${OK_MARK} Đã điền` : '' },
+                { label: 'VAPID Keys', value: document.getElementById('vapidPublic').textContent ? `${OK_MARK} Đã tạo` : '' },
+                { label: 'Telegram', value: document.getElementById('telegramToken').value ? `${OK_MARK} Đã cấu hình` : 'Bỏ qua' },
+                { label: 'Gmail SMTP', value: document.getElementById('smtpUser').value ? `${OK_MARK} Đã cấu hình` : 'Bỏ qua' },
+            ];
+
+            const grid = document.getElementById('summaryGrid');
+            grid.innerHTML = items.map(item => `
             <div class="summary-item">
                 <div class="label">${item.label}</div>
                 <div class="value ${item.value && item.value.includes('lucide') ? 'ok' : item.value ? '' : 'missing'}">
@@ -815,79 +995,80 @@
                 </div>
             </div>
         `).join('');
-    }
-
-    // ─── Save All ────────────────────────────────────────────
-
-    async function saveAll() {
-        const btn = document.getElementById('btnSave');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner"></span> Đang lưu...';
-
-        const data = {};
-        const url = document.getElementById('supabaseUrl').value;
-        if (url) {
-            data.VITE_SUPABASE_URL = url;
-            data.SUPABASE_URL = url;
         }
 
-        const anonKey = document.getElementById('supabaseAnonKey').value;
-        if (anonKey) data.VITE_SUPABASE_ANON_KEY = anonKey;
+        // ─── Save All ────────────────────────────────────────────
 
-        const serviceKey = document.getElementById('supabaseServiceKey').value;
-        if (serviceKey) data.SUPABASE_SERVICE_KEY = serviceKey;
+        async function saveAll() {
+            const btn = document.getElementById('btnSave');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Đang lưu...';
 
-        const tgToken = document.getElementById('telegramToken').value;
-        if (tgToken) data.TELEGRAM_BOT_TOKEN = tgToken;
+            const data = {};
+            const url = document.getElementById('supabaseUrl').value;
+            if (url) {
+                data.VITE_SUPABASE_URL = url;
+                data.SUPABASE_URL = url;
+            }
 
-        const tgChat = document.getElementById('telegramChatId').value;
-        if (tgChat) data.TELEGRAM_CHAT_ID = tgChat;
+            const anonKey = document.getElementById('supabaseAnonKey').value;
+            if (anonKey) data.VITE_SUPABASE_ANON_KEY = anonKey;
 
-        const smtpUser = document.getElementById('smtpUser').value;
-        if (smtpUser) data.SMTP_USER = smtpUser;
+            const serviceKey = document.getElementById('supabaseServiceKey').value;
+            if (serviceKey) data.SUPABASE_SERVICE_KEY = serviceKey;
 
-        const smtpPass = document.getElementById('smtpPass').value;
-        if (smtpPass) data.SMTP_PASS = smtpPass;
+            const tgToken = document.getElementById('telegramToken').value;
+            if (tgToken) data.TELEGRAM_BOT_TOKEN = tgToken;
 
-        try {
-            const res = await fetch('/api/save', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
-            const result = await res.json();
+            const tgChat = document.getElementById('telegramChatId').value;
+            if (tgChat) data.TELEGRAM_CHAT_ID = tgChat;
 
-            if (result.success) {
-                document.getElementById('saveStatus').innerHTML = `
+            const smtpUser = document.getElementById('smtpUser').value;
+            if (smtpUser) data.SMTP_USER = smtpUser;
+
+            const smtpPass = document.getElementById('smtpPass').value;
+            if (smtpPass) data.SMTP_PASS = smtpPass;
+
+            try {
+                const res = await fetch('/api/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    document.getElementById('saveStatus').innerHTML = `
                     <div style="background:var(--c-success-soft);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:16px;margin-top:16px;text-align:center;">
                         <p style="font-size:1.1rem;font-weight:700;color:var(--c-success);margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px;">${IC.circleCheck} Cấu hình đã lưu thành công!</p>
                         <p style="color:var(--c-text-2);font-size:.85rem;">Chạy <code style="background:rgba(16,185,129,.1);padding:2px 6px;border-radius:4px;color:var(--c-success);">npm run dev</code> để khởi động ứng dụng.</p>
                         <p style="color:var(--c-text-2);font-size:.85rem;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px;">${IC.bookOpen} Đọc <a href="/docs/USER_GUIDE.html" target="_blank">Hướng dẫn sử dụng</a> để tìm hiểu tất cả tính năng.</p>
                     </div>
                 `;
-                btn.innerHTML = `${IC.circleCheck} Đã lưu!`;
-                btn.classList.remove('btn-success');
-                btn.classList.add('btn-outline');
+                    btn.innerHTML = `${IC.circleCheck} Đã lưu!`;
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline');
 
-                // Shutdown server after 2s
-                setTimeout(() => fetch('/api/shutdown', { method: 'POST' }).catch(() => {}), 2000);
-            } else {
-                btn.innerHTML = `${IC.circleX} Lỗi — thử lại`;
+                    // Shutdown server after 2s
+                    setTimeout(() => fetch('/api/shutdown', { method: 'POST' }).catch(() => { }), 2000);
+                } else {
+                    btn.innerHTML = `${IC.circleX} Lỗi — thử lại`;
+                    btn.disabled = false;
+                }
+            } catch {
+                btn.innerHTML = `${IC.circleX} Lỗi kết nối`;
                 btn.disabled = false;
             }
-        } catch {
-            btn.innerHTML = `${IC.circleX} Lỗi kết nối`;
-            btn.disabled = false;
         }
-    }
 
-    // ─── Init ────────────────────────────────────────────────
+        // ─── Init ────────────────────────────────────────────────
 
-    buildStepsBar();
-    goToStep(1);
-    checkPrereqs();
-    loadEnvValues();
-</script>
+        buildStepsBar();
+        goToStep(1);
+        checkPrereqs();
+        loadEnvValues();
+    </script>
 
 </body>
+
 </html>

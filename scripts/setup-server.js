@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
-import { execSync, exec } from 'child_process';
+import { execSync, exec, spawn } from 'child_process';
 
 const require = createRequire(import.meta.url);
 
@@ -197,7 +197,22 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/shutdown' && req.method === 'POST') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: true }));
-        setTimeout(() => process.exit(0), 500);
+        setTimeout(() => {
+            // Spawn npm run dev detached so it survives after this process exits
+            const isWin = process.platform === 'win32';
+            const devProcess = spawn(
+                isWin ? 'cmd' : 'npm',
+                isWin ? ['/c', 'start', 'cmd', '/k', 'npm run dev'] : ['run', 'dev'],
+                {
+                    cwd: ROOT,
+                    detached: true,
+                    stdio: 'ignore',
+                    shell: !isWin,
+                }
+            );
+            devProcess.unref();
+            process.exit(0);
+        }, 600);
         return;
     }
 

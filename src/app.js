@@ -20,6 +20,8 @@ import { onAuthChange, isAuthenticated, getUser, signOut as authSignOut } from '
 import { initInstallPrompt } from './lib/installPrompt.js';
 import { supabase } from './api.js';
 import { fetchUnreadCount } from './fetchers/notificationFetcher.js';
+import { checkIsEmptyDatabase, runSeedData } from './fetchers/seedFetcher.js';
+import { createOnboardingView } from './views/onboardingView.js';
 
 /**
  * Initialize the app shell and routing
@@ -120,6 +122,9 @@ export function createApp(appEl) {
             // Restore deep link path if user was redirected to login
             const pendingPath = consumePendingRedirect();
             navigate(pendingPath || '/');
+
+            // Check onboarding after a short delay (let dashboard render first)
+            setTimeout(() => maybeShowOnboarding(appEl), 800);
         }
         // Always update nav with latest user info (ensures user section shows after reload)
         nav.update({
@@ -214,4 +219,42 @@ function updateAppBadge(count) {
             navigator.clearAppBadge().catch(() => { });
         }
     }
+}
+
+/**
+ * Show onboarding dialog if first login and database is empty
+ * @param {HTMLElement} appEl - The #app container
+ */
+async function maybeShowOnboarding(appEl) {
+    // Skip if already done
+    if (localStorage.getItem('onboarding_done')) return;
+
+    // Check if database is empty
+    const isEmpty = await checkIsEmptyDatabase();
+    if (!isEmpty) {
+        localStorage.setItem('onboarding_done', 'true');
+        return;
+    }
+
+    // Show onboarding dialog
+    const view = createOnboardingView({
+        onSeed: async (onProgress) => {
+            const result = await runSeedData(onProgress);
+            if (result.success) {
+                view.setResultText(
+                    `Đã tạo ${result.count} dịch vụ mẫu và ${result.historyCount} bản ghi lịch sử.`
+                );
+                localStorage.setItem('onboarding_done', 'true');
+                // Refresh dashboard data
+                window.dispatchEvent(new CustomEvent('renewals-changed'));
+            } else {
+                throw new Error(result.error);
+            }
+        },
+        onSkip: () => {
+            localStorage.setItem('onboarding_done', 'true');
+        },
+    });
+
+    appEl.appendChild(view.root);
 }

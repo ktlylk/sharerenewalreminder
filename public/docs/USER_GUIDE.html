@@ -6,7 +6,7 @@
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         }
-    } catch (e) {}
+    } catch (e) { }
 </script>
 
 <head>
@@ -541,7 +541,8 @@ chmod +x install.sh && ./install.sh</code></pre>
                 <ol>
                     <li>Clone repo: <code>git clone https://github.com/ktlylk/sharerenewalreminder.git</code></li>
                     <li>Cài dependencies: <code>npm install</code></li>
-                    <li>Chạy Setup Wizard: <code>npm run setup</code> — tự động tạo <code>.env</code> và generate VAPID keys.</li>
+                    <li>Chạy Setup Wizard: <code>npm run setup</code> — tự động tạo <code>.env</code> và generate VAPID
+                        keys.</li>
                     <li>Tạo file <code>.env</code> từ mẫu:
                         <pre><code>VITE_SUPABASE_URL=https://xxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
@@ -801,36 +802,41 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                 </ul>
 
                 <h4 class="section">Bảo mật nâng cao</h4>
-                <p>Section riêng cho các tính năng bảo mật tùy chọn. Mặc định <strong>tắt</strong> — user bật khi cần.</p>
+                <p>Section riêng cho các tính năng bảo mật tùy chọn. Mặc định <strong>tắt</strong> — user bật khi cần.
+                </p>
                 <div class="table-wrap">
-                <table>
-                    <tr>
-                        <th>Tính năng</th>
-                        <th>Mô tả</th>
-                        <th>Mặc định</th>
-                        <th>Test</th>
-                    </tr>
-                    <tr>
-                        <td>Xác minh 2 bước (OTP)</td>
-                        <td>Yêu cầu mã OTP qua email mỗi lần đăng nhập</td>
-                        <td>Tắt</td>
-                        <td>Nút "Gửi OTP thử" — gửi OTP test tới email đăng nhập</td>
-                    </tr>
-                    <tr>
-                        <td>Email cảnh báo thiết bị mới</td>
-                        <td>Gửi email khi phát hiện đăng nhập từ IP/trình duyệt lạ</td>
-                        <td>Tắt</td>
-                        <td>Nút "Gửi thử" — gửi email test tới user</td>
-                    </tr>
-                </table>
+                    <table>
+                        <tr>
+                            <th>Tính năng</th>
+                            <th>Mô tả</th>
+                            <th>Mặc định</th>
+                            <th>Test</th>
+                        </tr>
+                        <tr>
+                            <td>Xác minh 2 bước (OTP)</td>
+                            <td>Yêu cầu mã OTP qua email mỗi lần đăng nhập</td>
+                            <td>Tắt</td>
+                            <td>Nút "Gửi OTP thử" — gửi OTP test tới email đăng nhập</td>
+                        </tr>
+                        <tr>
+                            <td>Email cảnh báo thiết bị mới</td>
+                            <td>Gửi email khi phát hiện đăng nhập từ IP/trình duyệt lạ</td>
+                            <td>Tắt</td>
+                            <td>Nút "Gửi thử" — gửi email test tới user</td>
+                        </tr>
+                    </table>
                 </div>
                 <p>Khi bật <strong>Email cảnh báo</strong>, form SMTP hiện ra để nhập:</p>
                 <ul>
                     <li><strong>Email Gmail:</strong> Tài khoản gửi email (ví dụ: <code>admin@gmail.com</code>)</li>
-                    <li><strong>App Password:</strong> Mã 16 ký tự từ <a href="https://myaccount.google.com/apppasswords" target="_blank">Google App Passwords</a></li>
+                    <li><strong>App Password:</strong> Mã 16 ký tự từ <a
+                            href="https://myaccount.google.com/apppasswords" target="_blank">Google App Passwords</a>
+                    </li>
                 </ul>
                 <div class="tip">
-                    <p class="callout-title">Ưu tiên cấu hình</p>Hệ thống đọc SMTP credentials từ <strong>Database trước</strong> (nhập qua Settings UI), fallback sang <strong>.env / Vercel env vars</strong> nếu DB trống. User không cần truy cập Vercel Dashboard để cấu hình SMTP.
+                    <p class="callout-title">Ưu tiên cấu hình</p>Hệ thống đọc SMTP credentials từ <strong>Database
+                        trước</strong> (nhập qua Settings UI), fallback sang <strong>.env / Vercel env vars</strong> nếu
+                    DB trống. User không cần truy cập Vercel Dashboard để cấu hình SMTP.
                 </div>
 
                 <h4 class="section">Thông báo</h4>
@@ -848,10 +854,31 @@ SMTP_PASS=xxxx xxxx xxxx xxxx</code></pre>
                 </ul>
 
                 <h4 class="section">Seed & Xóa dữ liệu mẫu</h4>
-                <p>Dự án cung cấp script tạo dữ liệu mẫu (seed) để demo và kiểm thử. Dữ liệu bao gồm: renewals, renewal_history, audit_log, notification_log.</p>
+                <p>Dự án cung cấp nhiều cách tạo dữ liệu mẫu (seed) để demo và kiểm thử. Dữ liệu bao gồm: renewals,
+                    renewal_history, audit_log, notification_log.</p>
 
-                <h4>Tạo dữ liệu mẫu</h4>
-                <p>Chạy lệnh sau trên <strong>máy local</strong> (script sẽ kết nối với Supabase qua API Key trong file <code>.env</code>):</p>
+                <h4>Cách 1: Onboarding tự động (giao diện)</h4>
+                <p>Khi bạn <strong>đăng nhập lần đầu</strong> và database đang trống, app sẽ tự động hiện
+                    <strong>dialog Onboarding</strong> hỏi bạn có muốn tạo dữ liệu mẫu không.
+                </p>
+                <ul>
+                    <li>Bấm <strong>"Tạo dữ liệu mẫu"</strong> → app sẽ tự xoá dữ liệu cũ (nếu có) và tạo mới
+                        <strong>20 dịch vụ</strong> + lịch sử gia hạn nhiều năm.
+                    </li>
+                    <li>Bấm <strong>"Bỏ qua"</strong> → bắt đầu với database trống.</li>
+                    <li>Dialog chỉ hiện <strong>1 lần</strong> (lưu trạng thái vào <code>localStorage</code>). Nếu muốn
+                        hiện lại, xoá key <code>onboarding_done</code> trong DevTools → Application → Local Storage.
+                    </li>
+                </ul>
+                <div class="warn">
+                    <p class="callout-title">Cảnh báo</p>Khi chạy dữ liệu mẫu, app sẽ <strong>xoá toàn bộ dữ liệu
+                        hiện có</strong> (renewals, renewal_history, notification_log, audit_log) trước khi tạo mới.
+                </div>
+
+                <h4>Cách 2: CLI — Tạo dữ liệu mẫu bằng lệnh</h4>
+                <p>Chạy lệnh sau trên <strong>máy local</strong> (script sẽ kết nối với Supabase qua API Key trong file
+                    <code>.env</code>):
+                </p>
                 <pre><code># Tạo 20 items mẫu (mặc định)
 npm run seed
 
@@ -870,16 +897,19 @@ node scripts/seed.js --clear</code></pre>
                 <div class="info">
                     <p class="callout-title">📌 Yêu cầu</p>
                     File <code>.env</code> phải có đầy đủ thông tin Supabase:
-                    <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code> (hoặc <code>SUPABASE_SERVICE_KEY</code>).
+                    <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code> (hoặc
+                    <code>SUPABASE_SERVICE_KEY</code>).
                     Script chạy trên máy bạn nhưng dữ liệu được xóa trực tiếp trên database Supabase.
                 </div>
 
                 <p><strong>Cách 2: Chạy SQL trên Supabase Dashboard</strong></p>
                 <p>Nếu bạn không có môi trường Node.js hoặc muốn xóa nhanh trực tiếp trên Supabase:</p>
                 <ol>
-                    <li>Đăng nhập <a href="https://supabase.com/dashboard" target="_blank">Supabase Dashboard</a> → chọn Project.</li>
+                    <li>Đăng nhập <a href="https://supabase.com/dashboard" target="_blank">Supabase Dashboard</a> → chọn
+                        Project.</li>
                     <li>Mở <strong>SQL Editor</strong> (biểu tượng <code>>_</code> ở menu bên trái).</li>
-                    <li>Bấm <strong>New Query</strong>, dán một trong hai câu lệnh dưới đây rồi bấm <strong>Run</strong> (hoặc <code>Ctrl + Enter</code>).</li>
+                    <li>Bấm <strong>New Query</strong>, dán một trong hai câu lệnh dưới đây rồi bấm <strong>Run</strong>
+                        (hoặc <code>Ctrl + Enter</code>).</li>
                 </ol>
 
                 <p><em>Lệnh TRUNCATE (Nhanh, triệt để nhất — tự xử lý Foreign Key):</em></p>
@@ -893,7 +923,8 @@ DELETE FROM renewals;</code></pre>
 
                 <div class="danger">
                     <p class="callout-title">⚠ Cảnh báo</p>
-                    Thao tác xóa dữ liệu <strong>không thể hoàn tác</strong>. Nếu bạn đang sử dụng dữ liệu thật (production), hãy <strong>Export backup</strong> trước khi chạy lệnh xóa.
+                    Thao tác xóa dữ liệu <strong>không thể hoàn tác</strong>. Nếu bạn đang sử dụng dữ liệu thật
+                    (production), hãy <strong>Export backup</strong> trước khi chạy lệnh xóa.
                 </div>
             </div>
 
@@ -904,23 +935,36 @@ DELETE FROM renewals;</code></pre>
                     auto-managed, 50,000 MAU free.</p>
 
                 <h3>Tạo tài khoản đăng nhập</h3>
-                <p>App sử dụng Supabase Auth — tài khoản được tạo thủ công trên Supabase Dashboard (không có chức năng đăng ký trong app):</p>
+                <p>App sử dụng Supabase Auth — tài khoản được tạo thủ công trên Supabase Dashboard (không có chức năng
+                    đăng ký trong app):</p>
                 <ol>
-                    <li>Vào <a href="https://supabase.com/dashboard" target="_blank">Supabase Dashboard</a> → chọn Project.</li>
+                    <li>Vào <a href="https://supabase.com/dashboard" target="_blank">Supabase Dashboard</a> → chọn
+                        Project.</li>
+                    <li><strong>(Lần đầu) Khởi tạo Database:</strong> Mở <strong>SQL Editor</strong> → bấm
+                        <strong>New Query</strong> → paste toàn bộ nội dung file <code>supabase/schema.sql</code> →
+                        nhấn <strong>Run</strong>.
+                    </li>
                     <li>Mở <strong>Authentication → Users</strong>.</li>
                     <li>Click <strong>Add user → Create new user</strong>.</li>
                     <li>Nhập <strong>Email</strong> + <strong>Password</strong> → bấm <strong>Create user</strong>.</li>
                     <li>Dùng email/password vừa tạo để đăng nhập vào app.</li>
                 </ol>
                 <div class="warn">
-                    <p class="callout-title">Lưu ý</p>Hiện tại app chỉ hỗ trợ <strong>1 user duy nhất</strong> (single-tenant). Nếu tạo nhiều user, tất cả sẽ truy cập chung dữ liệu.
+                    <p class="callout-title">Lưu ý</p>
+                    <strong>Bước 2 (chạy schema.sql) bắt buộc</strong> nếu đây là project mới. Nếu database đã được
+                    khởi tạo, bạn có thể bỏ qua bước này.<br>
+                    Hiện tại app chỉ hỗ trợ <strong>1 user duy nhất</strong>
+                    (single-tenant). Nếu tạo nhiều user, tất cả sẽ truy cập chung dữ liệu.
                 </div>
 
                 <h3 id="s4-1">4.1 Luồng Đăng nhập OTP 2 Bước</h3>
                 <div class="info">
-                    <p class="callout-title">Bật/tắt trong Cài đặt</p>Tính năng 2FA mặc định <strong>tắt</strong>. User bật tại <strong>Cài đặt → Bảo mật nâng cao → Xác minh 2 bước</strong>. Khi tắt, login chỉ cần Email + Password. Nút <strong>"Gửi OTP thử"</strong> cho phép test trước khi bật.
+                    <p class="callout-title">Bật/tắt trong Cài đặt</p>Tính năng 2FA mặc định <strong>tắt</strong>. User
+                    bật tại <strong>Cài đặt → Bảo mật nâng cao → Xác minh 2 bước</strong>. Khi tắt, login chỉ cần Email
+                    + Password. Nút <strong>"Gửi OTP thử"</strong> cho phép test trước khi bật.
                 </div>
-                <p>Khi <strong>bật 2FA</strong>, hệ thống sử dụng cơ chế xác thực 2 lớp qua <strong>Supabase Auth</strong> kết hợp <strong>Gmail SMTP
+                <p>Khi <strong>bật 2FA</strong>, hệ thống sử dụng cơ chế xác thực 2 lớp qua <strong>Supabase
+                        Auth</strong> kết hợp <strong>Gmail SMTP
                         (Custom)</strong> để gửi mã OTP:</p>
                 <ol>
                     <li><strong>Step 1 — Credentials:</strong> Nhập Email + Password → gọi
@@ -953,7 +997,10 @@ DELETE FROM renewals;</code></pre>
 
                 <h3 id="s4-2">4.2 Login Audit & Alert (Cảnh báo thiết bị lạ)</h3>
                 <div class="info">
-                    <p class="callout-title">Bật/tắt trong Cài đặt</p>Tính năng mặc định <strong>tắt</strong>. User bật tại <strong>Cài đặt → Bảo mật nâng cao → Email cảnh báo thiết bị mới</strong> và nhập SMTP credentials ngay trong form. Nút <strong>"Gửi thử"</strong> gửi email test để xác nhận SMTP hoạt động.
+                    <p class="callout-title">Bật/tắt trong Cài đặt</p>Tính năng mặc định <strong>tắt</strong>. User bật
+                    tại <strong>Cài đặt → Bảo mật nâng cao → Email cảnh báo thiết bị mới</strong> và nhập SMTP
+                    credentials ngay trong form. Nút <strong>"Gửi thử"</strong> gửi email test để xác nhận SMTP hoạt
+                    động.
                 </div>
                 <p>Mỗi lần đăng nhập thành công, frontend gọi <code>POST /api/auth/login-log</code>:</p>
                 <ol>
@@ -962,7 +1009,9 @@ DELETE FROM renewals;</code></pre>
                         <code>status='success'</code> trước đó.
                     </li>
                     <li>Nếu <strong>không match</strong> → Thiết bị mới → <code>is_new_device = true</code>.</li>
-                    <li>Kiểm tra setting <code>smtp_enabled</code>. Nếu bật → đọc SMTP credentials từ DB (fallback env vars) → <strong>gửi email cảnh báo</strong> qua Nodemailer: Template HTML với inline SVG icons (Lucide), bảng chi tiết IP, thiết bị, thời gian + hướng dẫn đổi mật khẩu.</li>
+                    <li>Kiểm tra setting <code>smtp_enabled</code>. Nếu bật → đọc SMTP credentials từ DB (fallback env
+                        vars) → <strong>gửi email cảnh báo</strong> qua Nodemailer: Template HTML với inline SVG icons
+                        (Lucide), bảng chi tiết IP, thiết bị, thời gian + hướng dẫn đổi mật khẩu.</li>
                 </ol>
 
                 <h3 id="s4-3">4.3 Trang Tài khoản (Account Management)</h3>
@@ -1110,7 +1159,9 @@ DELETE FROM renewals;</code></pre>
                     <li>Bật toggle <strong>"Email cảnh báo thiết bị mới"</strong>.</li>
                     <li>Nhập <strong>Email Gmail</strong> và <strong>App Password</strong> (16 ký tự).</li>
                     <li>Bấm <strong>"Gửi thử"</strong> để test → kiểm tra email nhận được.</li>
-                    <li>Bấm <strong>"Lưu cài đặt"</strong> → lưu vào database (bảng <code>settings</code>, key <code>smtp_credentials</code>).</li>
+                    <li>Bấm <strong>"Lưu cài đặt"</strong> → lưu vào database (bảng <code>settings</code>, key
+                        <code>smtp_credentials</code>).
+                    </li>
                 </ol>
 
                 <h4 class="section">Cách 2: Cấu hình qua Environment Variables (fallback)</h4>
@@ -1128,7 +1179,10 @@ DELETE FROM renewals;</code></pre>
                     </li>
                 </ol>
                 <div class="info">
-                    <p class="callout-title">Thứ tự ưu tiên</p>Hệ thống đọc SMTP credentials từ <strong>Database trước</strong> (Settings UI). Nếu DB trống, fallback sang env vars (<code>SMTP_USER</code> / <code>SMTP_PASS</code>). Điều này cho phép user cấu hình 100% qua giao diện mà không cần truy cập Vercel Dashboard.
+                    <p class="callout-title">Thứ tự ưu tiên</p>Hệ thống đọc SMTP credentials từ <strong>Database
+                        trước</strong> (Settings UI). Nếu DB trống, fallback sang env vars (<code>SMTP_USER</code> /
+                    <code>SMTP_PASS</code>). Điều này cho phép user cấu hình 100% qua giao diện mà không cần truy cập
+                    Vercel Dashboard.
                 </div>
                 <div class="danger">
                     <p class="callout-title">Bảo mật SMTP</p>Không sử dụng mật khẩu Gmail gốc. Luôn dùng App
@@ -1145,21 +1199,27 @@ DELETE FROM renewals;</code></pre>
                     <li>Vào <a href="https://supabase.com" target="_blank">supabase.com</a> → Sign up → <strong>New
                             Project</strong>.</li>
                     <li>Region: <strong>Southeast Asia (Singapore)</strong>.</li>
-                    <li>Chờ ~2 phút khởi tạo → vào <strong>Settings → API</strong> để lấy:
+                    <li>Chờ ~2 phút khởi tạo → tại trang <strong>Home</strong> (chính giữa màn hình), copy
+                        <strong>Project URL</strong> (dùng cho <code>SUPABASE_URL</code>).
+                    </li>
+                    <li>Vào mục <strong>Project Settings</strong> (bánh răng ở menu trái) → <strong>API Keys</strong> →
+                        chọn tab <strong>Legacy anon, service_role API keys</strong> để lấy:
                         <ul>
-                            <li><code>SUPABASE_URL</code></li>
-                            <li><code>SUPABASE_ANON_KEY</code></li>
-                            <li><code>SUPABASE_SERVICE_ROLE_KEY</code></li>
+                            <li><code>SUPABASE_ANON_KEY</code> (anon public)</li>
+                            <li><code>SUPABASE_SERVICE_ROLE_KEY</code> (service_role)</li>
                         </ul>
                     </li>
-                    <li>Mở <strong>SQL Editor</strong> → paste nội dung <code>supabase/schema.sql</code> → Run. File này đã bao gồm tất cả tables, RLS policies, indexes và migrations.</li>
-                    <li>Tạo tài khoản đăng nhập: vào <strong>Authentication → Users → Add user</strong> → nhập Email + Password.</li>
+                    <li>Mở <strong>SQL Editor</strong> → paste nội dung <code>supabase/schema.sql</code> → Run. File này
+                        đã bao gồm tất cả tables, RLS policies, indexes và migrations.</li>
+                    <li>Tạo tài khoản đăng nhập: vào <strong>Authentication → Users → Add user</strong> → nhập Email +
+                        Password.</li>
                     <li><strong>(Tùy chọn)</strong> Cấu hình Custom SMTP: Supabase Dashboard → <strong>Settings → Auth →
                             SMTP</strong> → điền Gmail để gửi OTP qua email riêng.</li>
                 </ol>
 
                 <h3 id="s6-2">Bước 2: Generate VAPID Keys</h3>
-                <p>Nếu bạn đã chạy <code>install.bat</code> / <code>install.sh</code> hoặc <code>npm run setup</code>, VAPID keys đã được auto-generate vào file <code>.env</code>. Nếu chưa:</p>
+                <p>Nếu bạn đã chạy <code>install.bat</code> / <code>install.sh</code> hoặc <code>npm run setup</code>,
+                    VAPID keys đã được auto-generate vào file <code>.env</code>. Nếu chưa:</p>
                 <pre><code>npx web-push generate-vapid-keys
 # Output:
 # Public Key:  BNJXZ0sUkUVNJkQq228GWf...

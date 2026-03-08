@@ -121,8 +121,100 @@ export function createLoginView(props) {
                     </button>
                 </form>
             </div>
+
+            <!-- Help link -->
+            <div class="login-help-row">
+                <button type="button" class="login-help-link" id="login-help-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <path d="M12 17h.01"></path>
+                    </svg>
+                    Chưa có tài khoản? Xem hướng dẫn
+                </button>
+            </div>
+
             <div class="login-footer">
                 <p>© ${new Date().getFullYear()} Renewal Reminder</p>
+            </div>
+
+            <!-- Account guide modal -->
+            <div class="login-guide-backdrop hidden" id="login-guide-backdrop">
+                <div class="login-guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+                    <button class="login-guide-close" id="login-guide-close" aria-label="Đóng">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+
+                    <div class="login-guide-header">
+                        <div class="login-guide-icon">🔑</div>
+                        <h2 class="login-guide-title" id="guide-title">Tạo tài khoản đăng nhập</h2>
+                        <p class="login-guide-desc">App sử dụng <strong>Supabase Auth</strong> — tài khoản được tạo thủ công trên Supabase Dashboard.</p>
+                    </div>
+
+                    <ol class="login-guide-steps">
+                        <li>
+                            <span class="guide-step-num">1</span>
+                            <div class="guide-step-body">
+                                Vào <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a> → chọn Project của bạn.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="guide-step-num">2</span>
+                            <div class="guide-step-body">
+                                Mở <strong>SQL Editor</strong> (biểu tượng <code>&gt;_</code> ở menu trái) → bấm <strong>New Query</strong>.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="guide-step-num">3</span>
+                            <div class="guide-step-body">
+                                Copy toàn bộ nội dung file <code>supabase/schema.sql</code> → paste vào editor → nhấn <strong>Run</strong> để khởi tạo Database.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="guide-step-num">4</span>
+                            <div class="guide-step-body">
+                                Mở menu <strong>Authentication</strong> ở thanh bên trái → chọn <strong>Users</strong>.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="guide-step-num">5</span>
+                            <div class="guide-step-body">
+                                Bấm <strong>Add user</strong> → <strong>Create new user</strong>.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="guide-step-num">6</span>
+                            <div class="guide-step-body">
+                                Nhập <strong>Email</strong> và <strong>Password</strong> → bấm <strong>Create user</strong>.
+                            </div>
+                        </li>
+                        <li>
+                            <span class="guide-step-num">7</span>
+                            <div class="guide-step-body">
+                                Dùng email/password vừa tạo để đăng nhập vào app này.
+                            </div>
+                        </li>
+                    </ol>
+
+                    <div class="login-guide-note">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <div>
+                            <strong>Bước 2-3 bắt buộc</strong> nếu đây là project mới. Nếu database đã được khởi tạo, bạn có thể bỏ qua.
+                            <br/>App chỉ hỗ trợ <strong>1 user duy nhất</strong>. Nếu tạo nhiều user, tất cả sẽ truy cập chung dữ liệu.
+                        </div>
+                    </div>
+
+                    <a href="/docs/USER_GUIDE.html#s4" target="_blank" rel="noopener" class="login-guide-full-doc">
+                        Xem tài liệu đầy đủ →
+                    </a>
+                </div>
             </div>
         `;
     }
@@ -200,6 +292,29 @@ export function createLoginView(props) {
         if (currentStep === 'otp') {
             startResendTimer();
         }
+
+        // ── Help / Account-guide modal ──────────
+        const helpBtn = root.querySelector('#login-help-btn');
+        const backdrop = root.querySelector('#login-guide-backdrop');
+        const closeBtn = root.querySelector('#login-guide-close');
+
+        function openGuide() {
+            backdrop?.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeGuide() {
+            backdrop?.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        helpBtn?.addEventListener('click', openGuide);
+        closeBtn?.addEventListener('click', closeGuide);
+        backdrop?.addEventListener('click', (e) => {
+            if (e.target === backdrop) closeGuide();
+        });
+        document.addEventListener('keydown', function onEsc(e) {
+            if (e.key === 'Escape') { closeGuide(); }
+        });
     }
 
     // ============================================

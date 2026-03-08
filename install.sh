@@ -47,12 +47,7 @@ node scripts/setup-server.js
 
 echo ""
 echo "═══════════════════════════════════════════════════"
-echo "  ✅ Setup complete!"
-echo ""
-echo "  Start development server:"
-echo "     npm run dev"
-echo ""
-echo "  Open in browser:"
-echo "     http://localhost:5173"
+echo "  ✅ Setup complete! Starting development server..."
 echo "═══════════════════════════════════════════════════"
 echo ""
+npm run dev
